@@ -34,6 +34,7 @@ import {
   handleHistoryChange,
   planChangeTab,
   planNavigateBack,
+  planReplace,
   planResetTab,
   setCurrentTab,
   type HistoryState,
@@ -335,6 +336,13 @@ export default class IonRouterService extends Service implements IonRouterApi {
       this.#staged = undefined;
       return;
     }
+    if (action === 'replace') {
+      const plan = planReplace(this.state, url, animation);
+      if (plan) {
+        this.#run(plan);
+        return;
+      }
+    }
     this.#staged = {
       routeAction: action,
       routeDirection: direction,
@@ -342,8 +350,9 @@ export default class IonRouterService extends Service implements IonRouterApi {
       routeOptions: options,
       tab,
     };
-    if (action === 'push') void this.emberRouter.transitionTo(url);
-    else void this.emberRouter.replaceWith(url);
+    // React's `navigate(path, { replace: routeAction === 'replace' })`: a `pop` pushes a new entry (Vue replaces).
+    if (action === 'replace') void this.emberRouter.replaceWith(url);
+    else void this.emberRouter.transitionTo(url);
   }
 
   #navigateBack(defaultHref?: string, animation?: AnimationBuilder): void {
@@ -521,18 +530,24 @@ export default class IonRouterService extends Service implements IonRouterApi {
   #parentKeyOf(outlet: OutletRegistration, el: HTMLElement): string {
     const override = outlet.options.parentRoute?.();
     if (override) return `name:${override}`;
-    // The nearest view this outlet is rendered in: a view's root element sits in its outlet after the view's
-    // marker, whether it is an IonPage or not (a bare nested outlet, IonTabs, a page-less template).
-    // A presented inline modal or popover sits under `ion-app`: continue from where it is rendered.
-    for (let node: HTMLElement | null = el; node;) {
+    return this.#viewContaining(el)?.key ?? ROOT_PARENT;
+  }
+
+  /**
+   * The nearest view `el` is rendered in: a view's root element sits in its outlet after the view's marker, whether
+   * it is an IonPage or not (a bare nested outlet, IonTabs, a page-less template). A presented inline modal or
+   * popover sits under `ion-app`: continue from where it is rendered.
+   */
+  #viewContaining(el: Element): ViewItem | undefined {
+    for (let node: Element | null = el; node;) {
       const id = viewMarkerBefore(node);
       const view = id ? this.#views.get(id) : undefined;
-      if (view) return view.key;
+      if (view) return view;
       const anchor = overlayAnchor(node);
       node =
         anchor && node.parentElement !== anchor ? anchor : node.parentElement;
     }
-    return ROOT_PARENT;
+    return undefined;
   }
 
   /** The level an outlet renders for the current route; `undefined` when it is out of scope. */
@@ -635,15 +650,46 @@ export default class IonRouterService extends Service implements IonRouterApi {
     view.reset();
   }
 
+  /** React's `isPathnameInScope(pathname, outletMountPath)`, with the parent view's URL as the mount path. */
+  #mountPathCovers(outlet: OutletRegistration): boolean {
+    const parentKey = outlet.parentKey;
+    if (!parentKey || parentKey === ROOT_PARENT) return false;
+    let parent: ViewItem | undefined;
+    for (const view of this.#views.values()) {
+      if (
+        parentKey.startsWith('name:')
+          ? view.level.name === parentKey.slice(5)
+          : view.key === parentKey
+      ) {
+        parent = view;
+        break;
+      }
+    }
+    if (!parent?.level.pathname) return false;
+    const mountPath = splitUrl(
+      this.#toAppUrl(parent.level.pathname),
+    ).pathname.replace(/\/$/, '');
+    const { pathname } = this.routeInfo;
+    return (
+      mountPath === '' ||
+      pathname === mountPath ||
+      pathname.startsWith(`${mountPath}/`)
+    );
+  }
+
   /**
    * React's `handleOutOfScopeOutlet`: the parent view left, so the pages of this outlet leave too. On the first
    * navigation out of scope, visible pages get will/did-leave (core dispatches them without bubbling, so the
    * parent's events never reach them) and every view is unmounted after `VIEW_UNMOUNT_DELAY_MS`; coming back
    * creates them again. An `@ionPage` outlet whose parent outlet can swipe back keeps its views, so the gesture
    * reveals a full page.
+   *
+   * React decides "out of scope" by URL (`isPathnameInScope`): while the URL is still under the parent view's own
+   * URL, the outlet is left alone, views and all. That is the case of a container route at `/` (React's root
+   * `/*`) whose sibling is pushed over it: back reveals the container with its pages as they were.
    */
   #leaveWithParent(outlet: OutletRegistration): void {
-    if (outlet.outOfScope) return;
+    if (outlet.outOfScope || this.#mountPathCovers(outlet)) return;
     outlet.outOfScope = true;
 
     const el = outlet.el as unknown as HTMLIonRouterOutletElement | undefined;
@@ -739,6 +785,12 @@ export default class IonRouterService extends Service implements IonRouterApi {
       leaving = undefined;
 
     if (entering === leaving) {
+      // A view that rendered a new IonPage while it stayed active (React transitions on every registration).
+      const el = entering.ionPageElement;
+      if (el && !isViewVisible(el)) {
+        showPage(el);
+        el.classList.remove('ion-page-invisible');
+      }
       if (outlet.leftWithParent && entering.ionPageElement) {
         lifecycle(entering.ionPageElement, 'ionViewWillEnter');
         lifecycle(entering.ionPageElement, 'ionViewDidEnter');
@@ -750,6 +802,8 @@ export default class IonRouterService extends Service implements IonRouterApi {
 
     const enteringEl = entering.ionPageElement;
     if (!enteringEl) {
+      // A page-less view replaced by another one (a chain of redirects that navigate on render) is gone.
+      this.#replacedPagelessView(outlet, routeInfo, entering)?.reset();
       // Its IonPage has not registered yet; `registerCallback` runs this again.
       if (entering.mount && !entering.registerCallback) {
         console.warn(
@@ -797,13 +851,102 @@ export default class IonRouterService extends Service implements IonRouterApi {
     const superseded =
       outlet.enteringViewId !== entering.id || this.routeInfo !== routeInfo;
     if (leaving && leaving !== entering && !superseded) {
-      this.viewStacks.cleanupAfterTransition(
-        outlet.id,
-        entering,
-        leaving,
-        routeInfo,
-        { preserveOnPop: skipCommit ? undefined : isPreservableOnPop },
-      );
+      const replaced = this.#replacedPagelessView(outlet, routeInfo, entering);
+      if (replaced && replaced !== leaving) {
+        // React's `cleanupPageBehindPagelessView`: the replace took out the page-less view, not the page that
+        // was showing behind it. That page stays while back can still reach it.
+        replaced.reset();
+        if (!this.#viewIdsInHistory(outlet).has(leaving.id)) leaving.reset();
+      } else {
+        this.viewStacks.cleanupAfterTransition(
+          outlet.id,
+          entering,
+          leaving,
+          routeInfo,
+          { preserveOnPop: skipCommit ? undefined : isPreservableOnPop },
+        );
+      }
+      this.#cleanupOrphanedSiblingViews(outlet, routeInfo, entering, leaving);
+    }
+  }
+
+  /** The page-less view (no IonPage, e.g. one that navigates on render) that a replace navigated away from. */
+  #replacedPagelessView(
+    outlet: OutletRegistration,
+    routeInfo: RouteInfo,
+    entering: ViewItem,
+  ): ViewItem | undefined {
+    if (routeInfo.routeAction !== 'replace') return undefined;
+    const view = this.viewStacks.findViewItemByPathname(
+      routeInfo.lastPathname ?? '',
+      outlet.id,
+    );
+    return view && view !== entering && view.mount && !view.ionPageElement
+      ? view
+      : undefined;
+  }
+
+  /** React's `getViewIdsInHistory`: views of the outlet that a location history entry resolves to. */
+  #viewIdsInHistory(outlet: OutletRegistration): Set<string> {
+    const ids = new Set<string>();
+    for (const pathname of this.state.locationHistory.getPathnames()) {
+      const view = this.viewStacks.findViewItemByPathname(pathname, outlet.id);
+      if (view) ids.add(view.id);
+    }
+    return ids;
+  }
+
+  /**
+   * React's `cleanupOrphanedSiblingViews`: after a replace (or a `none` push into a container view), views of
+   * sibling routes (same parent route, not at the top level) that no history entry leads to any more are hidden
+   * and unmounted; only the leaving view would be otherwise. A container is a view with child routes (React's
+   * `/*` routes), an index route has no path of its own (React skips views without a path).
+   */
+  #cleanupOrphanedSiblingViews(
+    outlet: OutletRegistration,
+    routeInfo: RouteInfo,
+    entering: ViewItem,
+    leaving: ViewItem | undefined,
+  ): void {
+    const name = entering.level.name;
+    if (isIndexRoute(name)) return;
+    const isContainer = (view: ViewItem) => !view.level.isLeaf;
+    const isPushToContainer =
+      routeInfo.routeAction === 'push' &&
+      routeInfo.routeDirection === 'none' &&
+      isContainer(entering);
+    if (routeInfo.routeAction !== 'replace' && !isPushToContainer) return;
+    const isSameContainerRoute =
+      isContainer(entering) && leaving?.level.name === name;
+    const isNavigatingWithinContainer =
+      isPushToContainer &&
+      !leaving &&
+      !!entering.level.pathname &&
+      !!routeInfo.prevRouteLastPathname?.startsWith(entering.level.pathname);
+    if (
+      entering === leaving ||
+      isSameContainerRoute ||
+      isNavigatingWithinContainer
+    )
+      return;
+
+    const inHistory = this.#viewIdsInHistory(outlet);
+    const parent = parentRouteName(name);
+    if (!parent) return;
+    for (const view of this.viewStacks.getViewStack(outlet.id) ?? []) {
+      if (
+        view === entering ||
+        view === leaving ||
+        !view.mount ||
+        isIndexRoute(view.level.name) ||
+        inHistory.has(view.id) ||
+        isContainer(view)
+      )
+        continue;
+      if (parentRouteName(view.level.name) === parent) {
+        if (view.ionPageElement) hidePage(view.ionPageElement);
+        view.reset();
+      }
     }
   }
 
@@ -901,6 +1044,16 @@ export default class IonRouterService extends Service implements IonRouterApi {
 function isPreservableOnPop(view: ViewItem): boolean {
   const { level } = view;
   return !!level.isLeaf && Object.keys(level.paramValues).length === 0;
+}
+
+function isIndexRoute(name: string): boolean {
+  return name === 'index' || name.endsWith('.index');
+}
+
+/** The parent of a route name; `undefined` for a top-level route (React leaves those alone). */
+function parentRouteName(name: string): string | undefined {
+  const dot = name.lastIndexOf('.');
+  return dot > 0 ? name.slice(0, dot) : undefined;
 }
 
 /** Whether a rendered `ion-tab-bar` has buttons for both tabs. */

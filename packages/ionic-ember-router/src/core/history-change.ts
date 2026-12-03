@@ -93,11 +93,12 @@ export function handleHistoryChange(
     if (incomingRouteParams.routeAction === 'replace') {
       /**
        * If we are replacing the state of a route with another route, the "leaving" route is at the same position
-       * in location history as where the replaced route will exist.
+       * in location history as where the replaced route will exist. A replace carried out by going back
+       * (`planReplace`) left the entry the traversal started from.
        */
       leavingLocationInfo = locationHistory.current(
         initialHistoryPosition,
-        currentHistoryPosition,
+        currentHistoryPosition - (delta ?? 0),
       );
     } else if (incomingRouteParams.routeAction === 'pop') {
       /**
@@ -357,6 +358,41 @@ export type NavigationPlan =
   | { type: 'push'; url: string; params: RouteParams }
   /** Nowhere to go. */
   | { type: 'none' };
+
+/**
+ * @ionic/react-router's `handleNavigate` for a replace (issue 30086): a replace to the URL of the entry just before
+ * the current one goes back to that entry instead, since replacing the current entry would leave the URL twice in
+ * a row in the browser history. The action stays `replace`, so the leaving view is unmounted rather than kept as
+ * on a browser back. `undefined` for an ordinary replace.
+ */
+export function planReplace(
+  state: HistoryState,
+  url: string,
+  routeAnimation?: AnimationBuilder,
+): NavigationPlan | undefined {
+  const current = getLeavingRouteInfo(state);
+  const previous = state.locationHistory.current(
+    state.initialHistoryPosition,
+    state.currentHistoryPosition - 1,
+  );
+  if (
+    !current ||
+    !previous ||
+    previous === current ||
+    previous.position !== state.currentHistoryPosition - 1 ||
+    previous.pathname + (previous.search ?? '') !== url
+  )
+    return undefined;
+  return {
+    type: 'back',
+    params: {
+      ...previous,
+      routeAction: 'replace',
+      routeDirection: 'back',
+      routeAnimation,
+    },
+  };
+}
 
 /**
  * Port of Vue's `handleNavigateBack` (IonBackButton, `goBack()`, swipe back). Without a `defaultHref`, the

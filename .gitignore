@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-tests/
+declarations/
+.eslintcache
+test-results/
+playwright-report/
+*.log
+.DS_Store

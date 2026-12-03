@@ -1,0 +1,20 @@
+{
+  "name": "ionic-ember-monorepo",
+  "private": true,
+  "description": "Ember bindings for Ionic Framework (community project, not affiliated with Ionic)",
+  "license": "MIT",
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "pnpm --filter ionic-ember build && pnpm --filter ionic-ember-router build",
+    "generate": "node scripts/generate-proxies.mjs",
+    "lint": "pnpm -r --parallel lint",
+    "test": "pnpm -r --workspace-concurrency=1 test",
+    "test:e2e": "pnpm --filter e2e test",
+    "format": "pnpm -r format"
+  },
+  "devDependencies": {
+    "@ionic/docs": "9.0.15",
+    "@ionic/core": "9.0.15"
+  }
+}

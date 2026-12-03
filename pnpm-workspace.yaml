@@ -1,0 +1,11 @@
+packages:
+  - packages/*
+  - standalone-harness
+  - e2e
+
+allowBuilds:
+  esbuild: false
+
+# https://github.com/emberjs/rfcs/pull/907
+autoInstallPeers: false
+resolvePeersFromWorkspaceRoot: false

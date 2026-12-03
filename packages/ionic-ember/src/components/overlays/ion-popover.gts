@@ -2,13 +2,13 @@ import type { Components, OverlayEventDetail } from '@ionic/core/components';
 import { defineCustomElement } from '@ionic/core/components/ion-popover.js';
 import ionBind from '../../modifiers/ion-bind.ts';
 import InlineOverlay from './inline-overlay.ts';
-import type { InlineOverlayArgs } from './inline-overlay.ts';
+import type { InlineOverlayArgs, OverlayProps } from './inline-overlay.ts';
 
 defineCustomElement();
 
 export interface IonPopoverSignature {
   Element: HTMLIonPopoverElement;
-  Args: Partial<Components.IonPopover> &
+  Args: OverlayProps<Components.IonPopover> &
     InlineOverlayArgs & {
     onIonPopoverDidPresent?: (event: CustomEvent<void> & { target: HTMLIonPopoverElement }) => void;
     onIonPopoverWillPresent?: (event: CustomEvent<void> & { target: HTMLIonPopoverElement }) => void;

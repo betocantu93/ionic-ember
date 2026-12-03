@@ -2,13 +2,13 @@ import type { Components, OverlayEventDetail } from '@ionic/core/components';
 import { defineCustomElement } from '@ionic/core/components/ion-action-sheet.js';
 import ionBind from '../../modifiers/ion-bind.ts';
 import InlineOverlay from './inline-overlay.ts';
-import type { InlineOverlayArgs } from './inline-overlay.ts';
+import type { InlineOverlayArgs, OverlayProps } from './inline-overlay.ts';
 
 defineCustomElement();
 
 export interface IonActionSheetSignature {
   Element: HTMLIonActionSheetElement;
-  Args: Partial<Components.IonActionSheet> &
+  Args: OverlayProps<Components.IonActionSheet> &
     InlineOverlayArgs & {
     onIonActionSheetDidPresent?: (event: CustomEvent<void> & { target: HTMLIonActionSheetElement }) => void;
     onIonActionSheetWillPresent?: (event: CustomEvent<void> & { target: HTMLIonActionSheetElement }) => void;

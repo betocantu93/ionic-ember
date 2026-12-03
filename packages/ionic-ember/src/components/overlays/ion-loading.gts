@@ -2,13 +2,13 @@ import type { Components, OverlayEventDetail } from '@ionic/core/components';
 import { defineCustomElement } from '@ionic/core/components/ion-loading.js';
 import ionBind from '../../modifiers/ion-bind.ts';
 import InlineOverlay from './inline-overlay.ts';
-import type { InlineOverlayArgs } from './inline-overlay.ts';
+import type { InlineOverlayArgs, OverlayProps } from './inline-overlay.ts';
 
 defineCustomElement();
 
 export interface IonLoadingSignature {
   Element: HTMLIonLoadingElement;
-  Args: Partial<Components.IonLoading> &
+  Args: OverlayProps<Components.IonLoading> &
     InlineOverlayArgs & {
     onIonLoadingDidPresent?: (event: CustomEvent<void> & { target: HTMLIonLoadingElement }) => void;
     onIonLoadingWillPresent?: (event: CustomEvent<void> & { target: HTMLIonLoadingElement }) => void;

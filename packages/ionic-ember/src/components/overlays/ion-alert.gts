@@ -2,13 +2,13 @@ import type { Components, OverlayEventDetail } from '@ionic/core/components';
 import { defineCustomElement } from '@ionic/core/components/ion-alert.js';
 import ionBind from '../../modifiers/ion-bind.ts';
 import InlineOverlay from './inline-overlay.ts';
-import type { InlineOverlayArgs } from './inline-overlay.ts';
+import type { InlineOverlayArgs, OverlayProps } from './inline-overlay.ts';
 
 defineCustomElement();
 
 export interface IonAlertSignature {
   Element: HTMLIonAlertElement;
-  Args: Partial<Components.IonAlert> &
+  Args: OverlayProps<Components.IonAlert> &
     InlineOverlayArgs & {
     onIonAlertDidPresent?: (event: CustomEvent<void> & { target: HTMLIonAlertElement }) => void;
     onIonAlertWillPresent?: (event: CustomEvent<void> & { target: HTMLIonAlertElement }) => void;

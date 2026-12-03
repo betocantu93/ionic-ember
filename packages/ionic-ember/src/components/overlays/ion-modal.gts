@@ -2,13 +2,13 @@ import type { Components, OverlayEventDetail } from '@ionic/core/components';
 import { defineCustomElement } from '@ionic/core/components/ion-modal.js';
 import ionBind from '../../modifiers/ion-bind.ts';
 import InlineOverlay from './inline-overlay.ts';
-import type { InlineOverlayArgs } from './inline-overlay.ts';
+import type { InlineOverlayArgs, OverlayProps } from './inline-overlay.ts';
 
 defineCustomElement();
 
 export interface IonModalSignature {
   Element: HTMLIonModalElement;
-  Args: Partial<Components.IonModal> &
+  Args: OverlayProps<Components.IonModal> &
     InlineOverlayArgs & {
     onIonModalDidPresent?: (event: CustomEvent<void> & { target: HTMLIonModalElement }) => void;
     onIonModalWillPresent?: (event: CustomEvent<void> & { target: HTMLIonModalElement }) => void;

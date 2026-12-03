@@ -6,6 +6,15 @@ import type { NativeArgs } from '../../types.ts';
 
 export type OverlayEventHandler = (event: CustomEvent<OverlayEventDetail>) => void;
 
+/**
+ * Core props of an overlay as args. Its methods are left out, in particular `onDidDismiss()` / `onWillDismiss()`,
+ * whose names are taken by the event args.
+ */
+export type OverlayProps<T> = Omit<
+  Partial<T>,
+  'onDidDismiss' | 'onWillDismiss' | 'present' | 'dismiss' | 'getCurrentBreakpoint' | 'setCurrentBreakpoint'
+>;
+
 /** Args every inline overlay accepts on top of its core props. */
 export interface InlineOverlayArgs extends NativeArgs {
   onDidDismiss?: OverlayEventHandler;

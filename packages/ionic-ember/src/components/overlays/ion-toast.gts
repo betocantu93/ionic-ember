@@ -2,13 +2,13 @@ import type { Components, OverlayEventDetail } from '@ionic/core/components';
 import { defineCustomElement } from '@ionic/core/components/ion-toast.js';
 import ionBind from '../../modifiers/ion-bind.ts';
 import InlineOverlay from './inline-overlay.ts';
-import type { InlineOverlayArgs } from './inline-overlay.ts';
+import type { InlineOverlayArgs, OverlayProps } from './inline-overlay.ts';
 
 defineCustomElement();
 
 export interface IonToastSignature {
   Element: HTMLIonToastElement;
-  Args: Partial<Components.IonToast> &
+  Args: OverlayProps<Components.IonToast> &
     InlineOverlayArgs & {
     onIonToastDidPresent?: (event: CustomEvent<void> & { target: HTMLIonToastElement }) => void;
     onIonToastWillPresent?: (event: CustomEvent<void> & { target: HTMLIonToastElement }) => void;

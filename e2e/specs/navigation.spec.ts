@@ -12,7 +12,9 @@ test.describe('stack navigation with browser history', () => {
     await expect(page.locator('#page2')).toHaveClass(/can-go-back/);
   });
 
-  test('browser back pops the page and unmounts it', async ({ page }) => {
+  // React 9 (StackManager `isViewItemPreservableOnPop`): a leaf view without params stays mounted, hidden, after a
+  // pop, so its state survives back/forward. It is unmounted by the next push.
+  test('browser back pops the page and keeps it hidden until the next push', async ({ page }) => {
     await open(page, '/', '#home');
     await page.click('#to-page2');
     await settle(page);
@@ -20,6 +22,9 @@ test.describe('stack navigation with browser history', () => {
     await settle(page);
     await expect(page).toHaveURL(/\/$/);
     await expectVisible(page, '#home');
+    await expectHidden(page, '#page2');
+    await page.click('#to-item-1');
+    await settle(page);
     await expect(page.locator('#page2')).toHaveCount(0);
   });
 
@@ -59,7 +64,7 @@ test.describe('stack navigation with browser history', () => {
     await settle(page);
     await expect(page).toHaveURL(/\/page2$/);
     await expectVisible(page, '#page2');
-    await expect(page.locator('#page3')).toHaveCount(0);
+    await expectHidden(page, '#page3');
     // history.back() was used, not a new entry: one more back leaves the app's first page.
     await page.locator('#page2 ion-back-button').click();
     await settle(page);

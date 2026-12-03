@@ -30,3 +30,31 @@ test.describe('standalone (no Ember application)', () => {
     await expect(page.locator('#second')).toBeEmpty();
   });
 });
+
+test.describe('standalone overlays and IonNav', () => {
+  test('useIonModal renders a Glimmer component that injects the mount owner\'s service', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('ion-input input').fill('Beto');
+    await page.locator('[data-test-open-modal]').click();
+    await expect(page.locator('ion-modal [data-test-modal-body]')).toHaveText('Abierto con useIonModal — Beto');
+    await page.locator('[data-test-modal-close]').click();
+    await expect(page.locator('ion-modal')).toHaveCount(0);
+  });
+
+  test('IonNav pushes and pops Glimmer pages', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('[data-test-nav] ion-title').first()).toHaveText('IonNav sin router');
+    await page.locator('[data-test-nav-push]').click();
+    await expect(page.locator('[data-test-nav-detail]')).toHaveText('Elemento 7');
+    await page.locator('[data-test-nav-back]').click();
+    await expect(page.locator('[data-test-nav-detail]')).toHaveCount(0);
+  });
+
+  test('destroy() also removes the nav pages', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('[data-test-nav-push]').click();
+    await expect(page.locator('[data-test-nav-detail]')).toBeVisible();
+    await page.evaluate(() => (window as unknown as { harness: { owner: unknown } }).harness && document.querySelector<HTMLElement>('[data-test-destroy]')?.click());
+    await expect(page.locator('#nav')).toBeEmpty();
+  });
+});

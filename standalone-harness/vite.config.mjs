@@ -2,8 +2,11 @@ import { defineConfig } from 'vite';
 import { babel } from '@rollup/plugin-babel';
 import { templateTag } from '@embroider/vite';
 import { createRequire } from 'node:module';
+import { dirname } from 'node:path';
 
 const require = createRequire(import.meta.url);
+// Absolute, so packages that cannot see ember-source under pnpm's strict layout (@glimmer/component) still get it.
+const emberPackages = `${dirname(require.resolve('ember-source/package.json'))}/dist/prod/packages`;
 
 /**
  * No Ember application, no Embroider resolver. The only Ember-specific pieces are:
@@ -29,8 +32,10 @@ export default defineConfig({
   resolve: {
     extensions: ['.gts', '.gjs', '.ts', '.js'],
     alias: [
-      { find: /^@ember\/(.*)$/, replacement: 'ember-source/@ember/$1/index.js' },
-      { find: /^@glimmer\/(tracking|validator|reference|runtime|manager|destroyable|owner|util|env)(\/.*)?$/, replacement: 'ember-source/@glimmer/$1$2/index.js' },
+      // `@ember/owner` is a folder with an index; `@ember/component/template-only` is a file.
+      { find: /^@ember\/([^/]+)$/, replacement: `${emberPackages}/@ember/$1/index.js` },
+      { find: /^@ember\/(.+)$/, replacement: `${emberPackages}/@ember/$1.js` },
+      { find: /^@glimmer\/(tracking|validator|reference|runtime|manager|destroyable|owner|util|env)(\/.*)?$/, replacement: `${emberPackages}/@glimmer/$1$2/index.js` },
     ],
   },
 });

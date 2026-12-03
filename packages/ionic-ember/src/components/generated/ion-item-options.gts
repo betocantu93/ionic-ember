@@ -9,15 +9,10 @@ defineCustomElement();
 
 export interface IonItemOptionsSignature {
   Element: HTMLIonItemOptionsElement;
-  Args: Partial<Components.IonItemOptions> &
-    NativeArgs & {
-      /** Emitted when the item has been fully swiped. */
-      onIonSwipe?: (
-        event: CustomEvent<HTMLIonItemOptionsElementEventMap['ionSwipe']> & {
-          target: HTMLIonItemOptionsElement;
-        },
-      ) => void;
-    };
+  Args: Partial<Components.IonItemOptions> & NativeArgs & {
+    /** Emitted when the item has been fully swiped. */
+    onIonSwipe?: (event: CustomEvent<HTMLIonItemOptionsElementEventMap['ionSwipe']> & { target: HTMLIonItemOptionsElement }) => void;
+  };
   Blocks: { default: [] };
 }
 
@@ -25,10 +20,5 @@ export interface IonItemOptionsSignature {
  * `<ion-item-options>`
  */
 export default class IonItemOptions extends Component<IonItemOptionsSignature> {
-  <template>
-    <ion-item-options
-      {{ionBind this.args}}
-      ...attributes
-    >{{yield}}</ion-item-options>
-  </template>
+  <template><ion-item-options {{ionBind this.args}} ...attributes>{{yield}}</ion-item-options></template>
 }

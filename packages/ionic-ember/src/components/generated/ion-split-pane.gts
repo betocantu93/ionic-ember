@@ -9,15 +9,10 @@ defineCustomElement();
 
 export interface IonSplitPaneSignature {
   Element: HTMLIonSplitPaneElement;
-  Args: Partial<Components.IonSplitPane> &
-    NativeArgs & {
-      /** Expression to be called when the split-pane visibility has changed */
-      onIonSplitPaneVisible?: (
-        event: CustomEvent<
-          HTMLIonSplitPaneElementEventMap['ionSplitPaneVisible']
-        > & { target: HTMLIonSplitPaneElement },
-      ) => void;
-    };
+  Args: Partial<Components.IonSplitPane> & NativeArgs & {
+    /** Expression to be called when the split-pane visibility has changed */
+    onIonSplitPaneVisible?: (event: CustomEvent<HTMLIonSplitPaneElementEventMap['ionSplitPaneVisible']> & { target: HTMLIonSplitPaneElement }) => void;
+  };
   Blocks: { default: [] };
 }
 
@@ -25,10 +20,5 @@ export interface IonSplitPaneSignature {
  * `<ion-split-pane>`
  */
 export default class IonSplitPane extends Component<IonSplitPaneSignature> {
-  <template>
-    <ion-split-pane
-      {{ionBind this.args}}
-      ...attributes
-    >{{yield}}</ion-split-pane>
-  </template>
+  <template><ion-split-pane {{ionBind this.args}} ...attributes>{{yield}}</ion-split-pane></template>
 }

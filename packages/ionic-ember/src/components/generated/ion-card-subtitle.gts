@@ -9,7 +9,9 @@ defineCustomElement();
 
 export interface IonCardSubtitleSignature {
   Element: HTMLIonCardSubtitleElement;
-  Args: Partial<Components.IonCardSubtitle> & NativeArgs & {};
+  Args: Partial<Components.IonCardSubtitle> & NativeArgs & {
+
+  };
   Blocks: { default: [] };
 }
 
@@ -17,10 +19,5 @@ export interface IonCardSubtitleSignature {
  * `<ion-card-subtitle>`
  */
 export default class IonCardSubtitle extends Component<IonCardSubtitleSignature> {
-  <template>
-    <ion-card-subtitle
-      {{ionBind this.args}}
-      ...attributes
-    >{{yield}}</ion-card-subtitle>
-  </template>
+  <template><ion-card-subtitle {{ionBind this.args}} ...attributes>{{yield}}</ion-card-subtitle></template>
 }

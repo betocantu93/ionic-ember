@@ -9,20 +9,12 @@ defineCustomElement();
 
 export interface IonAccordionGroupSignature {
   Element: HTMLIonAccordionGroupElement;
-  Args: Partial<Components.IonAccordionGroup> &
-    NativeArgs & {
-      /** Emitted when the value property has changed as a result of a user action such as a click.  This event will not emit when programmatically setting the `value` property. */
-      onIonChange?: (
-        event: CustomEvent<
-          HTMLIonAccordionGroupElementEventMap['ionChange']
-        > & { target: HTMLIonAccordionGroupElement },
-      ) => void;
-      /** Two-way binding: called with `event.detail.value` on `ionChange` events dispatched by this element. */
-      onUpdate?: (
-        value: Components.IonAccordionGroup['value'],
-        event: CustomEvent,
-      ) => void;
-    };
+  Args: Partial<Components.IonAccordionGroup> & NativeArgs & {
+    /** Emitted when the value property has changed as a result of a user action such as a click.  This event will not emit when programmatically setting the `value` property. */
+    onIonChange?: (event: CustomEvent<HTMLIonAccordionGroupElementEventMap['ionChange']> & { target: HTMLIonAccordionGroupElement }) => void;
+    /** Two-way binding: called with `event.detail.value` on `ionChange` events dispatched by this element. */
+    onUpdate?: (value: Components.IonAccordionGroup['value'], event: CustomEvent) => void;
+  };
   Blocks: { default: [] };
 }
 
@@ -32,10 +24,5 @@ const MODEL = { prop: 'value', event: 'ionChange' } as const;
  * `<ion-accordion-group>`
  */
 export default class IonAccordionGroup extends Component<IonAccordionGroupSignature> {
-  <template>
-    <ion-accordion-group
-      {{ionBind this.args model=MODEL}}
-      ...attributes
-    >{{yield}}</ion-accordion-group>
-  </template>
+  <template><ion-accordion-group {{ionBind this.args model=MODEL}} ...attributes>{{yield}}</ion-accordion-group></template>
 }

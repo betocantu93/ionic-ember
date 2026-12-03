@@ -9,15 +9,10 @@ defineCustomElement();
 
 export interface IonBackdropSignature {
   Element: HTMLIonBackdropElement;
-  Args: Partial<Components.IonBackdrop> &
-    NativeArgs & {
-      /** Emitted when the backdrop is tapped. */
-      onIonBackdropTap?: (
-        event: CustomEvent<HTMLIonBackdropElementEventMap['ionBackdropTap']> & {
-          target: HTMLIonBackdropElement;
-        },
-      ) => void;
-    };
+  Args: Partial<Components.IonBackdrop> & NativeArgs & {
+    /** Emitted when the backdrop is tapped. */
+    onIonBackdropTap?: (event: CustomEvent<HTMLIonBackdropElementEventMap['ionBackdropTap']> & { target: HTMLIonBackdropElement }) => void;
+  };
   Blocks: { default: [] };
 }
 
@@ -25,7 +20,5 @@ export interface IonBackdropSignature {
  * `<ion-backdrop>`
  */
 export default class IonBackdrop extends Component<IonBackdropSignature> {
-  <template>
-    <ion-backdrop {{ionBind this.args}} ...attributes>{{yield}}</ion-backdrop>
-  </template>
+  <template><ion-backdrop {{ionBind this.args}} ...attributes>{{yield}}</ion-backdrop></template>
 }

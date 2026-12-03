@@ -9,7 +9,9 @@ defineCustomElement();
 
 export interface IonTabSignature {
   Element: HTMLIonTabElement;
-  Args: Partial<Components.IonTab> & NativeArgs & {};
+  Args: Partial<Components.IonTab> & NativeArgs & {
+
+  };
   Blocks: { default: [] };
 }
 
@@ -17,7 +19,5 @@ export interface IonTabSignature {
  * `<ion-tab>`
  */
 export default class IonTab extends Component<IonTabSignature> {
-  <template>
-    <ion-tab {{ionBind this.args}} ...attributes>{{yield}}</ion-tab>
-  </template>
+  <template><ion-tab {{ionBind this.args}} ...attributes>{{yield}}</ion-tab></template>
 }

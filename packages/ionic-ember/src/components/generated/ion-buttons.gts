@@ -9,7 +9,9 @@ defineCustomElement();
 
 export interface IonButtonsSignature {
   Element: HTMLIonButtonsElement;
-  Args: Partial<Components.IonButtons> & NativeArgs & {};
+  Args: Partial<Components.IonButtons> & NativeArgs & {
+
+  };
   Blocks: { default: [] };
 }
 
@@ -17,7 +19,5 @@ export interface IonButtonsSignature {
  * `<ion-buttons>`
  */
 export default class IonButtons extends Component<IonButtonsSignature> {
-  <template>
-    <ion-buttons {{ionBind this.args}} ...attributes>{{yield}}</ion-buttons>
-  </template>
+  <template><ion-buttons {{ionBind this.args}} ...attributes>{{yield}}</ion-buttons></template>
 }

@@ -9,7 +9,9 @@ defineCustomElement();
 
 export interface IonInfiniteScrollContentSignature {
   Element: HTMLIonInfiniteScrollContentElement;
-  Args: Partial<Components.IonInfiniteScrollContent> & NativeArgs & {};
+  Args: Partial<Components.IonInfiniteScrollContent> & NativeArgs & {
+
+  };
   Blocks: { default: [] };
 }
 
@@ -17,10 +19,5 @@ export interface IonInfiniteScrollContentSignature {
  * `<ion-infinite-scroll-content>`
  */
 export default class IonInfiniteScrollContent extends Component<IonInfiniteScrollContentSignature> {
-  <template>
-    <ion-infinite-scroll-content
-      {{ionBind this.args}}
-      ...attributes
-    >{{yield}}</ion-infinite-scroll-content>
-  </template>
+  <template><ion-infinite-scroll-content {{ionBind this.args}} ...attributes>{{yield}}</ion-infinite-scroll-content></template>
 }

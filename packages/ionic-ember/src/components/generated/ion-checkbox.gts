@@ -9,32 +9,16 @@ defineCustomElement();
 
 export interface IonCheckboxSignature {
   Element: HTMLIonCheckboxElement;
-  Args: Partial<Components.IonCheckbox> &
-    NativeArgs & {
-      /** Emitted when the checkbox loses focus. */
-      onIonBlur?: (
-        event: CustomEvent<HTMLIonCheckboxElementEventMap['ionBlur']> & {
-          target: HTMLIonCheckboxElement;
-        },
-      ) => void;
-      /** Emitted when the checked property has changed as a result of a user action such as a click.  This event will not emit when programmatically setting the `checked` property. */
-      onIonChange?: (
-        event: CustomEvent<HTMLIonCheckboxElementEventMap['ionChange']> & {
-          target: HTMLIonCheckboxElement;
-        },
-      ) => void;
-      /** Emitted when the checkbox has focus. */
-      onIonFocus?: (
-        event: CustomEvent<HTMLIonCheckboxElementEventMap['ionFocus']> & {
-          target: HTMLIonCheckboxElement;
-        },
-      ) => void;
-      /** Two-way binding: called with `event.detail.checked` on `ionChange` events dispatched by this element. */
-      onUpdate?: (
-        value: Components.IonCheckbox['checked'],
-        event: CustomEvent,
-      ) => void;
-    };
+  Args: Partial<Components.IonCheckbox> & NativeArgs & {
+    /** Emitted when the checkbox loses focus. */
+    onIonBlur?: (event: CustomEvent<HTMLIonCheckboxElementEventMap['ionBlur']> & { target: HTMLIonCheckboxElement }) => void;
+    /** Emitted when the checked property has changed as a result of a user action such as a click.  This event will not emit when programmatically setting the `checked` property. */
+    onIonChange?: (event: CustomEvent<HTMLIonCheckboxElementEventMap['ionChange']> & { target: HTMLIonCheckboxElement }) => void;
+    /** Emitted when the checkbox has focus. */
+    onIonFocus?: (event: CustomEvent<HTMLIonCheckboxElementEventMap['ionFocus']> & { target: HTMLIonCheckboxElement }) => void;
+    /** Two-way binding: called with `event.detail.checked` on `ionChange` events dispatched by this element. */
+    onUpdate?: (value: Components.IonCheckbox['checked'], event: CustomEvent) => void;
+  };
   Blocks: { default: [] };
 }
 
@@ -44,10 +28,5 @@ const MODEL = { prop: 'checked', event: 'ionChange' } as const;
  * `<ion-checkbox>`
  */
 export default class IonCheckbox extends Component<IonCheckboxSignature> {
-  <template>
-    <ion-checkbox
-      {{ionBind this.args model=MODEL}}
-      ...attributes
-    >{{yield}}</ion-checkbox>
-  </template>
+  <template><ion-checkbox {{ionBind this.args model=MODEL}} ...attributes>{{yield}}</ion-checkbox></template>
 }

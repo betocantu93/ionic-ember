@@ -9,7 +9,9 @@ defineCustomElement();
 
 export interface IonListSignature {
   Element: HTMLIonListElement;
-  Args: Partial<Components.IonList> & NativeArgs & {};
+  Args: Partial<Components.IonList> & NativeArgs & {
+
+  };
   Blocks: { default: [] };
 }
 
@@ -17,7 +19,5 @@ export interface IonListSignature {
  * `<ion-list>`
  */
 export default class IonList extends Component<IonListSignature> {
-  <template>
-    <ion-list {{ionBind this.args}} ...attributes>{{yield}}</ion-list>
-  </template>
+  <template><ion-list {{ionBind this.args}} ...attributes>{{yield}}</ion-list></template>
 }

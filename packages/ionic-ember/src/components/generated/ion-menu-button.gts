@@ -9,7 +9,9 @@ defineCustomElement();
 
 export interface IonMenuButtonSignature {
   Element: HTMLIonMenuButtonElement;
-  Args: Partial<Components.IonMenuButton> & NativeArgs & {};
+  Args: Partial<Components.IonMenuButton> & NativeArgs & {
+
+  };
   Blocks: { default: [] };
 }
 
@@ -17,10 +19,5 @@ export interface IonMenuButtonSignature {
  * `<ion-menu-button>`
  */
 export default class IonMenuButton extends Component<IonMenuButtonSignature> {
-  <template>
-    <ion-menu-button
-      {{ionBind this.args}}
-      ...attributes
-    >{{yield}}</ion-menu-button>
-  </template>
+  <template><ion-menu-button {{ionBind this.args}} ...attributes>{{yield}}</ion-menu-button></template>
 }

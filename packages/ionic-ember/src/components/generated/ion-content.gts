@@ -9,27 +9,14 @@ defineCustomElement();
 
 export interface IonContentSignature {
   Element: HTMLIonContentElement;
-  Args: Partial<Components.IonContent> &
-    NativeArgs & {
-      /** Emitted while scrolling. This event is disabled by default. Set `scrollEvents` to `true` to enable. */
-      onIonScroll?: (
-        event: CustomEvent<HTMLIonContentElementEventMap['ionScroll']> & {
-          target: HTMLIonContentElement;
-        },
-      ) => void;
-      /** Emitted when the scroll has ended. This event is disabled by default. Set `scrollEvents` to `true` to enable. */
-      onIonScrollEnd?: (
-        event: CustomEvent<HTMLIonContentElementEventMap['ionScrollEnd']> & {
-          target: HTMLIonContentElement;
-        },
-      ) => void;
-      /** Emitted when the scroll has started. This event is disabled by default. Set `scrollEvents` to `true` to enable. */
-      onIonScrollStart?: (
-        event: CustomEvent<HTMLIonContentElementEventMap['ionScrollStart']> & {
-          target: HTMLIonContentElement;
-        },
-      ) => void;
-    };
+  Args: Partial<Components.IonContent> & NativeArgs & {
+    /** Emitted while scrolling. This event is disabled by default. Set `scrollEvents` to `true` to enable. */
+    onIonScroll?: (event: CustomEvent<HTMLIonContentElementEventMap['ionScroll']> & { target: HTMLIonContentElement }) => void;
+    /** Emitted when the scroll has ended. This event is disabled by default. Set `scrollEvents` to `true` to enable. */
+    onIonScrollEnd?: (event: CustomEvent<HTMLIonContentElementEventMap['ionScrollEnd']> & { target: HTMLIonContentElement }) => void;
+    /** Emitted when the scroll has started. This event is disabled by default. Set `scrollEvents` to `true` to enable. */
+    onIonScrollStart?: (event: CustomEvent<HTMLIonContentElementEventMap['ionScrollStart']> & { target: HTMLIonContentElement }) => void;
+  };
   Blocks: { default: [] };
 }
 
@@ -39,7 +26,5 @@ export interface IonContentSignature {
  * Slots: `fixed`.
  */
 export default class IonContent extends Component<IonContentSignature> {
-  <template>
-    <ion-content {{ionBind this.args}} ...attributes>{{yield}}</ion-content>
-  </template>
+  <template><ion-content {{ionBind this.args}} ...attributes>{{yield}}</ion-content></template>
 }

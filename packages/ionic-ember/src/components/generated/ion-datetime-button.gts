@@ -9,7 +9,9 @@ defineCustomElement();
 
 export interface IonDatetimeButtonSignature {
   Element: HTMLIonDatetimeButtonElement;
-  Args: Partial<Components.IonDatetimeButton> & NativeArgs & {};
+  Args: Partial<Components.IonDatetimeButton> & NativeArgs & {
+
+  };
   Blocks: { default: [] };
 }
 
@@ -19,10 +21,5 @@ export interface IonDatetimeButtonSignature {
  * Slots: `date-target`, `time-target`.
  */
 export default class IonDatetimeButton extends Component<IonDatetimeButtonSignature> {
-  <template>
-    <ion-datetime-button
-      {{ionBind this.args}}
-      ...attributes
-    >{{yield}}</ion-datetime-button>
-  </template>
+  <template><ion-datetime-button {{ionBind this.args}} ...attributes>{{yield}}</ion-datetime-button></template>
 }

@@ -9,7 +9,9 @@ defineCustomElement();
 
 export interface IonInputPasswordToggleSignature {
   Element: HTMLIonInputPasswordToggleElement;
-  Args: Partial<Components.IonInputPasswordToggle> & NativeArgs & {};
+  Args: Partial<Components.IonInputPasswordToggle> & NativeArgs & {
+
+  };
   Blocks: { default: [] };
 }
 
@@ -17,10 +19,5 @@ export interface IonInputPasswordToggleSignature {
  * `<ion-input-password-toggle>`
  */
 export default class IonInputPasswordToggle extends Component<IonInputPasswordToggleSignature> {
-  <template>
-    <ion-input-password-toggle
-      {{ionBind this.args}}
-      ...attributes
-    >{{yield}}</ion-input-password-toggle>
-  </template>
+  <template><ion-input-password-toggle {{ionBind this.args}} ...attributes>{{yield}}</ion-input-password-toggle></template>
 }

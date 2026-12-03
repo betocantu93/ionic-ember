@@ -9,15 +9,10 @@ defineCustomElement();
 
 export interface IonPickerColumnSignature {
   Element: HTMLIonPickerColumnElement;
-  Args: Partial<Components.IonPickerColumn> &
-    NativeArgs & {
-      /** Emitted when the value has changed.  This event will not emit when programmatically setting the `value` property. */
-      onIonChange?: (
-        event: CustomEvent<HTMLIonPickerColumnElementEventMap['ionChange']> & {
-          target: HTMLIonPickerColumnElement;
-        },
-      ) => void;
-    };
+  Args: Partial<Components.IonPickerColumn> & NativeArgs & {
+    /** Emitted when the value has changed.  This event will not emit when programmatically setting the `value` property. */
+    onIonChange?: (event: CustomEvent<HTMLIonPickerColumnElementEventMap['ionChange']> & { target: HTMLIonPickerColumnElement }) => void;
+  };
   Blocks: { default: [] };
 }
 
@@ -27,10 +22,5 @@ export interface IonPickerColumnSignature {
  * Slots: `prefix`, `suffix`.
  */
 export default class IonPickerColumn extends Component<IonPickerColumnSignature> {
-  <template>
-    <ion-picker-column
-      {{ionBind this.args}}
-      ...attributes
-    >{{yield}}</ion-picker-column>
-  </template>
+  <template><ion-picker-column {{ionBind this.args}} ...attributes>{{yield}}</ion-picker-column></template>
 }

@@ -9,50 +9,22 @@ defineCustomElement();
 
 export interface IonRangeSignature {
   Element: HTMLIonRangeElement;
-  Args: Partial<Components.IonRange> &
-    NativeArgs & {
-      /** Emitted when the range loses focus. */
-      onIonBlur?: (
-        event: CustomEvent<HTMLIonRangeElementEventMap['ionBlur']> & {
-          target: HTMLIonRangeElement;
-        },
-      ) => void;
-      /** The `ionChange` event is fired for `<ion-range>` elements when the user modifies the element's value: - When the user releases the knob after dragging; - When the user moves the knob with keyboard arrows  This event will not emit when programmatically setting the `value` property. */
-      onIonChange?: (
-        event: CustomEvent<HTMLIonRangeElementEventMap['ionChange']> & {
-          target: HTMLIonRangeElement;
-        },
-      ) => void;
-      /** Emitted when the range has focus. */
-      onIonFocus?: (
-        event: CustomEvent<HTMLIonRangeElementEventMap['ionFocus']> & {
-          target: HTMLIonRangeElement;
-        },
-      ) => void;
-      /** The `ionInput` event is fired for `<ion-range>` elements when the value is modified. Unlike `ionChange`, `ionInput` is fired continuously while the user is dragging the knob. */
-      onIonInput?: (
-        event: CustomEvent<HTMLIonRangeElementEventMap['ionInput']> & {
-          target: HTMLIonRangeElement;
-        },
-      ) => void;
-      /** Emitted when the user finishes moving the range knob, whether through mouse drag, touch gesture, or keyboard interaction. */
-      onIonKnobMoveEnd?: (
-        event: CustomEvent<HTMLIonRangeElementEventMap['ionKnobMoveEnd']> & {
-          target: HTMLIonRangeElement;
-        },
-      ) => void;
-      /** Emitted when the user starts moving the range knob, whether through mouse drag, touch gesture, or keyboard interaction. */
-      onIonKnobMoveStart?: (
-        event: CustomEvent<HTMLIonRangeElementEventMap['ionKnobMoveStart']> & {
-          target: HTMLIonRangeElement;
-        },
-      ) => void;
-      /** Two-way binding: called with `event.detail.value` on `ionInput` events dispatched by this element. */
-      onUpdate?: (
-        value: Components.IonRange['value'],
-        event: CustomEvent,
-      ) => void;
-    };
+  Args: Partial<Components.IonRange> & NativeArgs & {
+    /** Emitted when the range loses focus. */
+    onIonBlur?: (event: CustomEvent<HTMLIonRangeElementEventMap['ionBlur']> & { target: HTMLIonRangeElement }) => void;
+    /** The `ionChange` event is fired for `<ion-range>` elements when the user modifies the element's value: - When the user releases the knob after dragging; - When the user moves the knob with keyboard arrows  This event will not emit when programmatically setting the `value` property. */
+    onIonChange?: (event: CustomEvent<HTMLIonRangeElementEventMap['ionChange']> & { target: HTMLIonRangeElement }) => void;
+    /** Emitted when the range has focus. */
+    onIonFocus?: (event: CustomEvent<HTMLIonRangeElementEventMap['ionFocus']> & { target: HTMLIonRangeElement }) => void;
+    /** The `ionInput` event is fired for `<ion-range>` elements when the value is modified. Unlike `ionChange`, `ionInput` is fired continuously while the user is dragging the knob. */
+    onIonInput?: (event: CustomEvent<HTMLIonRangeElementEventMap['ionInput']> & { target: HTMLIonRangeElement }) => void;
+    /** Emitted when the user finishes moving the range knob, whether through mouse drag, touch gesture, or keyboard interaction. */
+    onIonKnobMoveEnd?: (event: CustomEvent<HTMLIonRangeElementEventMap['ionKnobMoveEnd']> & { target: HTMLIonRangeElement }) => void;
+    /** Emitted when the user starts moving the range knob, whether through mouse drag, touch gesture, or keyboard interaction. */
+    onIonKnobMoveStart?: (event: CustomEvent<HTMLIonRangeElementEventMap['ionKnobMoveStart']> & { target: HTMLIonRangeElement }) => void;
+    /** Two-way binding: called with `event.detail.value` on `ionInput` events dispatched by this element. */
+    onUpdate?: (value: Components.IonRange['value'], event: CustomEvent) => void;
+  };
   Blocks: { default: [] };
 }
 
@@ -64,10 +36,5 @@ const MODEL = { prop: 'value', event: 'ionInput' } as const;
  * Slots: `end`, `label`, `start`.
  */
 export default class IonRange extends Component<IonRangeSignature> {
-  <template>
-    <ion-range
-      {{ionBind this.args model=MODEL}}
-      ...attributes
-    >{{yield}}</ion-range>
-  </template>
+  <template><ion-range {{ionBind this.args model=MODEL}} ...attributes>{{yield}}</ion-range></template>
 }

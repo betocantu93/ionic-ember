@@ -9,20 +9,12 @@ defineCustomElement();
 
 export interface IonRadioGroupSignature {
   Element: HTMLIonRadioGroupElement;
-  Args: Partial<Components.IonRadioGroup> &
-    NativeArgs & {
-      /** Emitted when the value has changed.  This event will not emit when programmatically setting the `value` property. */
-      onIonChange?: (
-        event: CustomEvent<HTMLIonRadioGroupElementEventMap['ionChange']> & {
-          target: HTMLIonRadioGroupElement;
-        },
-      ) => void;
-      /** Two-way binding: called with `event.detail.value` on `ionChange` events dispatched by this element. */
-      onUpdate?: (
-        value: Components.IonRadioGroup['value'],
-        event: CustomEvent,
-      ) => void;
-    };
+  Args: Partial<Components.IonRadioGroup> & NativeArgs & {
+    /** Emitted when the value has changed.  This event will not emit when programmatically setting the `value` property. */
+    onIonChange?: (event: CustomEvent<HTMLIonRadioGroupElementEventMap['ionChange']> & { target: HTMLIonRadioGroupElement }) => void;
+    /** Two-way binding: called with `event.detail.value` on `ionChange` events dispatched by this element. */
+    onUpdate?: (value: Components.IonRadioGroup['value'], event: CustomEvent) => void;
+  };
   Blocks: { default: [] };
 }
 
@@ -32,10 +24,5 @@ const MODEL = { prop: 'value', event: 'ionChange' } as const;
  * `<ion-radio-group>`
  */
 export default class IonRadioGroup extends Component<IonRadioGroupSignature> {
-  <template>
-    <ion-radio-group
-      {{ionBind this.args model=MODEL}}
-      ...attributes
-    >{{yield}}</ion-radio-group>
-  </template>
+  <template><ion-radio-group {{ionBind this.args model=MODEL}} ...attributes>{{yield}}</ion-radio-group></template>
 }

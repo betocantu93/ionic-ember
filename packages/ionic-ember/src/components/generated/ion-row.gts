@@ -9,7 +9,9 @@ defineCustomElement();
 
 export interface IonRowSignature {
   Element: HTMLIonRowElement;
-  Args: Partial<Components.IonRow> & NativeArgs & {};
+  Args: Partial<Components.IonRow> & NativeArgs & {
+
+  };
   Blocks: { default: [] };
 }
 
@@ -17,7 +19,5 @@ export interface IonRowSignature {
  * `<ion-row>`
  */
 export default class IonRow extends Component<IonRowSignature> {
-  <template>
-    <ion-row {{ionBind this.args}} ...attributes>{{yield}}</ion-row>
-  </template>
+  <template><ion-row {{ionBind this.args}} ...attributes>{{yield}}</ion-row></template>
 }

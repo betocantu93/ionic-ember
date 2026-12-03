@@ -9,7 +9,9 @@ defineCustomElement();
 
 export interface IonPickerSignature {
   Element: HTMLIonPickerElement;
-  Args: Partial<Components.IonPicker> & NativeArgs & {};
+  Args: Partial<Components.IonPicker> & NativeArgs & {
+
+  };
   Blocks: { default: [] };
 }
 
@@ -17,7 +19,5 @@ export interface IonPickerSignature {
  * `<ion-picker>`
  */
 export default class IonPicker extends Component<IonPickerSignature> {
-  <template>
-    <ion-picker {{ionBind this.args}} ...attributes>{{yield}}</ion-picker>
-  </template>
+  <template><ion-picker {{ionBind this.args}} ...attributes>{{yield}}</ion-picker></template>
 }

@@ -9,7 +9,9 @@ defineCustomElement();
 
 export interface IonReorderSignature {
   Element: HTMLIonReorderElement;
-  Args: Partial<Components.IonReorder> & NativeArgs & {};
+  Args: Partial<Components.IonReorder> & NativeArgs & {
+
+  };
   Blocks: { default: [] };
 }
 
@@ -17,7 +19,5 @@ export interface IonReorderSignature {
  * `<ion-reorder>`
  */
 export default class IonReorder extends Component<IonReorderSignature> {
-  <template>
-    <ion-reorder {{ionBind this.args}} ...attributes>{{yield}}</ion-reorder>
-  </template>
+  <template><ion-reorder {{ionBind this.args}} ...attributes>{{yield}}</ion-reorder></template>
 }

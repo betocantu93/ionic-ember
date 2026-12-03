@@ -9,26 +9,14 @@ defineCustomElement();
 
 export interface IonRadioSignature {
   Element: HTMLIonRadioElement;
-  Args: Partial<Components.IonRadio> &
-    NativeArgs & {
-      /** Emitted when the radio button loses focus. */
-      onIonBlur?: (
-        event: CustomEvent<HTMLIonRadioElementEventMap['ionBlur']> & {
-          target: HTMLIonRadioElement;
-        },
-      ) => void;
-      /** Emitted when the radio button has focus. */
-      onIonFocus?: (
-        event: CustomEvent<HTMLIonRadioElementEventMap['ionFocus']> & {
-          target: HTMLIonRadioElement;
-        },
-      ) => void;
-      /** Two-way binding: called with `event.detail.value` on `ionChange` events dispatched by this element. */
-      onUpdate?: (
-        value: Components.IonRadio['value'],
-        event: CustomEvent,
-      ) => void;
-    };
+  Args: Partial<Components.IonRadio> & NativeArgs & {
+    /** Emitted when the radio button loses focus. */
+    onIonBlur?: (event: CustomEvent<HTMLIonRadioElementEventMap['ionBlur']> & { target: HTMLIonRadioElement }) => void;
+    /** Emitted when the radio button has focus. */
+    onIonFocus?: (event: CustomEvent<HTMLIonRadioElementEventMap['ionFocus']> & { target: HTMLIonRadioElement }) => void;
+    /** Two-way binding: called with `event.detail.value` on `ionChange` events dispatched by this element. */
+    onUpdate?: (value: Components.IonRadio['value'], event: CustomEvent) => void;
+  };
   Blocks: { default: [] };
 }
 
@@ -38,10 +26,5 @@ const MODEL = { prop: 'value', event: 'ionChange' } as const;
  * `<ion-radio>`
  */
 export default class IonRadio extends Component<IonRadioSignature> {
-  <template>
-    <ion-radio
-      {{ionBind this.args model=MODEL}}
-      ...attributes
-    >{{yield}}</ion-radio>
-  </template>
+  <template><ion-radio {{ionBind this.args model=MODEL}} ...attributes>{{yield}}</ion-radio></template>
 }

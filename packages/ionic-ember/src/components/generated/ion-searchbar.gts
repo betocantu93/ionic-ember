@@ -9,50 +9,22 @@ defineCustomElement();
 
 export interface IonSearchbarSignature {
   Element: HTMLIonSearchbarElement;
-  Args: Partial<Components.IonSearchbar> &
-    NativeArgs & {
-      /** Emitted when the input loses focus. */
-      onIonBlur?: (
-        event: CustomEvent<HTMLIonSearchbarElementEventMap['ionBlur']> & {
-          target: HTMLIonSearchbarElement;
-        },
-      ) => void;
-      /** Emitted when the cancel button is clicked. */
-      onIonCancel?: (
-        event: CustomEvent<HTMLIonSearchbarElementEventMap['ionCancel']> & {
-          target: HTMLIonSearchbarElement;
-        },
-      ) => void;
-      /** The `ionChange` event is fired for `<ion-searchbar>` elements when the user modifies the element's value. Unlike the `ionInput` event, the `ionChange` event is not necessarily fired for each alteration to an element's value.  The `ionChange` event is fired when the value has been committed by the user. This can happen when the element loses focus or when the "Enter" key is pressed. `ionChange` can also fire when clicking the clear or cancel buttons.  This event will not emit when programmatically setting the `value` property. */
-      onIonChange?: (
-        event: CustomEvent<HTMLIonSearchbarElementEventMap['ionChange']> & {
-          target: HTMLIonSearchbarElement;
-        },
-      ) => void;
-      /** Emitted when the clear input button is clicked. */
-      onIonClear?: (
-        event: CustomEvent<HTMLIonSearchbarElementEventMap['ionClear']> & {
-          target: HTMLIonSearchbarElement;
-        },
-      ) => void;
-      /** Emitted when the input has focus. */
-      onIonFocus?: (
-        event: CustomEvent<HTMLIonSearchbarElementEventMap['ionFocus']> & {
-          target: HTMLIonSearchbarElement;
-        },
-      ) => void;
-      /** Emitted when the `value` of the `ion-searchbar` element has changed. */
-      onIonInput?: (
-        event: CustomEvent<HTMLIonSearchbarElementEventMap['ionInput']> & {
-          target: HTMLIonSearchbarElement;
-        },
-      ) => void;
-      /** Two-way binding: called with `event.detail.value` on `ionInput` events dispatched by this element. */
-      onUpdate?: (
-        value: Components.IonSearchbar['value'],
-        event: CustomEvent,
-      ) => void;
-    };
+  Args: Partial<Components.IonSearchbar> & NativeArgs & {
+    /** Emitted when the input loses focus. */
+    onIonBlur?: (event: CustomEvent<HTMLIonSearchbarElementEventMap['ionBlur']> & { target: HTMLIonSearchbarElement }) => void;
+    /** Emitted when the cancel button is clicked. */
+    onIonCancel?: (event: CustomEvent<HTMLIonSearchbarElementEventMap['ionCancel']> & { target: HTMLIonSearchbarElement }) => void;
+    /** The `ionChange` event is fired for `<ion-searchbar>` elements when the user modifies the element's value. Unlike the `ionInput` event, the `ionChange` event is not necessarily fired for each alteration to an element's value.  The `ionChange` event is fired when the value has been committed by the user. This can happen when the element loses focus or when the "Enter" key is pressed. `ionChange` can also fire when clicking the clear or cancel buttons.  This event will not emit when programmatically setting the `value` property. */
+    onIonChange?: (event: CustomEvent<HTMLIonSearchbarElementEventMap['ionChange']> & { target: HTMLIonSearchbarElement }) => void;
+    /** Emitted when the clear input button is clicked. */
+    onIonClear?: (event: CustomEvent<HTMLIonSearchbarElementEventMap['ionClear']> & { target: HTMLIonSearchbarElement }) => void;
+    /** Emitted when the input has focus. */
+    onIonFocus?: (event: CustomEvent<HTMLIonSearchbarElementEventMap['ionFocus']> & { target: HTMLIonSearchbarElement }) => void;
+    /** Emitted when the `value` of the `ion-searchbar` element has changed. */
+    onIonInput?: (event: CustomEvent<HTMLIonSearchbarElementEventMap['ionInput']> & { target: HTMLIonSearchbarElement }) => void;
+    /** Two-way binding: called with `event.detail.value` on `ionInput` events dispatched by this element. */
+    onUpdate?: (value: Components.IonSearchbar['value'], event: CustomEvent) => void;
+  };
   Blocks: { default: [] };
 }
 
@@ -62,10 +34,5 @@ const MODEL = { prop: 'value', event: 'ionInput' } as const;
  * `<ion-searchbar>`
  */
 export default class IonSearchbar extends Component<IonSearchbarSignature> {
-  <template>
-    <ion-searchbar
-      {{ionBind this.args model=MODEL}}
-      ...attributes
-    >{{yield}}</ion-searchbar>
-  </template>
+  <template><ion-searchbar {{ionBind this.args model=MODEL}} ...attributes>{{yield}}</ion-searchbar></template>
 }

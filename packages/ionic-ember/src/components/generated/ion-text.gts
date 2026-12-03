@@ -9,7 +9,9 @@ defineCustomElement();
 
 export interface IonTextSignature {
   Element: HTMLIonTextElement;
-  Args: Partial<Components.IonText> & NativeArgs & {};
+  Args: Partial<Components.IonText> & NativeArgs & {
+
+  };
   Blocks: { default: [] };
 }
 
@@ -17,7 +19,5 @@ export interface IonTextSignature {
  * `<ion-text>`
  */
 export default class IonText extends Component<IonTextSignature> {
-  <template>
-    <ion-text {{ionBind this.args}} ...attributes>{{yield}}</ion-text>
-  </template>
+  <template><ion-text {{ionBind this.args}} ...attributes>{{yield}}</ion-text></template>
 }

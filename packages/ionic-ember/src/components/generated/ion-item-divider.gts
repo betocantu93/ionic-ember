@@ -9,7 +9,9 @@ defineCustomElement();
 
 export interface IonItemDividerSignature {
   Element: HTMLIonItemDividerElement;
-  Args: Partial<Components.IonItemDivider> & NativeArgs & {};
+  Args: Partial<Components.IonItemDivider> & NativeArgs & {
+
+  };
   Blocks: { default: [] };
 }
 
@@ -19,10 +21,5 @@ export interface IonItemDividerSignature {
  * Slots: `end`, `start`.
  */
 export default class IonItemDivider extends Component<IonItemDividerSignature> {
-  <template>
-    <ion-item-divider
-      {{ionBind this.args}}
-      ...attributes
-    >{{yield}}</ion-item-divider>
-  </template>
+  <template><ion-item-divider {{ionBind this.args}} ...attributes>{{yield}}</ion-item-divider></template>
 }

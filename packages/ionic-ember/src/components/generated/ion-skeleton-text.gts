@@ -9,7 +9,9 @@ defineCustomElement();
 
 export interface IonSkeletonTextSignature {
   Element: HTMLIonSkeletonTextElement;
-  Args: Partial<Components.IonSkeletonText> & NativeArgs & {};
+  Args: Partial<Components.IonSkeletonText> & NativeArgs & {
+
+  };
   Blocks: { default: [] };
 }
 
@@ -17,10 +19,5 @@ export interface IonSkeletonTextSignature {
  * `<ion-skeleton-text>`
  */
 export default class IonSkeletonText extends Component<IonSkeletonTextSignature> {
-  <template>
-    <ion-skeleton-text
-      {{ionBind this.args}}
-      ...attributes
-    >{{yield}}</ion-skeleton-text>
-  </template>
+  <template><ion-skeleton-text {{ionBind this.args}} ...attributes>{{yield}}</ion-skeleton-text></template>
 }

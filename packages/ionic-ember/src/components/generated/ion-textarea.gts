@@ -9,38 +9,18 @@ defineCustomElement();
 
 export interface IonTextareaSignature {
   Element: HTMLIonTextareaElement;
-  Args: Partial<Components.IonTextarea> &
-    NativeArgs & {
-      /** Emitted when the input loses focus. */
-      onIonBlur?: (
-        event: CustomEvent<HTMLIonTextareaElementEventMap['ionBlur']> & {
-          target: HTMLIonTextareaElement;
-        },
-      ) => void;
-      /** The `ionChange` event is fired when the user modifies the textarea's value. Unlike the `ionInput` event, the `ionChange` event is fired when the element loses focus after its value has been modified.  This event will not emit when programmatically setting the `value` property. */
-      onIonChange?: (
-        event: CustomEvent<HTMLIonTextareaElementEventMap['ionChange']> & {
-          target: HTMLIonTextareaElement;
-        },
-      ) => void;
-      /** Emitted when the input has focus. */
-      onIonFocus?: (
-        event: CustomEvent<HTMLIonTextareaElementEventMap['ionFocus']> & {
-          target: HTMLIonTextareaElement;
-        },
-      ) => void;
-      /** The `ionInput` event is fired each time the user modifies the textarea's value. Unlike the `ionChange` event, the `ionInput` event is fired for each alteration to the textarea's value. This typically happens for each keystroke as the user types.  When `clearOnEdit` is enabled, the `ionInput` event will be fired when the user clears the textarea by performing a keydown event. */
-      onIonInput?: (
-        event: CustomEvent<HTMLIonTextareaElementEventMap['ionInput']> & {
-          target: HTMLIonTextareaElement;
-        },
-      ) => void;
-      /** Two-way binding: called with `event.detail.value` on `ionInput` events dispatched by this element. */
-      onUpdate?: (
-        value: Components.IonTextarea['value'],
-        event: CustomEvent,
-      ) => void;
-    };
+  Args: Partial<Components.IonTextarea> & NativeArgs & {
+    /** Emitted when the input loses focus. */
+    onIonBlur?: (event: CustomEvent<HTMLIonTextareaElementEventMap['ionBlur']> & { target: HTMLIonTextareaElement }) => void;
+    /** The `ionChange` event is fired when the user modifies the textarea's value. Unlike the `ionInput` event, the `ionChange` event is fired when the element loses focus after its value has been modified.  This event will not emit when programmatically setting the `value` property. */
+    onIonChange?: (event: CustomEvent<HTMLIonTextareaElementEventMap['ionChange']> & { target: HTMLIonTextareaElement }) => void;
+    /** Emitted when the input has focus. */
+    onIonFocus?: (event: CustomEvent<HTMLIonTextareaElementEventMap['ionFocus']> & { target: HTMLIonTextareaElement }) => void;
+    /** The `ionInput` event is fired each time the user modifies the textarea's value. Unlike the `ionChange` event, the `ionInput` event is fired for each alteration to the textarea's value. This typically happens for each keystroke as the user types.  When `clearOnEdit` is enabled, the `ionInput` event will be fired when the user clears the textarea by performing a keydown event. */
+    onIonInput?: (event: CustomEvent<HTMLIonTextareaElementEventMap['ionInput']> & { target: HTMLIonTextareaElement }) => void;
+    /** Two-way binding: called with `event.detail.value` on `ionInput` events dispatched by this element. */
+    onUpdate?: (value: Components.IonTextarea['value'], event: CustomEvent) => void;
+  };
   Blocks: { default: [] };
 }
 
@@ -52,10 +32,5 @@ const MODEL = { prop: 'value', event: 'ionInput' } as const;
  * Slots: `end`, `label`, `start`.
  */
 export default class IonTextarea extends Component<IonTextareaSignature> {
-  <template>
-    <ion-textarea
-      {{ionBind this.args model=MODEL}}
-      ...attributes
-    >{{yield}}</ion-textarea>
-  </template>
+  <template><ion-textarea {{ionBind this.args model=MODEL}} ...attributes>{{yield}}</ion-textarea></template>
 }

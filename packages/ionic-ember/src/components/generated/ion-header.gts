@@ -9,7 +9,9 @@ defineCustomElement();
 
 export interface IonHeaderSignature {
   Element: HTMLIonHeaderElement;
-  Args: Partial<Components.IonHeader> & NativeArgs & {};
+  Args: Partial<Components.IonHeader> & NativeArgs & {
+
+  };
   Blocks: { default: [] };
 }
 
@@ -17,7 +19,5 @@ export interface IonHeaderSignature {
  * `<ion-header>`
  */
 export default class IonHeader extends Component<IonHeaderSignature> {
-  <template>
-    <ion-header {{ionBind this.args}} ...attributes>{{yield}}</ion-header>
-  </template>
+  <template><ion-header {{ionBind this.args}} ...attributes>{{yield}}</ion-header></template>
 }

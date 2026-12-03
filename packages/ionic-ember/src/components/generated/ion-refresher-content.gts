@@ -9,7 +9,9 @@ defineCustomElement();
 
 export interface IonRefresherContentSignature {
   Element: HTMLIonRefresherContentElement;
-  Args: Partial<Components.IonRefresherContent> & NativeArgs & {};
+  Args: Partial<Components.IonRefresherContent> & NativeArgs & {
+
+  };
   Blocks: { default: [] };
 }
 
@@ -17,10 +19,5 @@ export interface IonRefresherContentSignature {
  * `<ion-refresher-content>`
  */
 export default class IonRefresherContent extends Component<IonRefresherContentSignature> {
-  <template>
-    <ion-refresher-content
-      {{ionBind this.args}}
-      ...attributes
-    >{{yield}}</ion-refresher-content>
-  </template>
+  <template><ion-refresher-content {{ionBind this.args}} ...attributes>{{yield}}</ion-refresher-content></template>
 }

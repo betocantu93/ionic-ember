@@ -9,7 +9,9 @@ defineCustomElement();
 
 export interface IonItemGroupSignature {
   Element: HTMLIonItemGroupElement;
-  Args: Partial<Components.IonItemGroup> & NativeArgs & {};
+  Args: Partial<Components.IonItemGroup> & NativeArgs & {
+
+  };
   Blocks: { default: [] };
 }
 
@@ -17,10 +19,5 @@ export interface IonItemGroupSignature {
  * `<ion-item-group>`
  */
 export default class IonItemGroup extends Component<IonItemGroupSignature> {
-  <template>
-    <ion-item-group
-      {{ionBind this.args}}
-      ...attributes
-    >{{yield}}</ion-item-group>
-  </template>
+  <template><ion-item-group {{ionBind this.args}} ...attributes>{{yield}}</ion-item-group></template>
 }

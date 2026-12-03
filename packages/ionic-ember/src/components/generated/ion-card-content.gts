@@ -9,7 +9,9 @@ defineCustomElement();
 
 export interface IonCardContentSignature {
   Element: HTMLIonCardContentElement;
-  Args: Partial<Components.IonCardContent> & NativeArgs & {};
+  Args: Partial<Components.IonCardContent> & NativeArgs & {
+
+  };
   Blocks: { default: [] };
 }
 
@@ -17,10 +19,5 @@ export interface IonCardContentSignature {
  * `<ion-card-content>`
  */
 export default class IonCardContent extends Component<IonCardContentSignature> {
-  <template>
-    <ion-card-content
-      {{ionBind this.args}}
-      ...attributes
-    >{{yield}}</ion-card-content>
-  </template>
+  <template><ion-card-content {{ionBind this.args}} ...attributes>{{yield}}</ion-card-content></template>
 }

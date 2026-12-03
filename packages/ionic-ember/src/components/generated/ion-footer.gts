@@ -9,7 +9,9 @@ defineCustomElement();
 
 export interface IonFooterSignature {
   Element: HTMLIonFooterElement;
-  Args: Partial<Components.IonFooter> & NativeArgs & {};
+  Args: Partial<Components.IonFooter> & NativeArgs & {
+
+  };
   Blocks: { default: [] };
 }
 
@@ -17,7 +19,5 @@ export interface IonFooterSignature {
  * `<ion-footer>`
  */
 export default class IonFooter extends Component<IonFooterSignature> {
-  <template>
-    <ion-footer {{ionBind this.args}} ...attributes>{{yield}}</ion-footer>
-  </template>
+  <template><ion-footer {{ionBind this.args}} ...attributes>{{yield}}</ion-footer></template>
 }

@@ -9,27 +9,14 @@ defineCustomElement();
 
 export interface IonImgSignature {
   Element: HTMLIonImgElement;
-  Args: Partial<Components.IonImg> &
-    NativeArgs & {
-      /** Emitted when the img fails to load */
-      onIonError?: (
-        event: CustomEvent<HTMLIonImgElementEventMap['ionError']> & {
-          target: HTMLIonImgElement;
-        },
-      ) => void;
-      /** Emitted when the image has finished loading */
-      onIonImgDidLoad?: (
-        event: CustomEvent<HTMLIonImgElementEventMap['ionImgDidLoad']> & {
-          target: HTMLIonImgElement;
-        },
-      ) => void;
-      /** Emitted when the img src has been set */
-      onIonImgWillLoad?: (
-        event: CustomEvent<HTMLIonImgElementEventMap['ionImgWillLoad']> & {
-          target: HTMLIonImgElement;
-        },
-      ) => void;
-    };
+  Args: Partial<Components.IonImg> & NativeArgs & {
+    /** Emitted when the img fails to load */
+    onIonError?: (event: CustomEvent<HTMLIonImgElementEventMap['ionError']> & { target: HTMLIonImgElement }) => void;
+    /** Emitted when the image has finished loading */
+    onIonImgDidLoad?: (event: CustomEvent<HTMLIonImgElementEventMap['ionImgDidLoad']> & { target: HTMLIonImgElement }) => void;
+    /** Emitted when the img src has been set */
+    onIonImgWillLoad?: (event: CustomEvent<HTMLIonImgElementEventMap['ionImgWillLoad']> & { target: HTMLIonImgElement }) => void;
+  };
   Blocks: { default: [] };
 }
 
@@ -37,7 +24,5 @@ export interface IonImgSignature {
  * `<ion-img>`
  */
 export default class IonImg extends Component<IonImgSignature> {
-  <template>
-    <ion-img {{ionBind this.args}} ...attributes>{{yield}}</ion-img>
-  </template>
+  <template><ion-img {{ionBind this.args}} ...attributes>{{yield}}</ion-img></template>
 }

@@ -9,7 +9,9 @@ defineCustomElement();
 
 export interface IonFabSignature {
   Element: HTMLIonFabElement;
-  Args: Partial<Components.IonFab> & NativeArgs & {};
+  Args: Partial<Components.IonFab> & NativeArgs & {
+
+  };
   Blocks: { default: [] };
 }
 
@@ -17,7 +19,5 @@ export interface IonFabSignature {
  * `<ion-fab>`
  */
 export default class IonFab extends Component<IonFabSignature> {
-  <template>
-    <ion-fab {{ionBind this.args}} ...attributes>{{yield}}</ion-fab>
-  </template>
+  <template><ion-fab {{ionBind this.args}} ...attributes>{{yield}}</ion-fab></template>
 }

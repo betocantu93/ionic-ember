@@ -9,7 +9,9 @@ defineCustomElement();
 
 export interface IonNoteSignature {
   Element: HTMLIonNoteElement;
-  Args: Partial<Components.IonNote> & NativeArgs & {};
+  Args: Partial<Components.IonNote> & NativeArgs & {
+
+  };
   Blocks: { default: [] };
 }
 
@@ -17,7 +19,5 @@ export interface IonNoteSignature {
  * `<ion-note>`
  */
 export default class IonNote extends Component<IonNoteSignature> {
-  <template>
-    <ion-note {{ionBind this.args}} ...attributes>{{yield}}</ion-note>
-  </template>
+  <template><ion-note {{ionBind this.args}} ...attributes>{{yield}}</ion-note></template>
 }

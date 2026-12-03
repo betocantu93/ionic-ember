@@ -9,38 +9,18 @@ defineCustomElement();
 
 export interface IonDatetimeSignature {
   Element: HTMLIonDatetimeElement;
-  Args: Partial<Components.IonDatetime> &
-    NativeArgs & {
-      /** Emitted when the datetime loses focus. */
-      onIonBlur?: (
-        event: CustomEvent<HTMLIonDatetimeElementEventMap['ionBlur']> & {
-          target: HTMLIonDatetimeElement;
-        },
-      ) => void;
-      /** Emitted when the datetime selection was cancelled. */
-      onIonCancel?: (
-        event: CustomEvent<HTMLIonDatetimeElementEventMap['ionCancel']> & {
-          target: HTMLIonDatetimeElement;
-        },
-      ) => void;
-      /** Emitted when the value (selected date) has changed.  This event will not emit when programmatically setting the `value` property. */
-      onIonChange?: (
-        event: CustomEvent<HTMLIonDatetimeElementEventMap['ionChange']> & {
-          target: HTMLIonDatetimeElement;
-        },
-      ) => void;
-      /** Emitted when the datetime has focus. */
-      onIonFocus?: (
-        event: CustomEvent<HTMLIonDatetimeElementEventMap['ionFocus']> & {
-          target: HTMLIonDatetimeElement;
-        },
-      ) => void;
-      /** Two-way binding: called with `event.detail.value` on `ionChange` events dispatched by this element. */
-      onUpdate?: (
-        value: Components.IonDatetime['value'],
-        event: CustomEvent,
-      ) => void;
-    };
+  Args: Partial<Components.IonDatetime> & NativeArgs & {
+    /** Emitted when the datetime loses focus. */
+    onIonBlur?: (event: CustomEvent<HTMLIonDatetimeElementEventMap['ionBlur']> & { target: HTMLIonDatetimeElement }) => void;
+    /** Emitted when the datetime selection was cancelled. */
+    onIonCancel?: (event: CustomEvent<HTMLIonDatetimeElementEventMap['ionCancel']> & { target: HTMLIonDatetimeElement }) => void;
+    /** Emitted when the value (selected date) has changed.  This event will not emit when programmatically setting the `value` property. */
+    onIonChange?: (event: CustomEvent<HTMLIonDatetimeElementEventMap['ionChange']> & { target: HTMLIonDatetimeElement }) => void;
+    /** Emitted when the datetime has focus. */
+    onIonFocus?: (event: CustomEvent<HTMLIonDatetimeElementEventMap['ionFocus']> & { target: HTMLIonDatetimeElement }) => void;
+    /** Two-way binding: called with `event.detail.value` on `ionChange` events dispatched by this element. */
+    onUpdate?: (value: Components.IonDatetime['value'], event: CustomEvent) => void;
+  };
   Blocks: { default: [] };
 }
 
@@ -52,10 +32,5 @@ const MODEL = { prop: 'value', event: 'ionChange' } as const;
  * Slots: `buttons`, `time-label`, `title`.
  */
 export default class IonDatetime extends Component<IonDatetimeSignature> {
-  <template>
-    <ion-datetime
-      {{ionBind this.args model=MODEL}}
-      ...attributes
-    >{{yield}}</ion-datetime>
-  </template>
+  <template><ion-datetime {{ionBind this.args model=MODEL}} ...attributes>{{yield}}</ion-datetime></template>
 }

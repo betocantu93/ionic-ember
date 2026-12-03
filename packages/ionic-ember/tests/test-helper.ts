@@ -6,6 +6,8 @@ import { setup } from 'qunit-dom';
 import { start as qunitStart, setupEmberOnerrorValidation } from 'ember-qunit';
 import { setTesting } from '@embroider/macros';
 import { setupIonicEmber } from '#src/setup.ts';
+// What every Ionic app loads (`.ion-page` layout, `ion-page-invisible`, ...); visibility assertions need it.
+import '@ionic/core/css/core.css';
 
 class Router extends EmberRouter {
   location = 'none';

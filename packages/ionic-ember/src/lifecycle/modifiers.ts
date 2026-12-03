@@ -1,6 +1,7 @@
 import { modifier } from 'ember-modifier';
 
-type Callback = (event: Event) => void;
+/** May return a destructor, run when the modifier is torn down (React's `LifeCycleCallback`). */
+type Callback = (event: Event) => unknown;
 
 /**
  * Lifecycle of the page an element is in. Put the modifier on any element inside an `<IonPage>` (or on the page
@@ -10,15 +11,24 @@ type Callback = (event: Event) => void;
  *   <IonContent {{onIonViewWillEnter this.refresh}}>
  */
 function pageLifecycle(eventName: string) {
-  return modifier<{ Element: Element; Args: { Positional: [Callback] } }>((el, [callback]) => {
-    const page = el.closest('.ion-page') ?? el;
-    const listener = (event: Event) => {
-      // Nested pages (an IonNav inside a page) dispatch their own events; only react to our page's.
-      if (event.target === page) callback(event);
-    };
-    page.addEventListener(eventName, listener);
-    return () => page.removeEventListener(eventName, listener);
-  });
+  return modifier<{ Element: Element; Args: { Positional: [Callback] } }>(
+    (el, [callback]) => {
+      const page = el.closest('.ion-page') ?? el;
+      const destructors: (() => void)[] = [];
+      const listener = (event: Event) => {
+        // Nested pages (an IonNav inside a page) dispatch their own events; only react to our page's.
+        if (event.target !== page) return;
+        const destructor = callback(event);
+        if (typeof destructor === 'function')
+          destructors.push(destructor as () => void);
+      };
+      page.addEventListener(eventName, listener);
+      return () => {
+        page.removeEventListener(eventName, listener);
+        for (const destructor of destructors.splice(0)) destructor();
+      };
+    },
+  );
 }
 
 export const onIonViewWillEnter = pageLifecycle('ionViewWillEnter');

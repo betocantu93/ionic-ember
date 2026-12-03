@@ -3,6 +3,10 @@ import EmberRouter from '@ember/routing/router';
 import PageTitleService from 'ember-page-title/services/page-title';
 import { setupIonicEmber } from 'ionic-ember';
 import '@ionic/core/css/ionic.bundle.css';
+import { hasPendingWaiters } from '@ember/test-waiters';
+
+// For the e2e suite: true once no page transition is running (the router registers a test waiter; dev builds only).
+(window as unknown as { __ionicEmberSettled: () => boolean }).__ionicEmberSettled = () => !hasPendingWaiters();
 
 /**
  * Demo app for the e2e suite (`/e2e`): real browser history, iOS mode, animations on. Pages follow the URL paths of

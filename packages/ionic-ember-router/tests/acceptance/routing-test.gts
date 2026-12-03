@@ -36,13 +36,17 @@ module('routing | Routing Tests', function (hooks) {
     await visit('/routing');
     assertIonPageVisible('home-page');
     await ionNav('ion-item', 'Details 1');
-    assert.dom('[data-pageid=home-details-page-1] ion-label').containsText('Details 1');
+    assert
+      .dom('[data-pageid=home-details-page-1] ion-label')
+      .containsText('Details 1');
   });
 
   test('/ > Details 1 > Back, should go back to home', async function (assert) {
     await visit('/routing');
     await ionNav('ion-item', 'Details 1');
-    assert.dom('[data-pageid=home-details-page-1] ion-label').containsText('Details 1');
+    assert
+      .dom('[data-pageid=home-details-page-1] ion-label')
+      .containsText('Details 1');
     await ionBackClick('home-details-page-1');
     assert.dom('[data-pageid=home-page] ion-title').containsText('Home');
     assertIonPageVisible('home-page');
@@ -61,7 +65,9 @@ module('routing | Routing Tests', function (hooks) {
   test('/ > Details 1 > Settings Tab > Home Tab > Home Tab, should go back to home', async function (assert) {
     await visit('/routing');
     await ionNav('ion-item', 'Details 1');
-    assert.dom('[data-pageid=home-details-page-1] ion-label').containsText('Details 1');
+    assert
+      .dom('[data-pageid=home-details-page-1] ion-label')
+      .containsText('Details 1');
     await ionTabClick('Settings');
     assertIonPageVisible('settings-page');
     await ionTabClick('Home');
@@ -99,18 +105,28 @@ module('routing | Routing Tests', function (hooks) {
     await ionNav('ion-item', 'Details 1');
     await ionNav('ion-button', 'Go to Details 2');
     await ionNav('ion-button', 'Go to Details 3');
-    assert.dom('[data-pageid=home-details-page-3] ion-label').containsText('Details 3');
+    assert
+      .dom('[data-pageid=home-details-page-3] ion-label')
+      .containsText('Details 3');
     await ionTabClick('Settings');
     await ionNav('ion-item', 'Settings Details 1');
     await ionNav('ion-button', 'Go to Settings Details 2');
     await ionNav('ion-button', 'Go to Settings Details 3');
-    assert.dom('[data-pageid=settings-details-page-3] ion-label').containsText('Details 3');
+    assert
+      .dom('[data-pageid=settings-details-page-3] ion-label')
+      .containsText('Details 3');
     await ionTabClick('Home');
-    assert.dom('[data-pageid=home-details-page-3] ion-label').containsText('Details 3');
+    assert
+      .dom('[data-pageid=home-details-page-3] ion-label')
+      .containsText('Details 3');
     await ionBackClick('home-details-page-3');
-    assert.dom('[data-pageid=home-details-page-2] ion-label').containsText('Details 2');
+    assert
+      .dom('[data-pageid=home-details-page-2] ion-label')
+      .containsText('Details 2');
     await ionBackClick('home-details-page-2');
-    assert.dom('[data-pageid=home-details-page-1] ion-label').containsText('Details 1');
+    assert
+      .dom('[data-pageid=home-details-page-1] ion-label')
+      .containsText('Details 1');
     await ionBackClick('home-details-page-1');
     assertIonPageVisible('home-page');
   });
@@ -118,22 +134,35 @@ module('routing | Routing Tests', function (hooks) {
   test('/ > Details 1 with Query Param > Details 2 > Back,  Query param should show on screen', async function (assert) {
     await visit('/routing/');
     await ionNav('ion-item', 'Details 1 with Query Params');
-    assert.dom('[data-pageid=home-details-page-1] [data-testid=query-label]').containsText('Query Params: ');
+    assert
+      .dom('[data-pageid=home-details-page-1] [data-testid=query-label]')
+      .containsText('Query Params: ');
     await ionNav('ion-button', 'Go to Details 2');
-    assert.dom('[data-pageid=home-details-page-2] ion-label').containsText('Details 2');
+    assert
+      .dom('[data-pageid=home-details-page-2] ion-label')
+      .containsText('Details 2');
     await ionBackClick('home-details-page-2');
-    assert.dom('[data-pageid=home-details-page-1] [data-testid=query-label]').containsText('Query Params: ');
+    assert
+      .dom('[data-pageid=home-details-page-1] [data-testid=query-label]')
+      .containsText('Query Params: ');
   });
 
   test('/ > Details 1 with Query Param > Settings Tab > Home Tab > Query param should show on screen', async function (assert) {
     await visit('/routing/');
     await ionNav('ion-item', 'Details 1 with Query Params');
-    assert.dom('[data-pageid=home-details-page-1] [data-testid=query-label]').containsText('Query Params: ');
+    assert
+      .dom('[data-pageid=home-details-page-1] [data-testid=query-label]')
+      .containsText('Query Params: ');
     await ionTabClick('Settings');
     assertIonPageVisible('settings-page');
     await ionTabClick('Home');
-    assert.dom('[data-pageid=home-details-page-1] [data-testid=query-label]').containsText('Query Params: ');
-    assert.strictEqual(currentURL(), '/routing/tabs/home/details/1?hello=there');
+    assert
+      .dom('[data-pageid=home-details-page-1] [data-testid=query-label]')
+      .containsText('Query Params: ');
+    assert.strictEqual(
+      currentURL(),
+      '/routing/tabs/home/details/1?hello=there',
+    );
   });
 
   test('Home Details 1 > Home Tab > Details 1 > Home Tab, should be on home page', async function () {
@@ -411,14 +440,20 @@ module('routing | Routing Tests', function (hooks) {
     await visit('/routing');
     await ionNav('ion-item', 'Details 1 with Query Params');
     assertIonPageVisible('home-details-page-1');
-    assert.strictEqual(currentURL(), '/routing/tabs/home/details/1?hello=there');
+    assert.strictEqual(
+      currentURL(),
+      '/routing/tabs/home/details/1?hello=there',
+    );
 
     pushSameUrlEntry(this);
     await browserBack();
 
     assertIonPageVisible('home-details-page-1');
     assertIonPageHidden('home-page');
-    assert.strictEqual(currentURL(), '/routing/tabs/home/details/1?hello=there');
+    assert.strictEqual(
+      currentURL(),
+      '/routing/tabs/home/details/1?hello=there',
+    );
   });
 
   test('Details 1 > Settings Details 1 > Back > Settings Tab > pop a same-URL history entry, should stay on settings', async function (assert) {

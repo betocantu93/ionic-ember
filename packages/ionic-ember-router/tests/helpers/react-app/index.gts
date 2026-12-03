@@ -4,7 +4,18 @@
  */
 import type { TestContext } from '@ember/test-helpers';
 import EmberRouter from '@ember/routing/router';
-import { IonApp, IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonList, IonListHeader, IonItem, IonLabel } from 'ionic-ember';
+import {
+  IonApp,
+  IonPage,
+  IonContent,
+  IonHeader,
+  IonToolbar,
+  IonTitle,
+  IonList,
+  IonListHeader,
+  IonItem,
+  IonLabel,
+} from 'ionic-ember';
 import IonRouterOutlet from '#src/components/ion-router-outlet.gts';
 import { setupRoutes } from '../app.ts';
 
@@ -35,10 +46,16 @@ const links: [string, string][] = [
   ['Search Params', '/search-params'],
   ['Redirect Params', '/redirect-params'],
   ['Index Route Reuse', '/index-route-reuse'],
+  ['Dynamic IonPage Classnames', '/dynamic-ionpage-classnames'],
+  ['Stale View Cleanup', '/stale-view-cleanup/non-ionpage'],
+  ['Overlays', '/overlays'],
 ];
 
 const title = (link: [string, string]) => link[0];
 const url = (link: [string, string]) => link[1];
+/** Ids `Main.tsx` gives its items. */
+const ITEM_IDS: Record<string, string> = { '/tabs': 'go-to-tabs' };
+const itemId = (link: [string, string]) => ITEM_IDS[link[1]];
 
 /** `pages/Main.tsx`, at `/`. */
 const Main = <template>
@@ -48,7 +65,9 @@ const Main = <template>
       <IonList>
         <IonListHeader><IonLabel>Navigation</IonLabel></IonListHeader>
         {{#each links as |link|}}
-          <IonItem @routerLink={{url link}}><IonLabel>{{title link}}</IonLabel></IonItem>
+          <IonItem @routerLink={{url link}} id={{itemId link}}><IonLabel>{{title
+                link
+              }}</IonLabel></IonItem>
         {{/each}}
       </IonList>
     </IonContent>

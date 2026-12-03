@@ -31,11 +31,15 @@ import type { Feature } from './index.gts';
 /** A route element that is only an `IonRouterOutlet` (React makes it the page of the parent outlet). */
 const OutletPage = <template><IonRouterOutlet @ionPage={{true}} /></template>;
 
-const Header: TOC<{ Args: { title: string; back?: boolean; defaultHref?: string } }> = <template>
+const Header: TOC<{
+  Args: { title: string; back?: boolean; defaultHref?: string };
+}> = <template>
   <IonHeader>
     <IonToolbar>
       {{#if @back}}
-        <IonButtons slot="start"><IonBackButton @defaultHref={{@defaultHref}} /></IonButtons>
+        <IonButtons slot="start"><IonBackButton
+            @defaultHref={{@defaultHref}}
+          /></IonButtons>
       {{/if}}
       <IonTitle>{{@title}}</IonTitle>
     </IonToolbar>
@@ -119,14 +123,22 @@ const RaPage2 = <template>
   <IonPage data-pageid="page2">
     <Header @title="Page two" @back={{true}} />
     <IonContent>
-      <NavigateButton id="go-to-page3" @to="/replace-action/page3" @replace={{true}}>Goto Page3</NavigateButton>
+      <NavigateButton
+        id="go-to-page3"
+        @to="/replace-action/page3"
+        @replace={{true}}
+      >Goto Page3</NavigateButton>
     </IonContent>
   </IonPage>
 </template>;
 
 const RaPage3 = <template>
   <IonPage data-pageid="page3">
-    <Header @title="Page three" @back={{true}} @defaultHref="/replace-action/page1" />
+    <Header
+      @title="Page three"
+      @back={{true}}
+      @defaultHref="/replace-action/page1"
+    />
     <IonContent><p>Page 3</p></IonContent>
   </IonPage>
 </template>;
@@ -155,15 +167,24 @@ const DnbA = <template>
   <IonPage data-pageid="direction-none-page-a">
     <Header @title="Page A" />
     <IonContent>
-      <IonButton id="go-forward" @routerLink="/direction-none-back/b">Go to B (forward)</IonButton>
-      <IonButton id="go-none" @routerLink="/direction-none-back/b" @routerDirection="none">Go to B (none)</IonButton>
+      <IonButton id="go-forward" @routerLink="/direction-none-back/b">Go to B
+        (forward)</IonButton>
+      <IonButton
+        id="go-none"
+        @routerLink="/direction-none-back/b"
+        @routerDirection="none"
+      >Go to B (none)</IonButton>
     </IonContent>
   </IonPage>
 </template>;
 
 const DnbB = <template>
   <IonPage data-pageid="direction-none-page-b">
-    <Header @title="Page B" @back={{true}} @defaultHref="/direction-none-back/fallback" />
+    <Header
+      @title="Page B"
+      @back={{true}}
+      @defaultHref="/direction-none-back/fallback"
+    />
     <IonContent><p>Page B content</p></IonContent>
   </IonPage>
 </template>;
@@ -171,7 +192,8 @@ const DnbB = <template>
 const DnbFallback = <template>
   <IonPage data-pageid="direction-none-fallback">
     <Header @title="Fallback (defaultHref)" />
-    <IonContent><p>This page should NOT be reached via back button if history exists</p></IonContent>
+    <IonContent><p>This page should NOT be reached via back button if history
+        exists</p></IonContent>
   </IonPage>
 </template>;
 
@@ -201,12 +223,22 @@ const MtMenu = <template>
     <IonContent>
       <IonList>
         <IonMenuToggle @autoHide={{false}}>
-          <IonItem @routerLink="/multiple-tabs" @routerDirection="none" @lines="none" @detail={{false}}>
+          <IonItem
+            @routerLink="/multiple-tabs"
+            @routerDirection="none"
+            @lines="none"
+            @detail={{false}}
+          >
             <IonLabel>Tab 1</IonLabel>
           </IonItem>
         </IonMenuToggle>
         <IonMenuToggle @autoHide={{false}}>
-          <IonItem @routerLink="/multiple-tabs/tab2" @routerDirection="none" @lines="none" @detail={{false}}>
+          <IonItem
+            @routerLink="/multiple-tabs/tab2"
+            @routerDirection="none"
+            @lines="none"
+            @detail={{false}}
+          >
             <IonLabel>Tab 2</IonLabel>
           </IonItem>
         </IonMenuToggle>
@@ -227,8 +259,10 @@ const MultipleTabs = <template>
 const MtTab1 = <template>
   <IonTabs>
     <IonTabBar slot="bottom">
-      <IonTabButton @tab="pagea" @href="/multiple-tabs/tab1/pagea"><IonLabel>Page A</IonLabel></IonTabButton>
-      <IonTabButton @tab="pageb" @href="/multiple-tabs/tab1/pageb"><IonLabel>Page B</IonLabel></IonTabButton>
+      <IonTabButton @tab="pagea" @href="/multiple-tabs/tab1/pagea"><IonLabel
+        >Page A</IonLabel></IonTabButton>
+      <IonTabButton @tab="pageb" @href="/multiple-tabs/tab1/pageb"><IonLabel
+        >Page B</IonLabel></IonTabButton>
     </IonTabBar>
     <IonRouterOutlet id="tab1" />
   </IonTabs>
@@ -237,8 +271,10 @@ const MtTab1 = <template>
 const MtTab2 = <template>
   <IonTabs>
     <IonTabBar slot="bottom">
-      <IonTabButton @tab="pagec" @href="/multiple-tabs/tab2/pagec"><IonLabel>Page C</IonLabel></IonTabButton>
-      <IonTabButton @tab="paged" @href="/multiple-tabs/tab2/paged"><IonLabel>Page D</IonLabel></IonTabButton>
+      <IonTabButton @tab="pagec" @href="/multiple-tabs/tab2/pagec"><IonLabel
+        >Page C</IonLabel></IonTabButton>
+      <IonTabButton @tab="paged" @href="/multiple-tabs/tab2/paged"><IonLabel
+        >Page D</IonLabel></IonTabButton>
     </IonTabBar>
     <IonRouterOutlet id="tab2" />
   </IonTabs>
@@ -273,11 +309,19 @@ export const multipleTabs: Feature = {
     'route:multiple-tabs.index': redirectTo('multiple-tabs.tab1'),
     'template:multiple-tabs/tab1': MtTab1,
     'route:multiple-tabs.tab1.index': redirectTo('multiple-tabs.tab1.pagea'),
-    'template:multiple-tabs/tab1/pagea': <template><MtPage @name="PageA" /></template>,
-    'template:multiple-tabs/tab1/pageb': <template><MtPage @name="PageB" /></template>,
+    'template:multiple-tabs/tab1/pagea': <template>
+      <MtPage @name="PageA" />
+    </template>,
+    'template:multiple-tabs/tab1/pageb': <template>
+      <MtPage @name="PageB" />
+    </template>,
     'template:multiple-tabs/tab2': MtTab2,
     'route:multiple-tabs.tab2.index': redirectTo('multiple-tabs.tab2.pagec'),
-    'template:multiple-tabs/tab2/pagec': <template><MtPage @name="PageC" /></template>,
-    'template:multiple-tabs/tab2/paged': <template><MtPage @name="PageD" /></template>,
+    'template:multiple-tabs/tab2/pagec': <template>
+      <MtPage @name="PageC" />
+    </template>,
+    'template:multiple-tabs/tab2/paged': <template>
+      <MtPage @name="PageD" />
+    </template>,
   },
 };

@@ -108,16 +108,28 @@
   "ember-addon": {
     "version": 2,
     "type": "addon",
-    "main": "addon-main.cjs"
+    "main": "addon-main.cjs",
+    "app-js": {
+      "./components/ion-router-outlet.js": "./dist/_app_/components/ion-router-outlet.js",
+      "./services/ion-router.js": "./dist/_app_/services/ion-router.js"
+    }
   },
   "peerDependencies": {
     "@ionic/core": "^9.0.0",
     "ember-source": ">=7.4.0",
     "ionic-ember": "workspace:^",
-    "@glint/template": "^1.0.0"
+    "@glint/template": "^1.0.0",
+    "@ember/test-helpers": "^5.8.0",
+    "qunit": "^3.0.0"
   },
   "peerDependenciesMeta": {
     "@glint/template": {
+      "optional": true
+    },
+    "@ember/test-helpers": {
+      "optional": true
+    },
+    "qunit": {
       "optional": true
     }
   }

@@ -10,7 +10,7 @@ defineCustomElement();
 
 export interface IonButtonSignature {
   Element: HTMLIonButtonElement;
-  Args: Partial<Components.IonButton> &
+  Args: Omit<Partial<Components.IonButton>, keyof HrefArgs> &
     NativeArgs &
     HrefArgs & {
       [event: `on${string}`]: ((event: CustomEvent) => void) | undefined;

@@ -10,21 +10,23 @@ export class ParamsRoute extends Route {
 }
 
 /** React Router's `<Navigate to=... replace />` as an Ember redirect. */
-export function redirectTo(target: string, ...models: unknown[]): typeof Route {
-  return class RedirectRoute extends Route {
+export function redirectTo(target: string, ...models: unknown[]) {
+  class RedirectRoute extends Route {
     @service('router') declare router: RouterService;
     beforeModel(): void {
       void this.router.replaceWith(target, ...(models as []));
     }
-  };
+  }
+  return RedirectRoute;
 }
 
 /** `<Navigate to=...>` without `replace`. */
-export function transitionTo(target: string, ...models: unknown[]): typeof Route {
-  return class RedirectRoute extends Route {
+export function transitionTo(target: string, ...models: unknown[]) {
+  class RedirectRoute extends Route {
     @service('router') declare router: RouterService;
     beforeModel(): void {
       void this.router.transitionTo(target, ...(models as []));
     }
-  };
+  }
+  return RedirectRoute;
 }

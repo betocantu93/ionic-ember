@@ -10,7 +10,7 @@ defineCustomElement();
 
 export interface IonBreadcrumbSignature {
   Element: HTMLIonBreadcrumbElement;
-  Args: Partial<Components.IonBreadcrumb> &
+  Args: Omit<Partial<Components.IonBreadcrumb>, keyof HrefArgs> &
     NativeArgs &
     HrefArgs & {
       [event: `on${string}`]: ((event: CustomEvent) => void) | undefined;

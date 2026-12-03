@@ -273,10 +273,7 @@ export class ViewStacks {
       const shouldLeavingViewBeRemoved =
         routeDirection !== 'none' && enteringViewItem !== leavingViewItem;
       if (shouldLeavingViewBeRemoved) {
-        if (
-          routeAction === 'pop' &&
-          options.preserveOnPop?.(leavingViewItem)
-        ) {
+        if (routeAction === 'pop' && options.preserveOnPop?.(leavingViewItem)) {
           this.#preserved(outletId).add(leavingViewItem);
         } else {
           leavingViewItem.reset();

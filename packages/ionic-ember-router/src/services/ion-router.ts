@@ -16,7 +16,7 @@ import { cancel, later, next, schedule } from '@ember/runloop';
 import { buildWaiter } from '@ember/test-waiters';
 import type RouterService from '@ember/routing/router-service';
 import type Transition from '@ember/routing/transition';
-import { setNavContext } from 'ionic-ember';
+import { overlayAnchor, setNavContext } from 'ionic-ember';
 import type {
   AnimationBuilder,
   IonRouterApi,
@@ -70,6 +70,8 @@ export const ROOT_PARENT = 'application';
  * leaving page keeps its content during the MD back transition (200 ms).
  */
 export const VIEW_UNMOUNT_DELAY_MS = 250;
+/** How long an entering view may take to render its IonPage before it counts as page-less (React's). */
+export const ION_PAGE_WAIT_TIMEOUT_MS = 300;
 const MARKER_ATTR = 'data-ion-view';
 
 export interface OutletOptions {
@@ -95,6 +97,8 @@ export class OutletRegistration {
   outOfScope = false;
   /** Deferred unmount of the views of an out-of-scope outlet (React's `outOfScopeUnmountTimeout`). */
   outOfScopeTimer: ReturnType<typeof later> | undefined;
+  /** Waiting for the entering view's IonPage (React's `ionPageWaitTimeout`). */
+  ionPageWait: ReturnType<typeof later> | undefined;
   pendingTransition = false;
   /** Transitions of this outlet run one after the other, each reading the state as it is when it starts. */
   queue: Promise<void> = Promise.resolve();
@@ -128,6 +132,8 @@ export default class IonRouterService extends Service implements IonRouterApi {
 
   #staged: RouteParams | undefined;
   #levels: ResolvedLevel[] = [];
+  /** Views whose wait for an IonPage ran out (`#waitForIonPage`). */
+  #pageless = new WeakSet<ViewItem>();
   #outlets = new Map<string, OutletRegistration>();
   #views = new Map<string, ViewItem>();
   #transitionCount = 0;
@@ -498,6 +504,7 @@ export default class IonRouterService extends Service implements IonRouterApi {
     this.#outlets.delete(outlet.id);
     if (outlet.outOfScopeTimer) cancel(outlet.outOfScopeTimer);
     outlet.outOfScopeTimer = undefined;
+    if (outlet.ionPageWait) cancel(outlet.ionPageWait);
     for (const view of this.viewStacks.getViewStack(outlet.id) ?? [])
       this.#views.delete(view.id);
     this.viewStacks.clear(outlet.id);
@@ -514,13 +521,16 @@ export default class IonRouterService extends Service implements IonRouterApi {
   #parentKeyOf(outlet: OutletRegistration, el: HTMLElement): string {
     const override = outlet.options.parentRoute?.();
     if (override) return `name:${override}`;
-    let page = el.parentElement?.closest('.ion-page') as
-      HTMLElement | null | undefined;
-    while (page) {
-      const view = this.#viewForPage(page);
+    // The nearest view this outlet is rendered in: a view's root element sits in its outlet after the view's
+    // marker, whether it is an IonPage or not (a bare nested outlet, IonTabs, a page-less template).
+    // A presented inline modal or popover sits under `ion-app`: continue from where it is rendered.
+    for (let node: HTMLElement | null = el; node;) {
+      const id = viewMarkerBefore(node);
+      const view = id ? this.#views.get(id) : undefined;
       if (view) return view.key;
-      page = page.parentElement?.closest('.ion-page') as
-        HTMLElement | null | undefined;
+      const anchor = overlayAnchor(node);
+      node =
+        anchor && node.parentElement !== anchor ? anchor : node.parentElement;
     }
     return ROOT_PARENT;
   }
@@ -587,9 +597,42 @@ export default class IonRouterService extends Service implements IonRouterApi {
         entering.registerCallback = undefined;
         void this.#handlePageTransition(outlet);
       };
+      this.#waitForIonPage(outlet, entering);
     } else {
       void this.#handlePageTransition(outlet);
     }
+  }
+
+  /**
+   * React's `handleWaitingForIonPage` timeout: a view that rendered no IonPage (a bare nested outlet, a template of
+   * plain elements) cannot be shown or hidden by a transition. Once the wait is over it becomes the active view,
+   * the pages of the other views are hidden, and other page-less views are unmounted, since nothing else would
+   * take them off the screen (React drops unmounted page-less views from `getChildrenToRender`).
+   */
+  #waitForIonPage(outlet: OutletRegistration, entering: ViewItem): void {
+    if (outlet.ionPageWait) cancel(outlet.ionPageWait);
+    outlet.ionPageWait = later(() => {
+      outlet.ionPageWait = undefined;
+      if (
+        this.isDestroying ||
+        entering.ionPageElement ||
+        !entering.mount ||
+        outlet.enteringViewId !== entering.id
+      )
+        return;
+      this.#pageless.add(entering);
+      for (const view of this.viewStacks.getViewStack(outlet.id) ?? []) {
+        if (view === entering || !view.mount) continue;
+        if (view.ionPageElement) hidePage(view.ionPageElement);
+        else if (this.#pageless.has(view)) this.#unmountPageless(view);
+      }
+      outlet.activeViewId = entering.id;
+    }, ION_PAGE_WAIT_TIMEOUT_MS);
+  }
+
+  #unmountPageless(view: ViewItem): void {
+    this.#pageless.delete(view);
+    view.reset();
   }
 
   /**
@@ -636,6 +679,7 @@ export default class IonRouterService extends Service implements IonRouterApi {
     const view = this.#viewForPage(page);
     if (!view) return null;
     this.viewStacks.registerIonPage(view, page);
+    this.#pageless.delete(view);
     if (view.registerCallback) {
       const callback = view.registerCallback;
       schedule('afterRender', callback);
@@ -727,6 +771,10 @@ export default class IonRouterService extends Service implements IonRouterApi {
     }
 
     outlet.activeViewId = entering.id;
+    for (const view of this.viewStacks.getViewStack(outlet.id) ?? []) {
+      if (view !== entering && view.mount && this.#pageless.has(view))
+        this.#unmountPageless(view);
+    }
     const skipCommit = this.#skipTransition;
     this.#skipTransition = false;
     this.#swipe = undefined;
@@ -856,7 +904,7 @@ function sameTabBar(tab: string, other: string | undefined): boolean {
   if (other === undefined || typeof document === 'undefined') return false;
   for (const bar of Array.from(document.querySelectorAll('ion-tab-bar'))) {
     const tabs = Array.from(bar.querySelectorAll('ion-tab-button')).map(
-      (b) => (b as HTMLIonTabButtonElement).tab,
+      (b) => b.tab,
     );
     if (tabs.includes(tab) && tabs.includes(other)) return true;
   }
@@ -864,6 +912,20 @@ function sameTabBar(tab: string, other: string | undefined): boolean {
 }
 
 /** The id of the `data-ion-view` marker rendered right before a page in an outlet. */
+/** The marker of the view whose root elements include `node`, when `node` is a direct child of an outlet. */
+function viewMarkerBefore(node: Element): string | undefined {
+  if (node.parentElement?.tagName !== 'ION-ROUTER-OUTLET') return undefined;
+  for (
+    let el = node.previousElementSibling;
+    el;
+    el = el.previousElementSibling
+  ) {
+    const id = el.getAttribute(MARKER_ATTR);
+    if (id !== null) return id;
+  }
+  return undefined;
+}
+
 function markerFor(page: HTMLElement): string | undefined {
   if (page.parentElement?.tagName !== 'ION-ROUTER-OUTLET') return undefined;
   for (

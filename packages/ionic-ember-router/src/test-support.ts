@@ -32,11 +32,14 @@ function ownerOf(from: OwnerLike): Owner {
 
 /** `service:ion-router` of the app under test. */
 export function ionRouterService(from?: OwnerLike): IonRouterService {
-  return ownerOf(from).lookup('service:ion-router') as IonRouterService;
+  return ownerOf(from).lookup('service:ion-router');
 }
 
 /** `history.go(delta)` through the router's history adapter, then waits for the transition and page animations. */
-export async function browserGo(delta: number, from?: OwnerLike): Promise<void> {
+export async function browserGo(
+  delta: number,
+  from?: OwnerLike,
+): Promise<void> {
   ionRouterService(from).history.go(delta);
   await settled();
 }
@@ -106,9 +109,18 @@ function isShown(el: HTMLElement): boolean {
   );
 }
 
-function pushResult(result: boolean, actual: unknown, expected: unknown, message: string): void {
-  const assert = QUnit.config.current?.assert;
-  if (!assert) throw new Error(`ionic-ember-router/test-support: ${message} (no current QUnit test)`);
+function pushResult(
+  result: boolean,
+  actual: unknown,
+  expected: unknown,
+  message: string,
+): void {
+  const current = (QUnit.config as { current?: { assert?: Assert } }).current;
+  const assert = current?.assert;
+  if (!assert)
+    throw new Error(
+      `ionic-ember-router/test-support: ${message} (no current QUnit test)`,
+    );
   assert.pushResult({ result, actual, expected, message });
 }
 
@@ -153,10 +165,19 @@ export function assertIonPageDoesNotExist(id: string, message?: string): void {
 
 /** Whether `el` is inside a page that is hidden or waiting to enter. */
 function inHiddenPage(el: Element): boolean {
-  for (let p = el.closest('.ion-page'); p; p = p.parentElement?.closest('.ion-page') ?? null) {
+  for (
+    let p = el.closest('.ion-page');
+    p;
+    p = p.parentElement?.closest('.ion-page') ?? null
+  ) {
     if (!isShown(p as HTMLElement)) return true;
   }
   return false;
+}
+
+/** Whitespace collapsed, as `cy.contains` compares text. */
+function normalize(text: string | null): string {
+  return (text ?? '').replace(/\s+/g, ' ').trim();
 }
 
 /**
@@ -164,11 +185,14 @@ function inHiddenPage(el: Element): boolean {
  * one that is not inside a hidden page.
  */
 export function findByText(selector: string, text: string): HTMLElement {
-  const all = Array.from(document.querySelectorAll<HTMLElement>(selector)).filter(
-    (el) => (el.textContent ?? '').includes(text),
-  );
+  const all = Array.from(
+    document.querySelectorAll<HTMLElement>(selector),
+  ).filter((el) => normalize(el.textContent).includes(normalize(text)));
   const el = all.find((e) => !inHiddenPage(e)) ?? all[0];
-  if (!el) throw new Error(`ionic-ember-router/test-support: no ${selector} contains "${text}"`);
+  if (!el)
+    throw new Error(
+      `ionic-ember-router/test-support: no ${selector} contains "${text}"`,
+    );
   return el;
 }
 
@@ -186,14 +210,18 @@ export async function ionTabClick(text: string): Promise<void> {
 export async function ionBackClick(pageId: string): Promise<void> {
   const page = findIonPages(pageId).find(isShown) ?? findIonPages(pageId)[0];
   const button = page?.querySelector('ion-back-button');
-  if (!button) throw new Error(`ionic-ember-router/test-support: page "${pageId}" has no ion-back-button`);
+  if (!button)
+    throw new Error(
+      `ionic-ember-router/test-support: page "${pageId}" has no ion-back-button`,
+    );
   await click(button);
 }
 
 /** `cy.ionMenuClick()`: the first `ion-menu-button`. */
 export async function ionMenuClick(): Promise<void> {
   const button = document.querySelector('ion-menu-button');
-  if (!button) throw new Error('ionic-ember-router/test-support: no ion-menu-button');
+  if (!button)
+    throw new Error('ionic-ember-router/test-support: no ion-menu-button');
   await click(button);
 }
 
@@ -237,12 +265,14 @@ export function lifecycleLog(from?: OwnerLike): LifecycleLog {
     const id = el.dataset['pageid'] ?? el.id;
     entries.push(`${id}:${event.type}`);
   };
-  for (const name of LIFECYCLE_EVENTS) document.addEventListener(name, listener, true);
+  for (const name of LIFECYCLE_EVENTS)
+    document.addEventListener(name, listener, true);
   let stopped = false;
   const stop = () => {
     if (stopped) return;
     stopped = true;
-    for (const name of LIFECYCLE_EVENTS) document.removeEventListener(name, listener, true);
+    for (const name of LIFECYCLE_EVENTS)
+      document.removeEventListener(name, listener, true);
   };
   let owner: Owner | undefined;
   try {

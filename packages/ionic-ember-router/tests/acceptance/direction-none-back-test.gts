@@ -12,35 +12,38 @@ import {
 import { setupApp } from '../helpers/react-app/index.gts';
 import { directionNoneBack } from '../helpers/react-app/small.gts';
 
-module('direction-none-back | routerDirection="none" Back Button', function (hooks) {
-  setupApplicationTest(hooks);
-  hooks.beforeEach(function (this: TestContext) {
-    setupApp(this, directionNoneBack);
-  });
+module(
+  'direction-none-back | routerDirection="none" Back Button',
+  function (hooks) {
+    setupApplicationTest(hooks);
+    hooks.beforeEach(function (this: TestContext) {
+      setupApp(this, directionNoneBack);
+    });
 
-  test('back button should return to Page A after navigating with direction "forward"', async function (assert) {
-    await visit('/direction-none-back/a');
-    assertIonPageVisible('direction-none-page-a');
+    test('back button should return to Page A after navigating with direction "forward"', async function (assert) {
+      await visit('/direction-none-back/a');
+      assertIonPageVisible('direction-none-page-a');
 
-    await ionNav('ion-button#go-forward', 'Go to B (forward)');
-    assertIonPageVisible('direction-none-page-b');
+      await ionNav('ion-button#go-forward', 'Go to B (forward)');
+      assertIonPageVisible('direction-none-page-b');
 
-    await ionBackClick('direction-none-page-b');
-    assertIonPageDoesNotExist('direction-none-fallback');
-    assertIonPageVisible('direction-none-page-a');
-    assert.true(currentURL().includes('/direction-none-back/a'));
-  });
+      await ionBackClick('direction-none-page-b');
+      assertIonPageDoesNotExist('direction-none-fallback');
+      assertIonPageVisible('direction-none-page-a');
+      assert.true(currentURL().includes('/direction-none-back/a'));
+    });
 
-  test('back button should return to Page A after navigating with direction "none"', async function (assert) {
-    await visit('/direction-none-back/a');
-    assertIonPageVisible('direction-none-page-a');
+    test('back button should return to Page A after navigating with direction "none"', async function (assert) {
+      await visit('/direction-none-back/a');
+      assertIonPageVisible('direction-none-page-a');
 
-    await ionNav('ion-button#go-none', 'Go to B (none)');
-    assertIonPageVisible('direction-none-page-b');
+      await ionNav('ion-button#go-none', 'Go to B (none)');
+      assertIonPageVisible('direction-none-page-b');
 
-    await ionBackClick('direction-none-page-b');
-    assertIonPageDoesNotExist('direction-none-fallback');
-    assertIonPageVisible('direction-none-page-a');
-    assert.true(currentURL().includes('/direction-none-back/a'));
-  });
-});
+      await ionBackClick('direction-none-page-b');
+      assertIonPageDoesNotExist('direction-none-fallback');
+      assertIonPageVisible('direction-none-page-a');
+      assert.true(currentURL().includes('/direction-none-back/a'));
+    });
+  },
+);

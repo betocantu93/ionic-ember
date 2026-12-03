@@ -10,7 +10,7 @@ defineCustomElement();
 
 export interface IonCardSignature {
   Element: HTMLIonCardElement;
-  Args: Partial<Components.IonCard> &
+  Args: Omit<Partial<Components.IonCard>, keyof HrefArgs> &
     NativeArgs &
     HrefArgs & {
       [event: `on${string}`]: ((event: CustomEvent) => void) | undefined;

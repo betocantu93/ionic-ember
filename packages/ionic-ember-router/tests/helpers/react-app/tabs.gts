@@ -21,8 +21,10 @@ const Tabs = <template>
   <IonTabs data-pageid="tabs">
     <IonRouterOutlet id="tabs" />
     <IonTabBar slot="bottom">
-      <IonTabButton @tab="tab1" @href="/tabs/tab1"><IonLabel>Tab1</IonLabel></IonTabButton>
-      <IonTabButton @tab="tab2" @href="/tabs/tab2"><IonLabel>Tab2</IonLabel></IonTabButton>
+      <IonTabButton @tab="tab1" @href="/tabs/tab1"><IonLabel
+        >Tab1</IonLabel></IonTabButton>
+      <IonTabButton @tab="tab2" @href="/tabs/tab2"><IonLabel
+        >Tab2</IonLabel></IonTabButton>
     </IonTabBar>
   </IonTabs>
 </template>;
@@ -32,7 +34,8 @@ const Tab1 = <template>
     <IonHeader><IonToolbar><IonTitle>Tab1</IonTitle></IonToolbar></IonHeader>
     <IonContent>
       <IonButton @routerLink="/tabs/tab1/child" id="child-one">Go to Tab1Child1</IonButton>
-      <IonButton @routerLink="/tabs-secondary/tab1" id="tabs-secondary">Go to Secondary Tabs</IonButton>
+      <IonButton @routerLink="/tabs-secondary/tab1" id="tabs-secondary">Go to
+        Secondary Tabs</IonButton>
     </IonContent>
   </IonPage>
 </template>;
@@ -41,7 +44,9 @@ const Tab1Child1 = <template>
   <IonPage data-pageid="tab1child1">
     <IonHeader>
       <IonToolbar>
-        <IonButtons slot="start"><IonBackButton @defaultHref="/tabs/tab1" /></IonButtons>
+        <IonButtons slot="start"><IonBackButton
+            @defaultHref="/tabs/tab1"
+          /></IonButtons>
         <IonTitle>Tab1</IonTitle>
       </IonToolbar>
     </IonHeader>
@@ -75,8 +80,10 @@ const TabsSecondary = <template>
   <IonTabs>
     <IonRouterOutlet id="tabs-secondary" />
     <IonTabBar slot="bottom">
-      <IonTabButton @tab="tab1-secondary" @href="/tabs-secondary/tab1"><IonLabel>Tab1</IonLabel></IonTabButton>
-      <IonTabButton @tab="tab2-secondary" @href="/tabs-secondary/tab2"><IonLabel>Tab2</IonLabel></IonTabButton>
+      <IonTabButton @tab="tab1-secondary" @href="/tabs-secondary/tab1"><IonLabel
+        >Tab1</IonLabel></IonTabButton>
+      <IonTabButton @tab="tab2-secondary" @href="/tabs-secondary/tab2"><IonLabel
+        >Tab2</IonLabel></IonTabButton>
     </IonTabBar>
   </IonTabs>
 </template>;

@@ -108,24 +108,37 @@ class Tab1 extends Component {
   json = (value: unknown) => JSON.stringify(value);
   goToDetails = () => this.ionRouter.push('/routing/tabs/home/details/1');
   <template>
-  <IonPage id="home" data-pageid="home-page">
-    <MenuHeader @title="Home" />
-    <IonContent>
-      <IonList>
-        <IonItem @routerLink="/routing/tabs/home/details/1"><IonLabel>Details 1</IonLabel></IonItem>
-        <IonItem @routerLink="/routing/tabs/home/details/1"><IonLabel>Details 1 (alt)</IonLabel></IonItem>
-        <IonItem @routerLink="/routing/tabs/home/details/1?hello=there"><IonLabel>Details 1 with Query Params</IonLabel></IonItem>
-        <IonItem @routerLink="/routing/tabs/settings/details/1"><IonLabel>Details 1 on settings</IonLabel></IonItem>
-        <IonItem @routerLink="/routing/otherpage"><IonLabel>Other Page</IonLabel></IonItem>
-      </IonList>
+    <IonPage id="home" data-pageid="home-page">
+      <MenuHeader @title="Home" />
+      <IonContent>
+        <IonList>
+          <IonItem @routerLink="/routing/tabs/home/details/1"><IonLabel>Details
+              1</IonLabel></IonItem>
+          <IonItem @routerLink="/routing/tabs/home/details/1"><IonLabel>Details
+              1 (alt)</IonLabel></IonItem>
+          <IonItem
+            @routerLink="/routing/tabs/home/details/1?hello=there"
+          ><IonLabel>Details 1 with Query Params</IonLabel></IonItem>
+          <IonItem @routerLink="/routing/tabs/settings/details/1"><IonLabel
+            >Details 1 on settings</IonLabel></IonItem>
+          <IonItem @routerLink="/routing/otherpage"><IonLabel>Other Page</IonLabel></IonItem>
+        </IonList>
 
-      <LinkTo @route="routing.tabs.home-details" @model="1">Go to details 1 via link</LinkTo>
-      <IonButton {{on "click" this.goToDetails}}>Go to details 1 via IonRouter</IonButton>
-      <LinkTo @route="routing.tabs.settings-details" @model="1">Go to details 1 on settings</LinkTo>
-      CanGoBack: <span data-testid="can-go-back">{{this.json (this.ionRouter.canGoBack)}}</span>
-      RouteInfo: <span data-testid="route-info">{{this.json this.ionRouter.routeInfo}}</span>
-    </IonContent>
-  </IonPage>
+        <LinkTo @route="routing.tabs.home-details" @model="1">Go to details 1
+          via link</LinkTo>
+        <IonButton {{on "click" this.goToDetails}}>Go to details 1 via IonRouter</IonButton>
+        <LinkTo @route="routing.tabs.settings-details" @model="1">Go to details
+          1 on settings</LinkTo>
+        CanGoBack:
+        <span data-testid="can-go-back">{{this.json
+            (this.ionRouter.canGoBack)
+          }}</span>
+        RouteInfo:
+        <span data-testid="route-info">{{this.json
+            this.ionRouter.routeInfo
+          }}</span>
+      </IonContent>
+    </IonPage>
   </template>
 }
 
@@ -136,37 +149,40 @@ class DetailsController extends Controller {
   @tracked hello: string | null = null;
 }
 
-const Details: TOC<{ Args: Params & { controller: DetailsController } }> = <template>
-  <IonPage data-pageid="home-details-page-{{@model.id}}">
-    <IonHeader>
-      <IonToolbar>
-        <IonButtons slot="start"><IonBackButton /></IonButtons>
-        <IonTitle>Details</IonTitle>
-      </IonToolbar>
-    </IonHeader>
-    <IonContent>
-      <IonLabel data-testid="details-label">Details {{@model.id}}</IonLabel>
-      {{#if @controller.hello}}
-        <IonLabel data-testid="query-label">Query Params: ?hello={{@controller.hello}}</IonLabel>
-      {{/if}}
-      <IonButton @routerLink="/routing/tabs/home/details/{{inc @model.id}}">
-        <IonLabel>Go to Details {{inc @model.id}}</IonLabel>
-      </IonButton>
-      <IonButton @routerLink="/routing/tabs/settings/details/1">
-        <IonLabel>Go to Settings Details 1</IonLabel>
-      </IonButton>
-      <input data-testid="details-input" />
-    </IonContent>
-  </IonPage>
-</template>;
+const Details: TOC<{ Args: Params & { controller: DetailsController } }> =
+  <template>
+    <IonPage data-pageid="home-details-page-{{@model.id}}">
+      <IonHeader>
+        <IonToolbar>
+          <IonButtons slot="start"><IonBackButton /></IonButtons>
+          <IonTitle>Details</IonTitle>
+        </IonToolbar>
+      </IonHeader>
+      <IonContent>
+        <IonLabel data-testid="details-label">Details {{@model.id}}</IonLabel>
+        {{#if @controller.hello}}
+          <IonLabel data-testid="query-label">Query Params: ?hello={{@controller.hello}}</IonLabel>
+        {{/if}}
+        <IonButton @routerLink="/routing/tabs/home/details/{{inc @model.id}}">
+          <IonLabel>Go to Details {{inc @model.id}}</IonLabel>
+        </IonButton>
+        <IonButton @routerLink="/routing/tabs/settings/details/1">
+          <IonLabel>Go to Settings Details 1</IonLabel>
+        </IonButton>
+        <input data-testid="details-input" aria-label="Details input" />
+      </IonContent>
+    </IonPage>
+  </template>;
 
 const Tab2 = <template>
   <IonPage data-pageid="settings-page">
     <MenuHeader @title="Settings" />
     <IonContent>
       <IonList>
-        <IonItem @routerLink="/routing/tabs/settings/details/1"><IonLabel>Settings Details 1</IonLabel></IonItem>
-        <IonItem @routerLink="/routing/tabs/settings/details/2"><IonLabel>Settings Details 2</IonLabel></IonItem>
+        <IonItem @routerLink="/routing/tabs/settings/details/1"><IonLabel
+          >Settings Details 1</IonLabel></IonItem>
+        <IonItem @routerLink="/routing/tabs/settings/details/2"><IonLabel
+          >Settings Details 2</IonLabel></IonItem>
       </IonList>
     </IonContent>
   </IonPage>
@@ -176,7 +192,9 @@ const SettingsDetails: TOC<{ Args: Params }> = <template>
   <IonPage data-pageid="settings-details-page-{{@model.id}}">
     <IonHeader>
       <IonToolbar>
-        <IonButtons slot="start"><IonBackButton @defaultHref="/routing/tabs/settings" /></IonButtons>
+        <IonButtons slot="start"><IonBackButton
+            @defaultHref="/routing/tabs/settings"
+          /></IonButtons>
         <IonTitle>Settings Details</IonTitle>
       </IonToolbar>
     </IonHeader>
@@ -239,7 +257,8 @@ class InnerPropsTest extends Component {
   increment = () => this.state.count++;
   <template>
     <IonPage data-pageid="props-test">
-      <IonHeader><IonToolbar><IonTitle>PropsTest</IonTitle></IonToolbar></IonHeader>
+      <IonHeader><IonToolbar><IonTitle
+          >PropsTest</IonTitle></IonToolbar></IonHeader>
       <IonContent>
         <div data-testid="count-label">Count: {{this.state.count}}</div>
         <IonButton {{on "click" this.increment}}>Increment</IonButton>
@@ -254,7 +273,6 @@ class RedirectRoutingRoute extends Route {
     useIonRouter(this).push('/routing/tabs', 'none');
   }
 }
-
 
 export const routing: Feature = {
   map() {

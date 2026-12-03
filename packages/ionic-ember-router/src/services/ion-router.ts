@@ -635,21 +635,56 @@ export default class IonRouterService extends Service implements IonRouterApi {
     view.reset();
   }
 
+  /** React's `isPathnameInScope(pathname, outletMountPath)`, with the parent view's URL as the mount path. */
+  #mountPathCovers(outlet: OutletRegistration): boolean {
+    const parentKey = outlet.parentKey;
+    if (!parentKey || parentKey === ROOT_PARENT) return false;
+    let parent: ViewItem | undefined;
+    for (const view of this.#views.values()) {
+      if (
+        parentKey.startsWith('name:')
+          ? view.level.name === parentKey.slice(5)
+          : view.key === parentKey
+      ) {
+        parent = view;
+        break;
+      }
+    }
+    if (!parent?.level.pathname) return false;
+    const mountPath = splitUrl(
+      this.#toAppUrl(parent.level.pathname),
+    ).pathname.replace(/\/$/, '');
+    const { pathname } = this.routeInfo;
+    return (
+      mountPath === '' ||
+      pathname === mountPath ||
+      pathname.startsWith(`${mountPath}/`)
+    );
+  }
+
   /**
    * React's `handleOutOfScopeOutlet`: the parent view left, so the pages of this outlet leave too. On the first
    * navigation out of scope, visible pages get will/did-leave (core dispatches them without bubbling, so the
    * parent's events never reach them) and every view is unmounted after `VIEW_UNMOUNT_DELAY_MS`; coming back
    * creates them again. An `@ionPage` outlet whose parent outlet can swipe back keeps its views, so the gesture
    * reveals a full page.
+   *
+   * React decides "out of scope" by URL (`isPathnameInScope`): while the URL is still under the parent view's own
+   * URL, the outlet is left alone, views and all. That is the case of a container route at `/` (React's root
+   * `/*`) whose sibling is pushed over it: back reveals the container with its pages as they were.
    */
   #leaveWithParent(outlet: OutletRegistration): void {
-    if (outlet.outOfScope) return;
+    if (outlet.outOfScope || this.#mountPathCovers(outlet)) return;
     outlet.outOfScope = true;
 
     const el = outlet.el as unknown as HTMLIonRouterOutletElement | undefined;
     if (el?.classList.contains('ion-page')) {
       const parentOutlet = el.parentElement?.closest('ion-router-outlet');
-      if (parentOutlet?.swipeGesture === true) return;
+      if (parentOutlet?.swipeGesture === true) {
+        // The kept views would keep their overlays open over the page the gesture is meant for.
+        dismissPresentedOverlays();
+        return;
+      }
     }
 
     const views = [...(this.viewStacks.getViewStack(outlet.id) ?? [])];
@@ -783,6 +818,11 @@ export default class IonRouterService extends Service implements IonRouterApi {
     this.#skipTransition = false;
     this.#swipe = undefined;
     if (!leavingEl) showPage(enteringEl);
+    const instant = !skipCommit && !!leavingEl && isInsidePageContent(outletEl);
+    if (instant && leavingEl) {
+      leavingEl.style.setProperty('visibility', 'hidden');
+      leavingEl.setAttribute('aria-hidden', 'true');
+    }
 
     await transitionPages(outletEl, enteringEl, leavingEl, {
       direction: routeInfo.routeDirection,
@@ -790,6 +830,7 @@ export default class IonRouterService extends Service implements IonRouterApi {
       animationBuilder:
         routeInfo.routeAnimation ?? outlet.options.animation?.(),
       skipCommit,
+      instant,
     });
 
     // A navigation that started while this one animated owns the outlet now: its views must not be unmounted by
@@ -901,6 +942,40 @@ export default class IonRouterService extends Service implements IonRouterApi {
 function isPreservableOnPop(view: ViewItem): boolean {
   const { level } = view;
   return !!level.isLeaf && Object.keys(level.paramValues).length === 0;
+}
+
+/**
+ * React's `applySkipAnimationIfNeeded`: an outlet inside a page's `ion-content` (an `ion-content` between it and the
+ * nearest `.ion-page`) shows its pages inside scrollable content, where an animation would overlap two pages with
+ * two scrollbars. Its transitions are instant, and the leaving page is hidden with inline `visibility: hidden`
+ * first (core's `beforeTransition` would undo `ion-page-hidden`). Outlets that are pages themselves (tabs,
+ * `@ionPage`, a route's bare outlet) animate.
+ */
+function isInsidePageContent(outletEl: HTMLElement): boolean {
+  for (let el = outletEl.parentElement; el; el = el.parentElement) {
+    if (el.classList.contains('ion-page')) return false;
+    if (el.tagName === 'ION-CONTENT') return true;
+  }
+  return false;
+}
+
+/**
+ * React's `dismissPresentedOverlays`: every overlay core counts as presented (no `overlay-hidden` class) is
+ * dismissed; one that is already dismissing or whose `canDismiss` refuses is left alone.
+ */
+function dismissPresentedOverlays(): void {
+  if (typeof document === 'undefined') return;
+  const overlays = document.querySelectorAll<HTMLIonModalElement>(
+    'ion-modal, ion-popover, ion-action-sheet, ion-alert, ion-loading',
+  );
+  for (const overlay of Array.from(overlays)) {
+    if (
+      overlay.classList.contains('overlay-hidden') ||
+      typeof overlay.dismiss !== 'function'
+    )
+      continue;
+    overlay.dismiss().catch(() => undefined);
+  }
 }
 
 /** Whether a rendered `ion-tab-bar` has buttons for both tabs. */

@@ -30,3 +30,46 @@ export class NavigateButton extends Component<NavigateButtonSignature> {
     <IonButton {{on "click" this.navigate}} ...attributes>{{yield}}</IonButton>
   </template>
 }
+
+interface PushButtonSignature {
+  Element: HTMLIonButtonElement;
+  /** `useIonRouter().push(@to, @direction, @action)`. */
+  Args: {
+    to: string;
+    direction?: 'forward' | 'back' | 'root' | 'none';
+    action?: 'push' | 'replace' | 'pop';
+  };
+  Blocks: { default: [] };
+}
+
+export class IonRouterPushButton extends Component<PushButtonSignature> {
+  @service('ion-router') declare ionRouter: IonRouterService;
+
+  push = (): void => {
+    this.ionRouter.push(this.args.to, this.args.direction, this.args.action);
+  };
+
+  <template>
+    <IonButton {{on "click" this.push}} ...attributes>{{yield}}</IonButton>
+  </template>
+}
+
+interface LinkSignature {
+  Element: HTMLAnchorElement;
+  /** React Router's `<Link to>`: a plain anchor whose click goes through the router instead of loading the page. */
+  Args: { to: string };
+  Blocks: { default: [] };
+}
+
+export class Link extends Component<LinkSignature> {
+  @service('router') declare router: RouterService;
+
+  navigate = (event: MouseEvent): void => {
+    event.preventDefault();
+    void this.router.transitionTo(this.args.to);
+  };
+
+  <template>
+    <a href={{@to}} {{on "click" this.navigate}} ...attributes>{{yield}}</a>
+  </template>
+}

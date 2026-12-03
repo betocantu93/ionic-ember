@@ -39,6 +39,8 @@ const links: [string, string][] = [
   ['Tabs', '/tabs'],
   ['Multiple Tabs', '/multiple-tabs'],
   ['Tab History Isolation', '/tab-history-isolation'],
+  ['Nested Tabs Relative Links', '/nested-tabs-relative-links'],
+  ['Root Splat Tabs', '/root-splat-tabs'],
   ['Tab Search Params', '/tab-search-params'],
   ['Multi-Step Back', '/multi-step-back/a'],
   ['Direction None Back', '/direction-none-back/a'],

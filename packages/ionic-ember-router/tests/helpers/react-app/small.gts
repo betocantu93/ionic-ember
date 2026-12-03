@@ -25,7 +25,7 @@ import {
 import type { TOC } from '@ember/component/template-only';
 import IonRouterOutlet from '#src/components/ion-router-outlet.gts';
 import { redirectTo } from '../routes.ts';
-import { NavigateButton } from './nav.gts';
+import { IonRouterPushButton, NavigateButton } from './nav.gts';
 import type { Feature } from './index.gts';
 
 /** A route element that is only an `IonRouterOutlet` (React makes it the page of the parent outlet). */
@@ -139,7 +139,15 @@ const RaPage3 = <template>
       @back={{true}}
       @defaultHref="/replace-action/page1"
     />
-    <IonContent><p>Page 3</p></IonContent>
+    <IonContent>
+      <p>Page 3</p>
+      <IonRouterPushButton
+        id="replace-to-page1"
+        @to="/replace-action/page1"
+        @direction="none"
+        @action="replace"
+      >Replace to Page1</IonRouterPushButton>
+    </IonContent>
   </IonPage>
 </template>;
 

@@ -94,6 +94,56 @@ export default defineConfig([
     },
   },
   /**
+   * The router core and the history adapters are framework-free (DESIGN 9.2): no Ember, no Glimmer except
+   * @glimmer/tracking, and ionic-ember for types only. tests/unit/core-imports-test.ts checks the same on the sources.
+   */
+  {
+    files: ['src/core/**/*.ts', 'src/history/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '@ember/*',
+                'ember-source',
+                'ember-source/*',
+                '@embroider/*',
+              ],
+              message:
+                'src/core and src/history must not import Ember (DESIGN 9.2).',
+            },
+            {
+              regex: '^@glimmer/(?!tracking$)',
+              message:
+                'Only @glimmer/tracking is allowed in src/core and src/history.',
+            },
+            {
+              group: [
+                '../services/*',
+                '../components/*',
+                '../sources/*',
+                '../private/*',
+                '../route-manager/*',
+              ],
+              message:
+                'src/core and src/history must not depend on Ember-facing modules.',
+            },
+          ],
+          paths: [
+            {
+              name: 'ionic-ember',
+              allowTypeImports: true,
+              message:
+                'Type imports only: ionic-ember pulls in Ember at runtime.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  /**
    * CJS node files
    */
   {

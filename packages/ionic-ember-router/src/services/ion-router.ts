@@ -277,6 +277,7 @@ export default class IonRouterService extends Service implements IonRouterApi {
 
   /** The browser's back, for the hardware back button. */
   nativeBack = (): void => {
+    if (this.#cancelPending()) return;
     this.history.go(-1);
   };
 
@@ -367,6 +368,7 @@ export default class IonRouterService extends Service implements IonRouterApi {
   }
 
   #navigateBack(defaultHref?: string, animation?: AnimationBuilder): void {
+    if (this.#cancelPending()) return;
     const plan = planNavigateBack(
       this.state,
       defaultHref ? this.#toAppUrl(defaultHref) : undefined,
@@ -444,6 +446,7 @@ export default class IonRouterService extends Service implements IonRouterApi {
       // Ember reports an abort as a transition back to the current route, whose count supersedes the aborted
       // one's in `#routeWillChange`'s catch: undo the preview here.
       if (!this.#pending) {
+        (this.history as Partial<MemoryHistoryAdapter>).discardPending?.();
         if (this.#swipe?.preview) this.#cancelSwipe();
         this.#takeBackProvisional();
       }
@@ -556,7 +559,7 @@ export default class IonRouterService extends Service implements IonRouterApi {
         ?.find((v) => keys.includes(v.key) && v.mount && v.ionPageElement);
       if (target) {
         this.#previewPages(outlet, target, active, direction, animation);
-      } else if (delta === undefined) {
+      } else {
         this.#previewLoading(outlet, active, names, direction, animation);
       }
       return;
@@ -672,6 +675,23 @@ export default class IonRouterService extends Service implements IonRouterApi {
         });
       });
     };
+  }
+
+  /**
+   * Back on a loading page: the navigation it stands for is not done, so back cancels it. A browser traversal
+   * already moved the URL: move the history back, which supersedes the transition.
+   */
+  #cancelPending(): boolean {
+    const pending = this.#pending;
+    if (!this.#provisional || !pending) return false;
+    const delta = this.history.pendingTraversal?.();
+    if (delta !== undefined && this.history.canUseBrowserHistory) {
+      this.#takeBackProvisional();
+      this.history.go(-delta);
+    } else {
+      pending.abort();
+    }
+    return true;
   }
 
   /** The navigation was aborted: animate back to the page the loading page covered. */

@@ -206,6 +206,85 @@ module('Acceptance | instant navigation | push', function (hooks) {
   });
 });
 
+module(
+  'Acceptance | instant navigation | back on a loading page',
+  function (hooks) {
+    setupApplicationTest(hooks);
+    hooks.beforeEach(function (this: TestContext) {
+      setup(this);
+    });
+
+    test('cancels the navigation and animates back', async function (assert) {
+      await visit('/');
+      gate('1');
+      const navigation = click('#to-item-1');
+      await waitUntil(() => isVisible('#item-loading') && isHidden('#home'));
+      ionRouter(this).goBack();
+      await waitUntil(() => !document.querySelector('#item-loading'));
+      assert.strictEqual(currentURL(), '/');
+      assert.deepEqual(
+        visiblePages().map((p) => p.id),
+        ['home'],
+      );
+      gates.get('1')!.open();
+      await navigation;
+      await settled();
+      assert.strictEqual(
+        currentURL(),
+        '/',
+        'the aborted navigation does not come back',
+      );
+      assert.strictEqual(pages().length, 1);
+    });
+  },
+);
+
+module(
+  'Acceptance | instant navigation | traversal to an unmounted page',
+  function (hooks) {
+    setupApplicationTest(hooks);
+    hooks.beforeEach(function (this: TestContext) {
+      setup(this);
+    });
+
+    test('browser forward shows the loading page; back on it cancels the traversal', async function (assert) {
+      await visit('/');
+      await click('#to-item-1');
+      await click('.item-page[data-id="1"] .back');
+      assert
+        .dom('.item-page')
+        .doesNotExist('a page with params is unmounted on pop');
+
+      gate('1');
+      const router = ionRouter(this);
+      router.history.go(1);
+      await waitUntil(() => isVisible('#item-loading') && isHidden('#home'));
+      router.goBack();
+      await waitUntil(() => !document.querySelector('#item-loading'));
+      gates.get('1')!.open();
+      await settled();
+      assert.strictEqual(currentURL(), '/');
+      assert.deepEqual(
+        visiblePages().map((p) => p.id),
+        ['home'],
+      );
+
+      gates.clear();
+      await click('#to-item-1');
+      assert.strictEqual(currentURL(), '/item/1');
+      assert.strictEqual(
+        router.routeInfo.routeAction,
+        'push',
+        'the next navigation is read as a push',
+      );
+      assert.deepEqual(
+        visiblePages().map((p) => p.dataset['id']),
+        ['1'],
+      );
+    });
+  },
+);
+
 module('Acceptance | instant navigation | back', function (hooks) {
   setupApplicationTest(hooks);
   hooks.beforeEach(function (this: TestContext) {

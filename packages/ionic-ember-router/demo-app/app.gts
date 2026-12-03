@@ -33,6 +33,8 @@ Router.map(function () {
   this.route('page2');
   this.route('page3');
   this.route('item', { path: '/item/:id' });
+  // A model hook that takes 1.2 s: the push shows templates/slow-loading.gts at once (DESIGN 9.7.1).
+  this.route('slow', { path: '/slow/:id' });
   this.route('tabs', function () {
     this.route('tab1');
     this.route('tab1-child', { path: 'tab1/child' });

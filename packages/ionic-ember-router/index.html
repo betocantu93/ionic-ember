@@ -15,7 +15,12 @@
 <body>
 
   <script type="module">
-    import { App } from './demo-app/app';
+    // `/root-splat-sibling` is a separate app (a root catch-all would swallow the demo's other pages), as upstream.
+    const { pathname } = window.location;
+    const rootSplatSibling = pathname === '/root-splat-sibling' || pathname.startsWith('/root-splat-sibling/');
+    const { App } = rootSplatSibling
+      ? await import('./demo-app/root-splat-sibling.gts')
+      : await import('./demo-app/app');
 
     App.create({})
   </script>

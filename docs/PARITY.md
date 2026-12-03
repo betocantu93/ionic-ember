@@ -42,7 +42,7 @@ Package column: `ie` = `ionic-ember`, `ier` = `ionic-ember-router`.
 | `IonTabs` | `IonTabs` | ie | adapted | React accepts children or a function child receiving `IonTabsContext`. Ember yields the context: `<IonTabs as |tabs|>`. Outlet-vs-tab detection reads the DOM after render instead of React children. |
 | `IonTabsContext`, `IonTabsContextState` | block param of `IonTabs` | ie | adapted | No context API in Glimmer. `{ activeTab, selectTab, hasRouterOutlet }`. `tabBarProps` is internal and not exposed. |
 | `IonTabBar` | `IonTabBar` | ie | 1:1 | Tab buttons are discovered from the DOM instead of React children. Works without `IonTabs`. |
-| `IonTabButton` | `IonTabButton` | ie | 1:1 | `@onClick` receives the `ionTabButtonClick` event, as in React. |
+| `IonTabButton` | `IonTabButton` | ie | 1:1 | `@onClick` receives the `ionTabButtonClick` event, as in React. `@tab` is set as a property only: React's wrapper also writes a `tab` attribute, so `ion-tab-button[tab="x"]` selectors (used by some upstream tests) do not match; core's `#tab-button-x` id does. |
 | `IonBackButton` | `IonBackButton` | ie | 1:1 | `@defaultHref`, `@routerAnimation`. |
 | `IonRouterOutlet` | `IonRouterOutlet` | ie, ier | 1:1 | Like React, `ionic-ember`'s outlet renders the routed one (from `ionic-ember-router`) once the router is set up, through the nav context, and is a plain `<ion-router-outlet>` otherwise. `@ionPage`, `@swipeGesture`, `@animated`, `@animation`, `@mode`, `@id` supported; Ember addition `@parentRoute`. `basePath` has no meaning (route table is central). |
 | `IonRoute`, `IonRouteProps` | none | — | not possible | Routes are declared in `Router.map`, not as components. `disableIonPageManagement` has no equivalent: a view without `IonPage` simply is not animated. |
@@ -92,6 +92,8 @@ Package column: `ie` = `ionic-ember`, `ier` = `ionic-ember-router`.
 | `<Navigate>` redirects | `Route#redirect` / `beforeModel` + `router.replaceWith` | — | adapted | Staged direction/animation survive a redirect (DESIGN 9.6). |
 | `useParams`, `useLocation` in pages | `@model`, `@controller`, `ionRouter.routeInfo` | ier | adapted | |
 | Keep-alive stack, transitions, swipe back, page lifecycle, tabs with per-tab history | same behavior | ier | adapted | Implemented on our own stack (strategy B). Limits: shared controller/route per route name, model hooks before render (DESIGN 9.12). |
+| `StackManager` view retention | same behavior | ier | adapted | Follows React where it differs from Vue: an out-of-scope outlet unmounts its views 250 ms after its parent leaves; on `pop` a leaf view without params stays mounted (hidden) until the next push; a view with no `IonPage` after 300 ms is treated as page-less; a tab's `pushedByRoute` is cleared only for sibling tabs of the same tab bar (issue 23101). DESIGN 9.6. |
+| `react-router/test/base` e2e app | `ionic-ember-router/test-support` + `tests/helpers/react-app` | ier | adapted | Cypress commands → `assertIonPageVisible`/`Hidden`/`DoesNotExist`, `browserBack`/`Forward`, `hardwareBack`, `ionNav`, `ionTabClick`, `ionBackClick`, `lifecycleLog`. Browser history is the memory adapter; `win.history.go(n)` → `ionRouterService().history.go(n)`. |
 | Standalone URL router without the host framework's app | none | — | not planned | Use `IonNav` (URL-less). DESIGN 8.5. |
 
 ## 6. `@ionic/vue` exports not in React

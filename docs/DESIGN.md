@@ -864,9 +864,12 @@ Template:
 - A page that is not a direct child of the outlet (no marker before it) is not registered; the service prints the
   same warning as Vue ("does not have the required IonPage component").
 - **Depth**: which Ember route level this outlet renders. In `setup` (and lazily, on the first route change, so that
-  modifier order does not matter, U3): `parentPage = el.parentElement?.closest('.ion-page')`; `parentView` =
-  WeakMap lookup; this outlet renders the children of `parentView.level.name`. No parent page → children of
-  `application`. `@parentRoute` overrides the lookup. `@ionPage={{true}}` makes the outlet element itself the page
+  modifier order does not matter, U3): walk up from the outlet element (itself included) to the first element
+  that is a direct child of an outlet with a view marker before it; that view is the parent, and this outlet
+  renders the children of its level. This finds the parent whether the view's root is an `IonPage` or not (a bare
+  nested outlet, `IonTabs`, plain elements). A presented inline modal or popover sits under `ion-app`, so the walk
+  continues from its anchor (`overlayAnchor` from `ionic-ember`; React gets this from context). No parent →
+  children of `application`. `@parentRoute` overrides the lookup. `@ionPage={{true}}` makes the outlet element itself the page
   of the parent view (adds `ion-page`, registers itself; port of
   `IONIC/packages/react/src/routing/OutletPageManager.tsx`).
 - `setup` also assigns `el.swipeHandler = { canStart, onStart, onEnd }` (9.7) and registers the outlet with the
@@ -900,10 +903,14 @@ browser back/forward, LinkTo, transitionTo from app code      (nothing staged)
    c. `levels = await source.resolve(transition.to)` (9.9 / 9.10).
    d. `this.routeInfo = routeInfo` (tracked); for each registered outlet, outermost first: `setupViewItem(outlet)`.
 3. `setupViewItem(outlet)` (port of the function of that name in `IONIC/packages/vue/src/components/IonRouterOutlet.ts`):
-   find the level this outlet renders (9.5). None → outlet is out of scope: fire will/did-leave on its visible
-   view once ("leaving with parent"), keep its views. Otherwise find or create the `ViewItem` by key; set
+   find the level this outlet renders (9.5). None → outlet is out of scope (React's `handleOutOfScopeOutlet`):
+   once per out-of-scope period, fire will/did-leave on its visible views ("leaving with parent") and unmount all
+   its views after `VIEW_UNMOUNT_DELAY_MS` (250 ms), unless it comes back in scope first. An `@ionPage` outlet whose
+   parent outlet can swipe back keeps its views. (Vue keeps them; the React tests need them gone.) Otherwise find or create the `ViewItem` by key; set
    `view.model = level.model`; if `!view.mount` → `mount = true`, `registerCallback = handlePageTransition`
-   (runs when its `IonPage` registers); else call `handlePageTransition` now.
+   (runs when its `IonPage` registers); else call `handlePageTransition` now. A view whose `IonPage` has not
+   registered after `ION_PAGE_WAIT_TIMEOUT_MS` (300 ms, React's) is page-less: it becomes the active view, the
+   other views' pages are hidden and other page-less views unmounted, since no transition can hide them.
 4. `handlePageTransition(outlet)` — port of Vue's:
    - entering = view for `routeInfo`; leaving = view for `routeInfo.lastPathname` in this outlet (fallback
      `prevRouteLastPathname`). Same view → return. Entering visible and leaving hidden → return.
@@ -914,7 +921,8 @@ browser back/forward, LinkTo, transitionTo from app code      (nothing staged)
      element, remove `ion-page-invisible` in a `requestAnimationFrame` and dispatch will/did-enter ourselves.
    - after commit: `leavingEl.classList.add('ion-page-hidden')`, `aria-hidden="true"`.
    - unmount rules: `replace` → leaving `mount = false`; `pop`/`back` (anything but `push`+`forward`, and
-     direction not `none`) → leaving `mount = false`, and with linear navigation
+     direction not `none`) → leaving `mount = false` (except on `pop`, a leaf view without params stays mounted
+     and hidden until the next push, React's `isViewItemPreservableOnPop`, so its state survives back/forward), and with linear navigation
      `viewStacks.unmountLeavingViews(outlet, entering, delta)`; `push`+`forward` with linear navigation →
      `mountIntermediaryViews`. Tab switches (`direction: none`) unmount nothing.
    - a commit that does not settle within 5 s is treated as done and the classes are forced (React:

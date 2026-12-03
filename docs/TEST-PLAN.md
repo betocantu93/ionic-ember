@@ -400,10 +400,10 @@ Target: `packages/ionic-ember/tests/integration/ion-tabs-test.gts` · default ti
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | Similar Route Prefixes › should select the correct tab when routes have similar prefixes | A | port | routed: lives in packages/ionic-ember-router/tests/acceptance/tabs-basic-test.gts |
-| 2 | Similar Route Prefixes › should select the correct tab when navigating via tab buttons | A | port | routed: lives in packages/ionic-ember-router/tests/acceptance/tabs-basic-test.gts |
-| 3 | Similar Route Prefixes › should select the correct tab when directly navigating to home3 | A | port | routed: lives in packages/ionic-ember-router/tests/acceptance/tabs-basic-test.gts |
-| 4 | Similar Route Prefixes › With IonRouterOutlet › should handle onClick handlers on IonTabButton | A | port | routed: lives in packages/ionic-ember-router/tests/acceptance/tabs-basic-test.gts |
+| 1 | Similar Route Prefixes › should select the correct tab when routes have similar prefixes | A | done | routed: lives in packages/ionic-ember-router/tests/acceptance/tabs-basic-test.gts |
+| 2 | Similar Route Prefixes › should select the correct tab when navigating via tab buttons | A | done | routed: lives in packages/ionic-ember-router/tests/acceptance/tabs-basic-test.gts |
+| 3 | Similar Route Prefixes › should select the correct tab when directly navigating to home3 | A | done | routed: lives in packages/ionic-ember-router/tests/acceptance/tabs-basic-test.gts |
+| 4 | Similar Route Prefixes › With IonRouterOutlet › should handle onClick handlers on IonTabButton | A | done | routed: lives in packages/ionic-ember-router/tests/acceptance/tabs-basic-test.gts |
 | 5 | Similar Route Prefixes › Without IonRouterOutlet › should show correct tab when clicking the tab button | Q | port | skipped upstream |
 | 6 | Similar Route Prefixes › Without IonRouterOutlet › should not change the URL when clicking the tab button | Q | port |  |
 | 7 | Similar Route Prefixes › Without IonRouterOutlet › should fire tab change events once on tab click | Q | port |  |
@@ -540,10 +540,10 @@ Target: `packages/ionic-ember-router/tests/acceptance/content-change-navigation-
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should navigate to list page correctly | A | port |  |
-| 2 | when clearing items and navigating, should show home page, not empty view | A | port |  |
-| 3 | direct navigation to home should work correctly | A | port |  |
-| 4 | direct navigation to list should work correctly | A | port |  |
+| 1 | should navigate to list page correctly | A | done |  |
+| 2 | when clearing items and navigating, should show home page, not empty view | A | done |  |
+| 3 | direct navigation to home should work correctly | A | done |  |
+| 4 | direct navigation to list should work correctly | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/cross-route-navigation.cy.js`
 
@@ -551,13 +551,13 @@ Target: `packages/ionic-ember-router/tests/acceptance/cross-route-navigation-tes
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should navigate from home to routing and back correctly | A | port |  |
-| 2 | should navigate from home to multiple-tabs correctly | A | port |  |
-| 3 | should navigate home -> routing -> back -> routing again | A | port |  |
-| 4 | should navigate home -> multiple-tabs -> back -> multiple-tabs again | A | port |  |
-| 5 | should navigate home -> routing -> home -> multiple-tabs without stale views | A | port |  |
-| 6 | should navigate home -> multiple-tabs -> home -> routing without stale views | A | port |  |
-| 7 | should not have overlay issues when navigating between different routes | A | port |  |
+| 1 | should navigate from home to routing and back correctly | A | done |  |
+| 2 | should navigate from home to multiple-tabs correctly | A | done |  |
+| 3 | should navigate home -> routing -> back -> routing again | A | done |  |
+| 4 | should navigate home -> multiple-tabs -> back -> multiple-tabs again | A | done |  |
+| 5 | should navigate home -> routing -> home -> multiple-tabs without stale views | A | done |  |
+| 6 | should navigate home -> multiple-tabs -> home -> routing without stale views | A | done |  |
+| 7 | should not have overlay issues when navigating between different routes | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/direction-none-back.cy.js`
 
@@ -565,8 +565,8 @@ Target: `packages/ionic-ember-router/tests/acceptance/direction-none-back-test.g
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | back button should return to Page A after navigating with direction "forward" | A | port |  |
-| 2 | back button should return to Page A after navigating with direction "none" | A | port |  |
+| 1 | back button should return to Page A after navigating with direction "forward" | A | done |  |
+| 2 | back button should return to Page A after navigating with direction "none" | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/dynamic-ionpage-classnames.cy.js`
 
@@ -574,8 +574,8 @@ Target: `packages/ionic-ember-router/tests/acceptance/dynamic-ionpage-classnames
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | /dynamic-ionpage-classnames, when a class is added to an IonPage, the class should be applied to the element and the page should still be visible | A | port |  |
-| 2 | should preserve framework-added classes like can-go-back when className prop changes | A | port |  |
+| 1 | /dynamic-ionpage-classnames, when a class is added to an IonPage, the class should be applied to the element and the page should still be visible | A | done |  |
+| 2 | should preserve framework-added classes like can-go-back when className prop changes | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/dynamic-routes.cy.js`
 
@@ -626,12 +626,12 @@ Target: `packages/ionic-ember-router/tests/acceptance/index-route-reuse-test.gts
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should show tab1 index content by default | A | port |  |
-| 2 | should show tab2 index content when switching to tab2 | A | port |  |
-| 3 | should show tab3 index content when switching to tab3 | A | port |  |
-| 4 | should correctly show each tab index when cycling through all tabs | A | port |  |
-| 5 | should preserve tab1 detail navigation and return correctly | A | port |  |
-| 6 | should show correct content after rapid tab switching | A | port |  |
+| 1 | should show tab1 index content by default | A | done |  |
+| 2 | should show tab2 index content when switching to tab2 | A | done |  |
+| 3 | should show tab3 index content when switching to tab3 | A | done |  |
+| 4 | should correctly show each tab index when cycling through all tabs | A | done |  |
+| 5 | should preserve tab1 detail navigation and return correctly | A | done |  |
+| 6 | should show correct content after rapid tab switching | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/ion-route-props.cy.js`
 
@@ -652,7 +652,7 @@ Target: `packages/ionic-ember-router/tests/acceptance/modal-aria-hidden-test.gts
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should not leave aria-hidden on root outlet when modal is removed via navigation | A | port |  |
+| 1 | should not leave aria-hidden on root outlet when modal is removed via navigation | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/multi-step-back.cy.js`
 
@@ -662,10 +662,10 @@ Target: `packages/ionic-ember-router/tests/acceptance/multi-step-back-test.gts` 
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | A > B > C > navigate(-2) should show Page A | A | port |  |
-| 2 | A > B > C > D > navigate(-2) should show Page B | A | port |  |
-| 3 | A > B > C > D > navigate(-3) should show Page A | A | port |  |
-| 4 | A > B > C > navigate(-2) > Browser Forward should show Page B | A | port |  |
+| 1 | A > B > C > navigate(-2) should show Page A | A | done |  |
+| 2 | A > B > C > D > navigate(-2) should show Page B | A | done |  |
+| 3 | A > B > C > D > navigate(-3) should show Page A | A | done |  |
+| 4 | A > B > C > navigate(-2) > Browser Forward should show Page B | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/multiple-tabs.cy.js`
 
@@ -673,10 +673,10 @@ Target: `packages/ionic-ember-router/tests/acceptance/multiple-tabs-test.gts` ·
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | /multiple-tabs > PageA should be visible | A | port |  |
-| 2 | /multiple-tabs > Page B Tab, PageB should be visible | A | port |  |
-| 3 | /multiple-tabs > Menu > Tab 2, Page C should be visible | A | port |  |
-| 4 | /multiple-tabs > Page B Tab > Menu > Tab 2, Page D, Menu > Tab 1, Page A should be visible | A | port |  |
+| 1 | /multiple-tabs > PageA should be visible | A | done |  |
+| 2 | /multiple-tabs > Page B Tab, PageB should be visible | A | done |  |
+| 3 | /multiple-tabs > Menu > Tab 2, Page C should be visible | A | done |  |
+| 4 | /multiple-tabs > Page B Tab > Menu > Tab 2, Page D, Menu > Tab 1, Page A should be visible | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/nested-outlets.cy.js`
 
@@ -684,18 +684,18 @@ Target: `packages/ionic-ember-router/tests/acceptance/nested-outlets-test.gts` �
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | /nested-outlet > First Page should be visible | A | port |  |
-| 2 | /nested-outlet > Go to second page Button click, Second Page should be visible | A | port |  |
-| 3 | /nested-outlet > Go to second page Button click, Back with direction "back" Button click, FirstPage should be visible | A | port |  |
-| 4 | /nested-outlet > Go to second page Button click, Back with direction "root" Button click, FirstPage should be visible | A | port |  |
-| 5 | /nested-outlet/secondpage > Back with direction "root" Button click, FirstPage should be visible | A | port |  |
-| 6 | /nested-outlet2 > First Page should be visible | A | port |  |
-| 7 | /nested-outlet2 > Go to Welcome IonItem click > Welcome page should be visible | A | port |  |
-| 8 | /nested-outlet2 > Go to Welcome IonItem click > Go to list from Welcome IonItem click > List page should be visible | A | port |  |
-| 9 | /nested-outlet2 > Go to Welcome IonItem click > Go to list from Welcome IonItem click > Item#1 IonItem Click > Item page should be visible | A | port |  |
-| 10 | /nested-outlet2 > Go to list from Home IonItem click > Item#1 IonItem Click > Item page should be visible > Back > List page should be visible | A | port |  |
-| 11 | /nested-outlet2 > Go to list from Home IonItem click > Item#1 IonItem Click > Item page should be visible > Back > List page should be visible > Back > Home page should be visible | A | port |  |
-| 12 | /nested-outlet2 > Browser back/forward across nested outlets should show correct page | A | port |  |
+| 1 | /nested-outlet > First Page should be visible | A | done |  |
+| 2 | /nested-outlet > Go to second page Button click, Second Page should be visible | A | done |  |
+| 3 | /nested-outlet > Go to second page Button click, Back with direction "back" Button click, FirstPage should be visible | A | done |  |
+| 4 | /nested-outlet > Go to second page Button click, Back with direction "root" Button click, FirstPage should be visible | A | done |  |
+| 5 | /nested-outlet/secondpage > Back with direction "root" Button click, FirstPage should be visible | A | done |  |
+| 6 | /nested-outlet2 > First Page should be visible | A | done |  |
+| 7 | /nested-outlet2 > Go to Welcome IonItem click > Welcome page should be visible | A | done |  |
+| 8 | /nested-outlet2 > Go to Welcome IonItem click > Go to list from Welcome IonItem click > List page should be visible | A | done |  |
+| 9 | /nested-outlet2 > Go to Welcome IonItem click > Go to list from Welcome IonItem click > Item#1 IonItem Click > Item page should be visible | A | done |  |
+| 10 | /nested-outlet2 > Go to list from Home IonItem click > Item#1 IonItem Click > Item page should be visible > Back > List page should be visible | A | done |  |
+| 11 | /nested-outlet2 > Go to list from Home IonItem click > Item#1 IonItem Click > Item page should be visible > Back > List page should be visible > Back > Home page should be visible | A | done |  |
+| 12 | /nested-outlet2 > Browser back/forward across nested outlets should show correct page | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/nested-params.cy.js`
 
@@ -703,21 +703,21 @@ Target: `packages/ionic-ember-router/tests/acceptance/nested-params-test.gts` ·
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | /nested-params > Landing page should be visible | A | port |  |
-| 2 | /nested-params > Navigate to user details > Params should be available | A | port |  |
-| 3 | /nested-params > Navigate between sibling routes > Params should be maintained | A | port |  |
-| 4 | /nested-params > Direct navigation to nested route > Params should be available | A | port |  |
-| 5 | /nested-params > Deep link to child then navigate to landing > Landing should show correctly | A | port |  |
-| 6 | /nested-params > Deep link then navigate to landing and back > Round-trip should work | A | port |  |
+| 1 | /nested-params > Landing page should be visible | A | done |  |
+| 2 | /nested-params > Navigate to user details > Params should be available | A | done |  |
+| 3 | /nested-params > Navigate between sibling routes > Params should be maintained | A | done |  |
+| 4 | /nested-params > Direct navigation to nested route > Params should be available | A | done |  |
+| 5 | /nested-params > Deep link to child then navigate to landing > Landing should show correctly | A | done |  |
+| 6 | /nested-params > Deep link then navigate to landing and back > Round-trip should work | A | done |  |
 | 7 | /nested-params > Navigate to user then back > No visual overlap during transition | E | port | layout assertion; file: `e2e/specs/nested-params.spec.ts` |
-| 8 | /nested-params > Navigate to user, back, forward, back > Pages should not persist | A | port |  |
-| 9 | /nested-params > Different users should have different params | A | port |  |
-| 10 | /nested-params > Full back navigation from sibling routes to root > Root page should show | A | port |  |
+| 8 | /nested-params > Navigate to user, back, forward, back > Pages should not persist | A | done |  |
+| 9 | /nested-params > Different users should have different params | A | done |  |
+| 10 | /nested-params > Full back navigation from sibling routes to root > Root page should show | A | done |  |
 | 11 | /nested-params > Sibling route transitions (details <-> settings) > No visual overlap | E | port | layout assertion; file: `e2e/specs/nested-params.spec.ts` |
-| 12 | /nested-params > Deep nesting > Navigate to profile edit (4 levels deep) | A | port |  |
-| 13 | /nested-params > Deep nesting > Direct navigation to 4th level route | A | port |  |
-| 14 | /nested-params > Deep nesting > Navigate between 4th level siblings (edit <-> view) | A | port |  |
-| 15 | /nested-params > Deep nesting > Back navigation from 4th level to root | A | port |  |
+| 12 | /nested-params > Deep nesting > Navigate to profile edit (4 levels deep) | A | done |  |
+| 13 | /nested-params > Deep nesting > Direct navigation to 4th level route | A | done |  |
+| 14 | /nested-params > Deep nesting > Navigate between 4th level siblings (edit <-> view) | A | done |  |
+| 15 | /nested-params > Deep nesting > Back navigation from 4th level to root | A | done |  |
 | 16 | /nested-params > Sibling route transitions > No nested scrollbars during transition | E | port | layout assertion; file: `e2e/specs/nested-params.spec.ts` |
 
 ### `react-router/test/base/tests/e2e/specs/nested-tabs-relative-links.cy.js`
@@ -744,9 +744,9 @@ Target: `packages/ionic-ember-router/tests/acceptance/nonlinear-forward-test.gts
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | Home > D1 > Settings Tab > Browser Back > Browser Forward, should correctly detect forward after non-linear POP back | A | port |  |
-| 2 | Home > D1 > Settings Tab > Browser Back > Browser Forward > Browser Back, forward stack should not be corrupted | A | port |  |
-| 3 | Home > D1 > Settings Tab > Browser Back > Browser Forward, forward navigation should have correct routeDirection | A | port |  |
+| 1 | Home > D1 > Settings Tab > Browser Back > Browser Forward, should correctly detect forward after non-linear POP back | A | done |  |
+| 2 | Home > D1 > Settings Tab > Browser Back > Browser Forward > Browser Back, forward stack should not be corrupted | A | done |  |
+| 3 | Home > D1 > Settings Tab > Browser Back > Browser Forward, forward navigation should have correct routeDirection | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/outlet-ref.cy.js`
 
@@ -764,9 +764,9 @@ Target: `packages/ionic-ember-router/tests/acceptance/overlays-test.gts` · defa
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should remove the overlay when going back to the previous route | A | port |  |
-| 2 | should remove the overlay when pushing to a new route | A | port |  |
-| 3 | should remove the overlay when replacing the route | A | port |  |
+| 1 | should remove the overlay when going back to the previous route | A | done |  |
+| 2 | should remove the overlay when pushing to a new route | A | done |  |
+| 3 | should remove the overlay when replacing the route | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/prefix-match-wildcard.cy.js`
 
@@ -791,10 +791,10 @@ Target: `packages/ionic-ember-router/tests/acceptance/redirect-params-test.gts` 
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | Tabs with catch-all Navigate redirect › should have correct params after redirect then tab navigation | A | port |  |
-| 2 | Tabs with catch-all Navigate redirect › should have correct params after redirect then button navigation | A | port |  |
-| 3 | Flat outlet with catch-all Navigate redirect › should have correct params after redirect then navigation to parameterized route | A | port |  |
-| 4 | Flat outlet with catch-all Navigate redirect › should have correct params for multiple different parameterized navigations after redirect | A | port |  |
+| 1 | Tabs with catch-all Navigate redirect › should have correct params after redirect then tab navigation | A | done |  |
+| 2 | Tabs with catch-all Navigate redirect › should have correct params after redirect then button navigation | A | done |  |
+| 3 | Flat outlet with catch-all Navigate redirect › should have correct params after redirect then navigation to parameterized route | A | done |  |
+| 4 | Flat outlet with catch-all Navigate redirect › should have correct params for multiple different parameterized navigations after redirect | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/refs.cy.js`
 
@@ -828,8 +828,8 @@ Target: `packages/ionic-ember-router/tests/acceptance/replace-actions-test.gts` 
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | /replace-action > Goto Page2 > Goto Page3 > Browser Back > Page1 should be visible and Page2 should be gone | A | port |  |
-| 2 | /replace-action > Goto Page2 > Goto Page3 > Browser Back > Browser Forward > Page3 should be visible | A | port |  |
+| 1 | /replace-action > Goto Page2 > Goto Page3 > Browser Back > Page1 should be visible and Page2 should be gone | A | done |  |
+| 2 | /replace-action > Goto Page2 > Goto Page3 > Browser Back > Browser Forward > Page3 should be visible | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/root-splat-tabs.cy.js`
 
@@ -865,41 +865,41 @@ The main suite. `PropsTest` → tracked state on the parent passed through a ser
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | / > Details 1, the details screen should appear | A | port |  |
-| 2 | / > Details 1 > Back, should go back to home | A | port |  |
-| 3 | / > Details 1 > Settings Tab > Home Tab, should go back to details 1 on home tab | A | port |  |
-| 4 | / > Details 1 > Settings Tab > Home Tab > Home Tab, should go back to home | A | port |  |
-| 5 | When going directly to /tabs, it should load home page | A | port |  |
-| 6 | When going directly to /tabs/home, it should load home page | A | port |  |
-| 7 | When going directly to /tabs/settings, it should load settings page | A | port |  |
-| 8 | Home Details 1 > Settings Tab > Home Tab, details 1 page should still be active | A | port |  |
-| 9 | / > Home Details 1+2+3 > Settings Tab > Setting Details 1+2+3 > Home Tab > Back * 3 > Settings Tab > Back * 3, should be at settings page | A | port |  |
-| 10 | / > Details 1 with Query Param > Details 2 > Back,  Query param should show on screen | A | port |  |
-| 11 | / > Details 1 with Query Param > Settings Tab > Home Tab > Query param should show on screen | A | port |  |
-| 12 | Home Details 1 > Home Tab > Details 1 > Home Tab, should be on home page | A | port |  |
-| 13 | Home > Session Details Link > Session Details 2 > Back > Back, should be at home page | A | port |  |
-| 14 | Tab 3 > Other Page > Back, should be back on Tab 3 | A | port |  |
+| 1 | / > Details 1, the details screen should appear | A | done |  |
+| 2 | / > Details 1 > Back, should go back to home | A | done |  |
+| 3 | / > Details 1 > Settings Tab > Home Tab, should go back to details 1 on home tab | A | done |  |
+| 4 | / > Details 1 > Settings Tab > Home Tab > Home Tab, should go back to home | A | done |  |
+| 5 | When going directly to /tabs, it should load home page | A | done |  |
+| 6 | When going directly to /tabs/home, it should load home page | A | done |  |
+| 7 | When going directly to /tabs/settings, it should load settings page | A | done |  |
+| 8 | Home Details 1 > Settings Tab > Home Tab, details 1 page should still be active | A | done |  |
+| 9 | / > Home Details 1+2+3 > Settings Tab > Setting Details 1+2+3 > Home Tab > Back * 3 > Settings Tab > Back * 3, should be at settings page | A | done |  |
+| 10 | / > Details 1 with Query Param > Details 2 > Back,  Query param should show on screen | A | done |  |
+| 11 | / > Details 1 with Query Param > Settings Tab > Home Tab > Query param should show on screen | A | done |  |
+| 12 | Home Details 1 > Home Tab > Details 1 > Home Tab, should be on home page | A | done |  |
+| 13 | Home > Session Details Link > Session Details 2 > Back > Back, should be at home page | A | done |  |
+| 14 | Tab 3 > Other Page > Back, should be back on Tab 3 | A | done |  |
 | 15 | Tab 3 > Other Page, tab page should not flash blank during transition | E | port | needs real animation timing; file: `e2e/specs/routing.spec.ts` |
 | 16 | Home > Other Page, tab page should not flash blank during transition | E | port | needs real animation timing; file: `e2e/specs/routing.spec.ts` |
-| 17 | / > Menu > Favorites > Menu > Tabs, should be back on Home | A | port |  |
-| 18 | / > Session Details > Details 2 > Details 3 > Browser Back * 3, should be back on home | A | port |  |
-| 19 | / > Details 1 > Details 2 > Details 3 > Settings Tab > Home Tab > Browser Back, should be back on home | A | port |  |
-| 20 | / > Details 1 > Details 2 > Details 3 > Browser Back > Back > Back, should be back on home | A | port |  |
-| 21 | / > Details 1 > Details 2 > Details 3 > Browser Back > Browser Forward, should be back on Details 3 | A | port |  |
-| 22 | / > Details 1 > Settings Details 1 > Browser Back > Browser Forward, should show Settings Details 1 | A | port |  |
-| 23 | when props get passed into a route render, the component should update | A | adapt | Parent state reaches the page through `@controller`/service; assert it updates. |
-| 24 | /routing/asdf, when accessing a route not defined from root outlet, should show not found page | A | port |  |
-| 25 | /tabs/home > Details 1 on settings > Home Tab, should be back on home page | A | port |  |
-| 26 | / > Details 1 on settings > Back > Settings Tab, should be on setting home | A | port |  |
-| 27 | /routing/tabs/redirect > Should be on settings page > Home Tab > Should be on home page | A | port |  |
-| 28 | /routing/ > Details 1 > Details 2 > Details 3 > Back > Settings Tab > Home Tab > Should be at details 2 page | A | port |  |
-| 29 | /routing/tabs/home Menu > Favorites > Menu > Home with redirect, Home page should be visible, and Favorites should be hidden | A | port |  |
-| 30 | /routing/tabs/home Menu > Favorites > Menu > Home with router, Home page should be visible, and Favorites should be hidden | A | port |  |
-| 31 | should show back button when going back to a pushed page | A | port |  |
-| 32 | should mount new view item instances of parameterized routes | A | port |  |
-| 33 | should complete chained Navigate redirects from root to /routing/tabs/home | A | port |  |
-| 34 | Details 1 with Query Params > pop a same-URL history entry, should stay on details 1 | A | port |  |
-| 35 | Details 1 > Settings Details 1 > Back > Settings Tab > pop a same-URL history entry, should stay on settings | A | port |  |
+| 17 | / > Menu > Favorites > Menu > Tabs, should be back on Home | A | done |  |
+| 18 | / > Session Details > Details 2 > Details 3 > Browser Back * 3, should be back on home | A | done |  |
+| 19 | / > Details 1 > Details 2 > Details 3 > Settings Tab > Home Tab > Browser Back, should be back on home | A | done |  |
+| 20 | / > Details 1 > Details 2 > Details 3 > Browser Back > Back > Back, should be back on home | A | done |  |
+| 21 | / > Details 1 > Details 2 > Details 3 > Browser Back > Browser Forward, should be back on Details 3 | A | done |  |
+| 22 | / > Details 1 > Settings Details 1 > Browser Back > Browser Forward, should show Settings Details 1 | A | done |  |
+| 23 | when props get passed into a route render, the component should update | A | done | Parent state reaches the page through `@controller`/service; assert it updates. |
+| 24 | /routing/asdf, when accessing a route not defined from root outlet, should show not found page | A | done |  |
+| 25 | /tabs/home > Details 1 on settings > Home Tab, should be back on home page | A | done |  |
+| 26 | / > Details 1 on settings > Back > Settings Tab, should be on setting home | A | done |  |
+| 27 | /routing/tabs/redirect > Should be on settings page > Home Tab > Should be on home page | A | done |  |
+| 28 | /routing/ > Details 1 > Details 2 > Details 3 > Back > Settings Tab > Home Tab > Should be at details 2 page | A | done |  |
+| 29 | /routing/tabs/home Menu > Favorites > Menu > Home with redirect, Home page should be visible, and Favorites should be hidden | A | done |  |
+| 30 | /routing/tabs/home Menu > Favorites > Menu > Home with router, Home page should be visible, and Favorites should be hidden | A | done |  |
+| 31 | should show back button when going back to a pushed page | A | done |  |
+| 32 | should mount new view item instances of parameterized routes | A | done |  |
+| 33 | should complete chained Navigate redirects from root to /routing/tabs/home | A | done |  |
+| 34 | Details 1 with Query Params > pop a same-URL history entry, should stay on details 1 | A | done |  |
+| 35 | Details 1 > Settings Details 1 > Back > Settings Tab > pop a same-URL history entry, should stay on settings | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/search-params.cy.js`
 
@@ -909,11 +909,11 @@ Query params are declared on controllers in Ember.
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should navigate when adding search params to the same path | A | port |  |
-| 2 | should navigate when changing search params on the same path | A | port |  |
-| 3 | should navigate when removing search params from the same path | A | port |  |
-| 4 | should restore search params when navigating back from another page | A | port |  |
-| 5 | should support back through multiple search param changes | A | port |  |
+| 1 | should navigate when adding search params to the same path | A | done |  |
+| 2 | should navigate when changing search params on the same path | A | done |  |
+| 3 | should navigate when removing search params from the same path | A | done |  |
+| 4 | should restore search params when navigating back from another page | A | done |  |
+| 5 | should support back through multiple search param changes | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/shadow-matchroutes.cy.js`
 
@@ -934,7 +934,7 @@ Target: `packages/ionic-ember-router/tests/acceptance/stale-view-cleanup-test.gt
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should clean up stale non-IonPage view after navigating to another non-IonPage view | A | port |  |
+| 1 | should clean up stale non-IonPage view after navigating to another non-IonPage view | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/tab-context.cy.js`
 
@@ -953,15 +953,15 @@ Target: `packages/ionic-ember-router/tests/acceptance/tab-history-isolation-test
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should NOT navigate back to previous tab when using back button after tab bar switch | A | port |  |
-| 2 | should NOT allow back navigation through multiple tab switches | A | port |  |
-| 3 | should navigate back within the same tab when using back button | A | port |  |
-| 4 | should only navigate back within current tab after switching tabs and navigating | A | port |  |
-| 5 | should preserve tab history when switching away and back | A | port |  |
-| 6 | should have no back navigation when first visiting a tab | A | port |  |
-| 7 | should preserve tab context through browser back from detail page within a tab | A | port |  |
-| 8 | should handle browser forward after browser back within a tab | A | port |  |
-| 9 | should preserve per-tab history when using browser back after navigating within a tab and switching tabs | A | port |  |
+| 1 | should NOT navigate back to previous tab when using back button after tab bar switch | A | done |  |
+| 2 | should NOT allow back navigation through multiple tab switches | A | done |  |
+| 3 | should navigate back within the same tab when using back button | A | done |  |
+| 4 | should only navigate back within current tab after switching tabs and navigating | A | done |  |
+| 5 | should preserve tab history when switching away and back | A | done |  |
+| 6 | should have no back navigation when first visiting a tab | A | done |  |
+| 7 | should preserve tab context through browser back from detail page within a tab | A | done |  |
+| 8 | should handle browser forward after browser back within a tab | A | done |  |
+| 9 | should preserve per-tab history when using browser back after navigating within a tab and switching tabs | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/tab-search-params.cy.js`
 
@@ -969,10 +969,10 @@ Target: `packages/ionic-ember-router/tests/acceptance/tab-search-params-test.gts
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should preserve query params when navigating to a tab for the first time | A | port |  |
-| 2 | should preserve query params when switching to another tab | A | port |  |
-| 3 | should preserve query params when switching back to a previously visited tab | A | port |  |
-| 4 | should preserve query params when clicking the already active tab | A | port |  |
+| 1 | should preserve query params when navigating to a tab for the first time | A | done |  |
+| 2 | should preserve query params when switching to another tab | A | done |  |
+| 3 | should preserve query params when switching back to a previously visited tab | A | done |  |
+| 4 | should preserve query params when clicking the already active tab | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/tabs.cy.js`
 
@@ -980,9 +980,9 @@ Target: `packages/ionic-ember-router/tests/acceptance/tabs-test.gts` · default 
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should return to previous tab instance when using the ion-back-button | A | port |  |
-| 2 | should hide /tabs views when navigating to /tabs-secondary (segment-aware scope) | A | port |  |
-| 3 | should return to correct view and url when going back from child page after switching tabs | A | port |  |
+| 1 | should return to previous tab instance when using the ion-back-button | A | done |  |
+| 2 | should hide /tabs views when navigating to /tabs-secondary (segment-aware scope) | A | done |  |
+| 3 | should return to correct view and url when going back from child page after switching tabs | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/tail-slice-ambiguity.cy.js`
 
@@ -1004,8 +1004,8 @@ Target: `packages/ionic-ember-router/tests/acceptance/transition-unmount-guard-t
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
 | 1 | should handle unmount during non-animated tab switch without errors | E | port | needs real animation timing; file: `e2e/specs/transition-unmount-guard.spec.ts` |
-| 2 | should recover cleanly after unmount during transition and re-navigate to tabs | A | port |  |
-| 3 | should handle rapid repeated tab switches followed by unmount | A | port |  |
+| 2 | should recover cleanly after unmount during transition and re-navigate to tabs | A | done |  |
+| 3 | should handle rapid repeated tab switches followed by unmount | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/wildcard-no-heuristic.cy.js`
 
@@ -1044,10 +1044,10 @@ Merged into the same file as the Cypress port.
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | clearing content then navigating away should preserve cleared state on revisit | A | port |  |
-| 2 | browser back should preserve React state of the leaving view | A | port | Component state (tracked field) of the leaving view. |
+| 1 | clearing content then navigating away should preserve cleared state on revisit | A | done |  |
+| 2 | browser back should preserve React state of the leaving view | A | done | Component state (tracked field) of the leaving view. |
 | 3 | browser back on non-parameterized route with animations should show entering page | E | port | needs real animation timing; file: `e2e/specs/content-change-navigation.spec.ts` |
-| 4 | browser forward should restore list view after back | A | port |  |
+| 4 | browser forward should restore list view after back | A | done |  |
 
 ### `react-router/test/base/tests/e2e/playwright/direction-none-lifecycle.spec.ts`
 
@@ -1134,8 +1134,8 @@ Target: `packages/ionic-ember-router/tests/acceptance/nested-params-test.gts` ·
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should not infinite loop when revisiting a parameterized route after visiting a different param | A | port |  |
-| 2 | should not duplicate the details page while switching params | A | port |  |
+| 1 | should not infinite loop when revisiting a parameterized route after visiting a different param | A | done |  |
+| 2 | should not duplicate the details page while switching params | A | done |  |
 
 ### `react-router/test/base/tests/e2e/playwright/outlet-unmount-before-ready.spec.ts`
 
@@ -1151,11 +1151,11 @@ Target: `packages/ionic-ember-router/tests/acceptance/overlays-test.gts` · defa
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should remove the overlay when going back to the previous route | A | port |  |
-| 2 | should remove the overlay when pushing to a new route | A | port |  |
-| 3 | should remove the overlay when replacing the route | A | port |  |
-| 4 | should hide the page after a modal with an IonPage was dismissed | A | port |  |
-| 5 | should navigate within ${name} inside a modal | A | port | Parameterized over modal and popover. |
+| 1 | should remove the overlay when going back to the previous route | A | done |  |
+| 2 | should remove the overlay when pushing to a new route | A | done |  |
+| 3 | should remove the overlay when replacing the route | A | done |  |
+| 4 | should hide the page after a modal with an IonPage was dismissed | A | done |  |
+| 5 | should navigate within ${name} inside a modal | A | done | Parameterized over modal and popover. |
 
 ### `react-router/test/base/tests/e2e/playwright/param-swipe-back.spec.ts`
 
@@ -1185,7 +1185,7 @@ Target: `packages/ionic-ember-router/tests/acceptance/redirect-params-test.gts` 
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should redirect to home when navigating to a non-existing route covered by catch-all | A | port |  |
+| 1 | should redirect to home when navigating to a non-existing route covered by catch-all | A | done |  |
 
 ### `react-router/test/base/tests/e2e/playwright/replace-history.spec.ts`
 
@@ -1265,38 +1265,38 @@ Same scenarios as the Cypress file; one Ember file covers both.
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | / > Details 1, the details screen should appear | A | port |  |
-| 2 | / > Details 1 > Back, should go back to home | A | port |  |
-| 3 | / > Details 1 > Settings Tab > Home Tab, should go back to details 1 on home tab | A | port |  |
-| 4 | / > Details 1 > Settings Tab > Home Tab > Home Tab, should go back to home | A | port |  |
-| 5 | When going directly to /tabs, it should load home page | A | port |  |
-| 6 | When going directly to /tabs/home, it should load home page | A | port |  |
-| 7 | When going directly to /tabs/settings, it should load settings page | A | port |  |
-| 8 | Home Details 1 > Settings Tab > Home Tab, details 1 page should still be active | A | port |  |
-| 9 | / > Home Details 1+2+3 > Settings Tab > Setting Details 1+2+3 > Home Tab > Back * 3 > Settings Tab > Back * 3, should be at settings page | A | port |  |
-| 10 | / > Details 1 with Query Param > Details 2 > Back, Query param should show on screen | A | port |  |
-| 11 | / > Details 1 with Query Param > Settings Tab > Home Tab > Query param should show on screen | A | port |  |
-| 12 | Home Details 1 > Home Tab > Details 1 > Home Tab, should be on home page | A | port |  |
-| 13 | Home > Session Details Link > Session Details 2 > Back > Back, should be at home page | A | port |  |
-| 14 | Tab 3 > Other Page > Back, should be back on Tab 3 | A | port |  |
-| 15 | / > Menu > Favorites > Menu > Tabs, should be back on Home | A | port |  |
-| 16 | / > Session Details > Details 2 > Details 3 > Browser Back * 3, should be back on home | A | port |  |
-| 17 | / > Details 1 > Details 2 > Details 3 > Settings Tab > Home Tab > Browser Back, should be back on home | A | port |  |
-| 18 | / > Details 1 > Details 2 > Details 3 > Browser Back > Back > Back, should be back on home | A | port |  |
-| 19 | / > Details 1 > Details 2 > Details 3 > Browser Back > Browser Forward, should be back on Details 3 | A | port |  |
-| 20 | / > Details 1 > Settings Details 1 > Browser Back > Browser Forward, should show Settings Details 1 | A | port |  |
-| 21 | when props get passed into a route render, the component should update | A | port |  |
-| 22 | /routing/asdf, when accessing a route not defined from root outlet, should show not found page | A | port |  |
-| 23 | /tabs/home > Details 1 on settings > Home Tab, should be back on home page | A | port |  |
-| 24 | / > Details 1 on settings > Back > Settings Tab, should be on setting home | A | port |  |
-| 25 | /routing/tabs/redirect > Should be on settings page > Home Tab > Should be on home page | A | port |  |
-| 26 | /routing/ > Details 1 > Details 2 > Details 3 > Back > Settings Tab > Home Tab > Should be at details 2 page | A | port |  |
-| 27 | /routing/tabs/home Menu > Favorites > Menu > Home with redirect, Home page should be visible, and Favorites should be hidden | A | port |  |
-| 28 | /routing/tabs/home Menu > Favorites > Menu > Home with router, Home page should be visible, and Favorites should be hidden | A | port |  |
-| 29 | should remove pages that left the history when a menu link opens tabs | A | port |  |
-| 30 | should show back button when going back to a pushed page | A | port |  |
-| 31 | should mount new view item instances of parameterized routes | A | port |  |
-| 32 | should complete chained Navigate redirects from root to /routing/tabs/home | A | port |  |
+| 1 | / > Details 1, the details screen should appear | A | done |  |
+| 2 | / > Details 1 > Back, should go back to home | A | done |  |
+| 3 | / > Details 1 > Settings Tab > Home Tab, should go back to details 1 on home tab | A | done |  |
+| 4 | / > Details 1 > Settings Tab > Home Tab > Home Tab, should go back to home | A | done |  |
+| 5 | When going directly to /tabs, it should load home page | A | done |  |
+| 6 | When going directly to /tabs/home, it should load home page | A | done |  |
+| 7 | When going directly to /tabs/settings, it should load settings page | A | done |  |
+| 8 | Home Details 1 > Settings Tab > Home Tab, details 1 page should still be active | A | done |  |
+| 9 | / > Home Details 1+2+3 > Settings Tab > Setting Details 1+2+3 > Home Tab > Back * 3 > Settings Tab > Back * 3, should be at settings page | A | done |  |
+| 10 | / > Details 1 with Query Param > Details 2 > Back, Query param should show on screen | A | done |  |
+| 11 | / > Details 1 with Query Param > Settings Tab > Home Tab > Query param should show on screen | A | done |  |
+| 12 | Home Details 1 > Home Tab > Details 1 > Home Tab, should be on home page | A | done |  |
+| 13 | Home > Session Details Link > Session Details 2 > Back > Back, should be at home page | A | done |  |
+| 14 | Tab 3 > Other Page > Back, should be back on Tab 3 | A | done |  |
+| 15 | / > Menu > Favorites > Menu > Tabs, should be back on Home | A | done |  |
+| 16 | / > Session Details > Details 2 > Details 3 > Browser Back * 3, should be back on home | A | done |  |
+| 17 | / > Details 1 > Details 2 > Details 3 > Settings Tab > Home Tab > Browser Back, should be back on home | A | done |  |
+| 18 | / > Details 1 > Details 2 > Details 3 > Browser Back > Back > Back, should be back on home | A | done |  |
+| 19 | / > Details 1 > Details 2 > Details 3 > Browser Back > Browser Forward, should be back on Details 3 | A | done |  |
+| 20 | / > Details 1 > Settings Details 1 > Browser Back > Browser Forward, should show Settings Details 1 | A | done |  |
+| 21 | when props get passed into a route render, the component should update | A | done |  |
+| 22 | /routing/asdf, when accessing a route not defined from root outlet, should show not found page | A | done |  |
+| 23 | /tabs/home > Details 1 on settings > Home Tab, should be back on home page | A | done |  |
+| 24 | / > Details 1 on settings > Back > Settings Tab, should be on setting home | A | done |  |
+| 25 | /routing/tabs/redirect > Should be on settings page > Home Tab > Should be on home page | A | done |  |
+| 26 | /routing/ > Details 1 > Details 2 > Details 3 > Back > Settings Tab > Home Tab > Should be at details 2 page | A | done |  |
+| 27 | /routing/tabs/home Menu > Favorites > Menu > Home with redirect, Home page should be visible, and Favorites should be hidden | A | done |  |
+| 28 | /routing/tabs/home Menu > Favorites > Menu > Home with router, Home page should be visible, and Favorites should be hidden | A | done |  |
+| 29 | should remove pages that left the history when a menu link opens tabs | A | done |  |
+| 30 | should show back button when going back to a pushed page | A | done |  |
+| 31 | should mount new view item instances of parameterized routes | A | done |  |
+| 32 | should complete chained Navigate redirects from root to /routing/tabs/home | A | done |  |
 
 ### `react-router/test/base/tests/e2e/playwright/splat-sibling.spec.ts`
 
@@ -1371,12 +1371,12 @@ Target: `packages/ionic-ember-router/tests/acceptance/tabs-test.gts` · default 
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should return to previous tab instance when using the ion-back-button | A | port |  |
-| 2 | should hide /tabs views when navigating to /tabs-secondary (segment-aware scope) | A | port |  |
-| 3 | browser back from preserved child page should sync URL and display | A | port |  |
-| 4 | should show home page after cross-tab nav then immediate tab click | A | port |  |
-| 5 | back button defaultHref should work on direct deep-link load of tab child page | A | port |  |
-| 6 | should return to correct view and url when going back from child page after switching tabs | A | port |  |
+| 1 | should return to previous tab instance when using the ion-back-button | A | done |  |
+| 2 | should hide /tabs views when navigating to /tabs-secondary (segment-aware scope) | A | done |  |
+| 3 | browser back from preserved child page should sync URL and display | A | done |  |
+| 4 | should show home page after cross-tab nav then immediate tab click | A | done |  |
+| 5 | back button defaultHref should work on direct deep-link load of tab child page | A | done |  |
+| 6 | should return to correct view and url when going back from child page after switching tabs | A | done |  |
 
 ### `react-router/test/base/tests/e2e/playwright/transition-flash.spec.ts`
 

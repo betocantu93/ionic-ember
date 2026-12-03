@@ -7,6 +7,7 @@ export { default as IonAlert } from '../components/overlays/ion-alert.gts';
 export { default as IonActionSheet } from '../components/overlays/ion-action-sheet.gts';
 export { default as IonLoading } from '../components/overlays/ion-loading.gts';
 export { default as IonToast } from '../components/overlays/ion-toast.gts';
+export { overlayAnchor } from '../components/overlays/inline-overlay.ts';
 export type { IonModalSignature } from '../components/overlays/ion-modal.gts';
 export type { IonPopoverSignature } from '../components/overlays/ion-popover.gts';
 export type { IonAlertSignature } from '../components/overlays/ion-alert.gts';

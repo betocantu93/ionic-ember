@@ -138,16 +138,18 @@ module('Acceptance | IonRouterOutlet | stack', function (hooks) {
     assert.dom('#page2').hasClass('can-go-back');
   });
 
-  test('IonBackButton goes back and unmounts the leaving page', async function (assert) {
+  test('IonBackButton goes back and keeps the leaving page hidden until the next push', async function (assert) {
     await visit('/');
     await click('#to-page2');
     log.length = 0;
     await click('#back');
     assert.strictEqual(currentURL(), '/');
+    // @ionic/react-router keeps a leaf page without params mounted on pop, for browser forward.
     assert.deepEqual(
       pages().map((p) => p.id),
-      ['home'],
+      ['home', 'page2'],
     );
+    assert.dom('#page2').hasClass('ion-page-hidden');
     assert.dom('#home').doesNotHaveClass('ion-page-hidden');
     assert.deepEqual(log.slice().sort(), [
       'home:ionViewDidEnter',
@@ -198,11 +200,18 @@ module('Acceptance | IonRouterOutlet | stack', function (hooks) {
     assert.strictEqual(currentURL(), '/page2');
     assert.deepEqual(
       pages().map((p) => p.id),
-      ['home', 'page2'],
+      ['home', 'page2', 'page3'],
+      'page3 stays mounted (hidden) for browser forward',
     );
     assert.deepEqual(
       visiblePages().map((p) => p.id),
       ['page2'],
+    );
+    await click('#to-page3');
+    assert.dom('#page3').exists({ count: 1 }, 'the kept page is reused');
+    assert.deepEqual(
+      visiblePages().map((p) => p.id),
+      ['page3'],
     );
   });
 

@@ -42,6 +42,17 @@ interface OverlayHost extends HTMLElement {
  */
 const SKIPPED = ['onDidDismiss', 'onWillPresent'] as const;
 
+const anchors = new WeakMap<Element, HTMLElement>();
+
+/**
+ * The anchor an inline overlay is rendered in, also while core has moved the element under `ion-app` to present it.
+ * @ionic/react finds what a modal's contents belong to through React context; Glimmer has none, so a routed outlet
+ * inside a presented modal goes from the modal back to its anchor to find the page it is rendered in.
+ */
+export function overlayAnchor(overlay: Element): HTMLElement | undefined {
+  return anchors.get(overlay);
+}
+
 /**
  * Shared base of `IonModal`, `IonPopover`, `IonAlert`, `IonActionSheet`, `IonLoading`, `IonToast`
  * (@ionic/react `createInlineOverlayComponent`, DESIGN §6.3).
@@ -83,6 +94,7 @@ export default class InlineOverlay<S> extends Component<S> {
     const el = element as OverlayHost;
     const anchor = el.parentElement;
     this.el = el;
+    if (anchor) anchors.set(el, anchor);
 
     const onMount = (event: Event) => {
       if (event.target !== el) return;
@@ -115,6 +127,7 @@ export default class InlineOverlay<S> extends Component<S> {
       el.removeEventListener('willPresent', onWillPresent);
       el.removeEventListener('didDismiss', onDidDismiss);
       if (this.el === el) this.el = undefined;
+      anchors.delete(el);
 
       // Destroyed while open (the parent left an `{{#if}}`, a route change, ...): dismiss without our callbacks,
       // which were just removed (`ionBind` removes the event args the same way).

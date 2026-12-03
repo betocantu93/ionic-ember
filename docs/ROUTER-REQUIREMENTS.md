@@ -332,8 +332,11 @@ inside a component asserts under a non-classic level ("works only under a classi
 **React / Vue.** Context / provide-inject: `viewDepthKey`, `matchedRouteKey` (Vue outlet), `NavContext`,
 `StackContext`, `IonLifeCycleContext` (React).
 
-**Workaround.** DOM: a nested outlet finds `closest('.ion-page')` and maps the element to its view in a `WeakMap`;
-pages find their view through a marker sibling.
+**Workaround.** DOM: a nested outlet walks up to the first ancestor that sits in an outlet after a view marker
+(pages find their view the same way). Content that core moves elsewhere breaks the walk: a presented inline modal
+lives under `ion-app`, so `ionic-ember` records each inline overlay's anchor (`overlayAnchor`) for the walk to jump
+back. Overlays rendered by `useIonModal` / controllers have no anchor, so a routed outlet inside one renders the
+children of `application`.
 
 **Sketch.** A public, read-only "current route level" for components, for example a helper/keyword
 `(current-route-info)` resolved from the same scope `{{outlet}}` uses, or a general context API (provide/consume)

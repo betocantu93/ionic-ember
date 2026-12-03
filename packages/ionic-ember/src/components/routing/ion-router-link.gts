@@ -10,7 +10,7 @@ defineCustomElement();
 
 export interface IonRouterLinkSignature {
   Element: HTMLIonRouterLinkElement;
-  Args: Partial<Components.IonRouterLink> &
+  Args: Omit<Partial<Components.IonRouterLink>, keyof HrefArgs> &
     NativeArgs &
     HrefArgs & {
       [event: `on${string}`]: ((event: CustomEvent) => void) | undefined;

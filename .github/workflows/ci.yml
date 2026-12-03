@@ -2,9 +2,7 @@ name: CI
 
 on:
   push:
-    branches:
-      - main
-      - master
+    branches: [main]
   pull_request: {}
 
 concurrency:
@@ -13,87 +11,56 @@ concurrency:
 
 jobs:
   lint:
-    name: "Lints"
+    name: Lint and generated code
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - name: Install Dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Lint
-        run: pnpm lint
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/generate-proxies.mjs --check
+      - run: pnpm --filter ionic-ember lint:types
+      - run: pnpm --filter ionic-ember-router lint:types
 
   test:
-    name: "Tests"
+    name: Tests (ember-source ${{ matrix.ember }})
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      matrix: ${{ steps.set-matrix.outputs.matrix }}
-
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - name: Install Dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Run Tests
-        run: pnpm test
-      # For the Try Scenarios
-      - id: set-matrix
-        run: |
-           echo "matrix=$(pnpm -s dlx @embroider/try list)" >> $GITHUB_OUTPUT
-          
-
-  floating:
-    name: "Floating Dependencies"
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - name: Install Dependencies
-        run: pnpm install --no-lockfile
-      - name: Run Tests
-        run: pnpm test
-
-  try-scenarios:
-    name: ${{ matrix.name }}
-    runs-on: ubuntu-latest
-    needs: "test"
-    timeout-minutes: 10
+    timeout-minutes: 20
     strategy:
       fail-fast: false
-      matrix: ${{fromJson(needs.test.outputs.matrix)}}
-
+      matrix:
+        ember: ['~7.4.2', '7.5.0-beta.4']
+    continue-on-error: ${{ contains(matrix.ember, 'beta') }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - name: Apply Scenario
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Use ember-source ${{ matrix.ember }}
+        if: matrix.ember != '~7.4.2'
         run: |
-           pnpm dlx @embroider/try apply ${{ matrix.name }}
-          
-      - name: Install Dependencies
-        run: pnpm install --no-lockfile
-      - name: Run Tests
-        run: |
-          pnpm test
-          
-        env: ${{ matrix.env }}
+          pnpm --filter ionic-ember add -D ember-source@${{ matrix.ember }}
+          pnpm --filter ionic-ember-router add -D ember-source@${{ matrix.ember }}
+      - run: pnpm --filter ionic-ember test
+        env: { CI: true }
+      - run: pnpm --filter ionic-ember build
+      - run: pnpm --filter ionic-ember-router test
+        env: { CI: true }
+
+  standalone:
+    name: Standalone harness (no Ember app)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter ionic-ember build
+      - run: pnpm --filter standalone-harness exec playwright install --with-deps chromium
+      - run: pnpm --filter standalone-harness test
+        env: { CI: true }

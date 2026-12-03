@@ -66,38 +66,39 @@ function wrapController<Opts, El, CoreOpts>(
         delegate: withDelegate.delegate ?? EmberDelegate(),
       } as unknown as CoreOpts);
     },
-    dismiss: (data?: unknown, role?: string, id?: string) => core.dismiss(data, role, id),
+    dismiss: (data?: unknown, role?: string, id?: string) =>
+      core.dismiss(data, role, id),
     getTop: () => core.getTop(),
   };
 }
 
-export const modalController = /*@__PURE__*/ wrapController<EmberModalOptions, HTMLIonModalElement, ModalOptions>(
-  defineModal,
-  coreModalController,
-  true,
-);
+export const modalController = /*@__PURE__*/ wrapController<
+  EmberModalOptions,
+  HTMLIonModalElement,
+  ModalOptions
+>(defineModal, coreModalController, true);
 export const popoverController = /*@__PURE__*/ wrapController<
   EmberPopoverOptions,
   HTMLIonPopoverElement,
   PopoverOptions
 >(definePopover, corePopoverController, true);
-export const alertController = /*@__PURE__*/ wrapController<AlertOptions, HTMLIonAlertElement, AlertOptions>(
-  defineAlert,
-  coreAlertController,
-  false,
-);
+export const alertController = /*@__PURE__*/ wrapController<
+  AlertOptions,
+  HTMLIonAlertElement,
+  AlertOptions
+>(defineAlert, coreAlertController, false);
 export const actionSheetController = /*@__PURE__*/ wrapController<
   ActionSheetOptions,
   HTMLIonActionSheetElement,
   ActionSheetOptions
 >(defineActionSheet, coreActionSheetController, false);
-export const loadingController = /*@__PURE__*/ wrapController<LoadingOptions, HTMLIonLoadingElement, LoadingOptions>(
-  defineLoading,
-  coreLoadingController,
-  false,
-);
-export const toastController = /*@__PURE__*/ wrapController<ToastOptions, HTMLIonToastElement, ToastOptions>(
-  defineToast,
-  coreToastController,
-  false,
-);
+export const loadingController = /*@__PURE__*/ wrapController<
+  LoadingOptions,
+  HTMLIonLoadingElement,
+  LoadingOptions
+>(defineLoading, coreLoadingController, false);
+export const toastController = /*@__PURE__*/ wrapController<
+  ToastOptions,
+  HTMLIonToastElement,
+  ToastOptions
+>(defineToast, coreToastController, false);

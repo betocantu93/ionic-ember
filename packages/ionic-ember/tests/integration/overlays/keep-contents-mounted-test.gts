@@ -10,7 +10,11 @@ import IonButton from '#src/components/routing/ion-button.gts';
 import { IonContent } from '#src/components/generated/index.ts';
 import IonModal from '#src/components/overlays/ion-modal.gts';
 import IonPopover from '#src/components/overlays/ion-popover.gts';
-import { isVisible, setupOverlayCleanup, waitForOverlay } from '../../helpers/overlay.ts';
+import {
+  isVisible,
+  setupOverlayCleanup,
+  waitForOverlay,
+} from '../../helpers/overlay.ts';
 
 class KeepContentsMounted extends Component {
   @tracked showModal = false;
@@ -25,7 +29,8 @@ class KeepContentsMounted extends Component {
     <IonPage>
       <IonContent @fullscreen={{true}}>
         <IonButton id="open-modal" {{on "click" this.openModal}}>Open Modal</IonButton>
-        <IonButton id="open-popover" {{on "click" this.openPopover}}>Open Popover</IonButton>
+        <IonButton id="open-popover" {{on "click" this.openPopover}}>Open
+          Popover</IonButton>
 
         <IonModal
           @keepContentsMounted={{true}}
@@ -39,7 +44,11 @@ class KeepContentsMounted extends Component {
           </IonContent>
         </IonModal>
 
-        <IonPopover @keepContentsMounted={{true}} @isOpen={{this.showPopover}} @onDidDismiss={{this.closePopover}}>
+        <IonPopover
+          @keepContentsMounted={{true}}
+          @isOpen={{this.showPopover}}
+          @onDidDismiss={{this.closePopover}}
+        >
           <IonContent>
             <IonButton {{on "click" this.closePopover}}>Dismiss</IonButton>
             Popover Content
@@ -54,7 +63,8 @@ class Basic extends Component {
   @tracked show = false;
   <template>
     <IonModal @isOpen={{this.show}}><IonContent>Modal</IonContent></IonModal>
-    <IonPopover @isOpen={{this.show}}><IonContent>Popover</IonContent></IonPopover>
+    <IonPopover @isOpen={{this.show}}><IonContent
+      >Popover</IonContent></IonPopover>
   </template>
 }
 
@@ -113,8 +123,15 @@ for (const tag of ['ion-modal', 'ion-popover'] as const) {
         await presented;
         const button = el.querySelector('ion-button')!;
         assert.true(isVisible(el), 'modal shown again');
-        assert.ok(button.getBoundingClientRect().height > 0, 'its button is laid out (visible)');
-        assert.strictEqual(el.querySelectorAll('.ion-delegate-host').length, 1, 'one content wrapper');
+        assert.ok(
+          button.getBoundingClientRect().height > 0,
+          'its button is laid out (visible)',
+        );
+        assert.strictEqual(
+          el.querySelectorAll('.ion-delegate-host').length,
+          1,
+          'one content wrapper',
+        );
       });
     }
   });

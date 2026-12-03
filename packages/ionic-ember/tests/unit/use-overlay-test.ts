@@ -22,8 +22,20 @@ module('Unit | use-overlay', function () {
     for (const [name, result] of Object.entries(results)) {
       for (const key of ['present', 'dismiss'] as const) {
         const descriptor = Object.getOwnPropertyDescriptor(result, key);
-        assert.strictEqual(typeof descriptor?.value, 'function', `${name}.${key} is an own function property`);
-        assert.strictEqual(result[key], result[key], `${name}.${key} is stable`);
+        assert.strictEqual(
+          typeof descriptor?.value,
+          'function',
+          `${name}.${key} is an own function property`,
+        );
+        const again: unknown = Object.getOwnPropertyDescriptor(
+          result,
+          key,
+        )?.value;
+        assert.strictEqual(
+          again,
+          descriptor?.value,
+          `${name}.${key} is stable`,
+        );
       }
     }
     assert.false(results.useIonModal.isOpen, 'not open before present');

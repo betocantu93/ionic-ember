@@ -9,7 +9,9 @@ export function clickAtCenter(target: Element): boolean {
   const x = rect.left + rect.width / 2;
   const y = rect.top + rect.height / 2;
   if (y < 0 || y > window.innerHeight || x < 0 || x > window.innerWidth) {
-    throw new Error(`clickAtCenter: target is outside the viewport (${x}, ${y})`);
+    throw new Error(
+      `clickAtCenter: target is outside the viewport (${x}, ${y})`,
+    );
   }
   const top = document.elementFromPoint(x, y);
   if (!top) return false;

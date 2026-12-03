@@ -5,7 +5,11 @@ import { render, settled } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import IonModal from '#src/components/overlays/ion-modal.gts';
 import IonPopover from '#src/components/overlays/ion-popover.gts';
-import { overlays, setupOverlayCleanup, waitForOverlay } from '../../helpers/overlay.ts';
+import {
+  overlays,
+  setupOverlayCleanup,
+  waitForOverlay,
+} from '../../helpers/overlay.ts';
 
 class State {
   @tracked show = true;
@@ -22,14 +26,19 @@ function teleport(el: Element): void {
 }
 
 function anchorOf(el: Element | null): boolean {
-  return Boolean(el?.parentElement?.classList.contains('ion-ember-overlay-anchor'));
+  return Boolean(
+    el?.parentElement?.classList.contains('ion-ember-overlay-anchor'),
+  );
 }
 
 module('inline-overlay-teardown', function (hooks) {
   setupRenderingTest(hooks);
   setupOverlayCleanup(hooks);
   hooks.afterEach(function () {
-    for (const el of Array.from(document.querySelectorAll('.teleport-destination'))) el.remove();
+    for (const el of Array.from(
+      document.querySelectorAll('.teleport-destination'),
+    ))
+      el.remove();
   });
 
   test('redirects cachedOriginalParent for a portaled overlay but not a nested one', async function (this: RenderingTestContext, assert) {
@@ -39,19 +48,39 @@ module('inline-overlay-teardown', function (hooks) {
     await render(
       <template>
         <div class="ion-page" id="page">
-          <IonModal id="outer" @keepContentsMounted={{true}} @isOpen={{state.open}}>
+          <IonModal
+            id="outer"
+            @keepContentsMounted={{true}}
+            @isOpen={{state.open}}
+          >
             <IonPopover id="inner" />
           </IonModal>
         </div>
       </template>,
     );
-    const modal = document.querySelector('#outer') as HTMLIonModalElement & { cachedOriginalParent?: Element };
-    const popover = document.querySelector('#inner') as HTMLIonPopoverElement & { cachedOriginalParent?: Element };
+    const modal = document.querySelector('#outer') as HTMLIonModalElement & {
+      cachedOriginalParent?: Element;
+    };
+    const popover = document.querySelector(
+      '#inner',
+    ) as HTMLIonPopoverElement & { cachedOriginalParent?: Element };
     await settled();
     assert.true(anchorOf(modal), 'modal starts in its anchor');
-    assert.strictEqual(modal.cachedOriginalParent, modal.parentElement, 'core caches the anchor');
-    assert.strictEqual(popover.cachedOriginalParent, undefined, 'popover has no such cache');
-    assert.strictEqual(modal.parentElement!.closest('.ion-page')?.id, 'page', 'the anchor resolves the enclosing page');
+    assert.strictEqual(
+      modal.cachedOriginalParent,
+      modal.parentElement,
+      'core caches the anchor',
+    );
+    assert.strictEqual(
+      popover.cachedOriginalParent,
+      undefined,
+      'popover has no such cache',
+    );
+    assert.strictEqual(
+      modal.parentElement!.closest('.ion-page')?.id,
+      'page',
+      'the anchor resolves the enclosing page',
+    );
 
     const presented = waitForOverlay(modal, 'didPresent');
     state.open = true;
@@ -67,7 +96,11 @@ module('inline-overlay-teardown', function (hooks) {
   test('redirects cachedOriginalParent once across repeated hide/reveal cycles', async function (this: RenderingTestContext, assert) {
     // Adapted: repeated present/dismiss cycles always return the overlay under the same anchor.
     const state = new State();
-    await render(<template><IonModal @isOpen={{state.open}}>content</IonModal></template>);
+    await render(
+      <template>
+        <IonModal @isOpen={{state.open}}>content</IonModal>
+      </template>,
+    );
     const modal = document.querySelector('ion-modal')!;
     const anchor = modal.parentElement;
     for (let i = 0; i < 2; i++) {
@@ -78,14 +111,24 @@ module('inline-overlay-teardown', function (hooks) {
       state.open = false;
       await dismissed;
       await settled();
-      assert.strictEqual(modal.parentElement, anchor, `cycle ${i + 1}: back under the anchor`);
+      assert.strictEqual(
+        modal.parentElement,
+        anchor,
+        `cycle ${i + 1}: back under the anchor`,
+      );
     }
   });
 
   test('leaves the cachedOriginalParent redirect to the reveal when the host is ready while hidden', async function (this: RenderingTestContext, assert) {
     // Adapted: an overlay that has never been presented already has its anchor as original parent.
-    await render(<template><IonModal @keepContentsMounted={{true}}>content</IonModal></template>);
-    const modal = document.querySelector('ion-modal') as HTMLIonModalElement & { cachedOriginalParent?: Element };
+    await render(
+      <template>
+        <IonModal @keepContentsMounted={{true}}>content</IonModal>
+      </template>,
+    );
+    const modal = document.querySelector('ion-modal') as HTMLIonModalElement & {
+      cachedOriginalParent?: Element;
+    };
     await settled();
     assert.true(anchorOf(modal));
     assert.strictEqual(modal.cachedOriginalParent, modal.parentElement);
@@ -115,7 +158,12 @@ module('inline-overlay-teardown', function (hooks) {
     let dismissCalls = 0;
     const onDidDismiss = () => dismissCalls++;
     await render(
-      <template>{{#if state.show}}<IonModal @isOpen={{true}} @onDidDismiss={{onDidDismiss}}>open</IonModal>{{/if}}</template>,
+      <template>
+        {{#if state.show}}<IonModal
+            @isOpen={{true}}
+            @onDidDismiss={{onDidDismiss}}
+          >open</IonModal>{{/if}}
+      </template>,
     );
     const modal = document.querySelector('ion-modal')!;
     await waitForOverlay(modal, 'didPresent');
@@ -124,15 +172,23 @@ module('inline-overlay-teardown', function (hooks) {
     await settled();
     await new Promise((resolve) => setTimeout(resolve, 50));
     assert.strictEqual(document.querySelector('ion-modal'), null, 'removed');
-    assert.strictEqual(dismissCalls, 0, "the destroyed wrapper's callbacks do not run");
-    assert.false(document.body.classList.contains('backdrop-no-scroll'), 'root lock released');
+    assert.strictEqual(
+      dismissCalls,
+      0,
+      "the destroyed wrapper's callbacks do not run",
+    );
+    assert.false(
+      document.body.classList.contains('backdrop-no-scroll'),
+      'root lock released',
+    );
   });
 
   test('removes a relocated nested overlay on unmount even when it never opened', async function (this: RenderingTestContext, assert) {
     const state = new State();
     await render(
       <template>
-        {{#if state.show}}<IonModal @keepContentsMounted={{true}}><IonPopover /></IonModal>{{/if}}
+        {{#if state.show}}<IonModal @keepContentsMounted={{true}}><IonPopover
+            /></IonModal>{{/if}}
       </template>,
     );
     const popover = document.querySelector('ion-popover')!;
@@ -148,7 +204,9 @@ module('inline-overlay-teardown', function (hooks) {
     await render(
       <template>
         {{#if state.show}}
-          <IonModal @keepContentsMounted={{true}}><IonPopover @isOpen={{state.innerOpen}}>inner</IonPopover></IonModal>
+          <IonModal @keepContentsMounted={{true}}><IonPopover
+              @isOpen={{state.innerOpen}}
+            >inner</IonPopover></IonModal>
         {{/if}}
       </template>,
     );
@@ -164,7 +222,11 @@ module('inline-overlay-teardown', function (hooks) {
   });
 
   test('leaves a wrapper that is already a direct child in place', async function (this: RenderingTestContext, assert) {
-    await render(<template><IonModal><span class="modal-content">content</span></IonModal></template>);
+    await render(
+      <template>
+        <IonModal><span class="modal-content">content</span></IonModal>
+      </template>,
+    );
     const modal = document.querySelector('ion-modal')!;
     modal.dispatchEvent(new CustomEvent('willPresent'));
     await settled();
@@ -180,7 +242,11 @@ module('inline-overlay-teardown', function (hooks) {
   });
 
   test('moves a wrapper that is not a direct child back before unmounting it', async function (this: RenderingTestContext, assert) {
-    await render(<template><IonModal><span class="modal-content">content</span></IonModal></template>);
+    await render(
+      <template>
+        <IonModal><span class="modal-content">content</span></IonModal>
+      </template>,
+    );
     const modal = document.querySelector('ion-modal')!;
     modal.dispatchEvent(new CustomEvent('willPresent'));
     await settled();
@@ -189,8 +255,14 @@ module('inline-overlay-teardown', function (hooks) {
     modal.appendChild(slotLike);
     slotLike.appendChild(wrapper);
     modal.dispatchEvent(new CustomEvent('didDismiss'));
-    assert.strictEqual(wrapper.parentElement, modal, 're-appended to the overlay element');
+    assert.strictEqual(
+      wrapper.parentElement,
+      modal,
+      're-appended to the overlay element',
+    );
     await settled();
-    assert.dom('.modal-content', modal).doesNotExist('Glimmer removed it without errors');
+    assert
+      .dom('.modal-content', modal)
+      .doesNotExist('Glimmer removed it without errors');
   });
 });

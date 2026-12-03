@@ -8,12 +8,18 @@ import IonPage from '#src/components/ion-page.gts';
 import IonButton from '#src/components/routing/ion-button.gts';
 import { IonContent } from '#src/components/generated/index.ts';
 import { useIonLoading } from '#src/overlays/use-ion-loading.ts';
-import { findByText, overlays, setupOverlayCleanup, waitForOverlay } from '../../helpers/overlay.ts';
+import {
+  findByText,
+  overlays,
+  setupOverlayCleanup,
+  waitForOverlay,
+} from '../../helpers/overlay.ts';
 
 class LoadingHookPage extends Component {
   loading = useIonLoading(this);
 
-  withOptions = () => this.loading.present({ duration: 1000, message: 'Loading' });
+  withOptions = () =>
+    this.loading.present({ duration: 1000, message: 'Loading' });
   withParams = () => this.loading.present('Loading', 1000, 'dots');
   showAndHide = () => {
     void this.loading.present('Loading', 10000, 'dots');
@@ -23,9 +29,12 @@ class LoadingHookPage extends Component {
   <template>
     <IonPage>
       <IonContent>
-        <IonButton @expand="block" {{on "click" this.withOptions}}>Show Loading with options</IonButton>
-        <IonButton @expand="block" {{on "click" this.withParams}}>Show Loading with params</IonButton>
-        <IonButton @expand="block" {{on "click" this.showAndHide}}>Show Loading, hide after 250 ms</IonButton>
+        <IonButton @expand="block" {{on "click" this.withOptions}}>Show Loading
+          with options</IonButton>
+        <IonButton @expand="block" {{on "click" this.withParams}}>Show Loading
+          with params</IonButton>
+        <IonButton @expand="block" {{on "click" this.showAndHide}}>Show Loading,
+          hide after 250 ms</IonButton>
       </IonContent>
     </IonPage>
   </template>
@@ -38,7 +47,10 @@ module('use-ion-loading', function (hooks) {
   for (const [title, label] of [
     ['display loading using options', 'Show Loading with options'],
     ['display loading using params', 'Show Loading with params'],
-    ['display loading and call dismiss to close it', 'Show Loading, hide after 250 ms'],
+    [
+      'display loading and call dismiss to close it',
+      'Show Loading, hide after 250 ms',
+    ],
   ] as const) {
     test(title, async function (this: RenderingTestContext, assert) {
       await render(<template><LoadingHookPage /></template>);

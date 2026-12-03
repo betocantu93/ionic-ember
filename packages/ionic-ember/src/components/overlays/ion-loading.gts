@@ -10,11 +10,23 @@ export interface IonLoadingSignature {
   Element: HTMLIonLoadingElement;
   Args: OverlayProps<Components.IonLoading> &
     InlineOverlayArgs & {
-    onIonLoadingDidPresent?: (event: CustomEvent<void> & { target: HTMLIonLoadingElement }) => void;
-    onIonLoadingWillPresent?: (event: CustomEvent<void> & { target: HTMLIonLoadingElement }) => void;
-    onIonLoadingWillDismiss?: (event: CustomEvent<OverlayEventDetail> & { target: HTMLIonLoadingElement }) => void;
-    onIonLoadingDidDismiss?: (event: CustomEvent<OverlayEventDetail> & { target: HTMLIonLoadingElement }) => void;
-  };
+      onIonLoadingDidPresent?: (
+        event: CustomEvent<void> & { target: HTMLIonLoadingElement },
+      ) => void;
+      onIonLoadingWillPresent?: (
+        event: CustomEvent<void> & { target: HTMLIonLoadingElement },
+      ) => void;
+      onIonLoadingWillDismiss?: (
+        event: CustomEvent<OverlayEventDetail> & {
+          target: HTMLIonLoadingElement;
+        },
+      ) => void;
+      onIonLoadingDidDismiss?: (
+        event: CustomEvent<OverlayEventDetail> & {
+          target: HTMLIonLoadingElement;
+        },
+      ) => void;
+    };
   Blocks: { default: [] };
 }
 
@@ -30,6 +42,9 @@ export default class IonLoading extends InlineOverlay<IonLoadingSignature> {
         {{this.setup}}
         {{ionBind this.args skip=this.skipped}}
         ...attributes
-      >{{#if (has-block)}}{{#if this.renderContents}}<div class="ion-delegate-host" {{this.registerWrapper}}>{{yield}}</div>{{/if}}{{/if}}</ion-loading></div>
+      >{{#if (has-block)}}{{#if this.renderContents}}<div
+              class="ion-delegate-host"
+              {{this.registerWrapper}}
+            >{{yield}}</div>{{/if}}{{/if}}</ion-loading></div>
   </template>
 }

@@ -1,7 +1,14 @@
 import { getOwner } from '@ember/owner';
-import { isDestroyed, isDestroying, registerDestructor } from '@ember/destroyable';
+import {
+  isDestroyed,
+  isDestroying,
+  registerDestructor,
+} from '@ember/destroyable';
 import { tracked } from '@glimmer/tracking';
-import type { FrameworkDelegate, OverlayEventDetail } from '@ionic/core/components';
+import type {
+  FrameworkDelegate,
+  OverlayEventDetail,
+} from '@ionic/core/components';
 import { EmberDelegate, toArgs } from './delegate.ts';
 import { sharedOwner } from './shared-owner.ts';
 import type { HookOverlayOptions } from './types.ts';
@@ -17,7 +24,12 @@ interface Controller<Opts, El> {
 
 type OverlayEvent = CustomEvent<OverlayEventDetail>;
 
-const NAMES = ['DidDismiss', 'DidPresent', 'WillDismiss', 'WillPresent'] as const;
+const NAMES = [
+  'DidDismiss',
+  'DidPresent',
+  'WillDismiss',
+  'WillPresent',
+] as const;
 
 function isGone(context: object): boolean {
   return isDestroying(context) || isDestroyed(context);
@@ -50,10 +62,18 @@ class OverlayHandle<Opts extends object, El extends OverlayElement> {
     registerDestructor(context, () => this.teardown());
   }
 
-  present = async (options: Partial<Opts> & HookOverlayOptions = {}): Promise<void> => {
+  present = async (
+    options: Partial<Opts> & HookOverlayOptions = {},
+  ): Promise<void> => {
     // One overlay at a time, also while the previous `create` is still pending.
     if (this.overlay || this.creating) return;
-    const { onDidDismiss, onWillDismiss, onDidPresent, onWillPresent, ...rest } = options;
+    const {
+      onDidDismiss,
+      onWillDismiss,
+      onDidPresent,
+      onWillPresent,
+      ...rest
+    } = options;
     this.creating = true;
     let overlay: El;
     try {
@@ -67,7 +87,10 @@ class OverlayHandle<Opts extends object, El extends OverlayElement> {
     }
     this.overlay = overlay;
 
-    const callbacks: Record<(typeof NAMES)[number], ((e: OverlayEvent) => void) | undefined> = {
+    const callbacks: Record<
+      (typeof NAMES)[number],
+      ((e: OverlayEvent) => void) | undefined
+    > = {
       DidDismiss: (event) => {
         onDidDismiss?.(event);
         this.detach?.();
@@ -81,12 +104,14 @@ class OverlayHandle<Opts extends object, El extends OverlayElement> {
     };
     const listeners = NAMES.map((name) => {
       const eventName = `${this.displayName}${name}`;
-      const listener = (event: Event) => callbacks[name]?.(event as OverlayEvent);
+      const listener = (event: Event) =>
+        callbacks[name]?.(event as OverlayEvent);
       overlay.addEventListener(eventName, listener);
       return [eventName, listener] as const;
     });
     this.detach = () => {
-      for (const [eventName, listener] of listeners) overlay.removeEventListener(eventName, listener);
+      for (const [eventName, listener] of listeners)
+        overlay.removeEventListener(eventName, listener);
     };
 
     this.isOpen = true;
@@ -107,7 +132,9 @@ class OverlayHandle<Opts extends object, El extends OverlayElement> {
     // delegate, destroys what was rendered into it.
     this.detach?.();
     this.detach = undefined;
-    overlay.dismiss(undefined, 'context-destroyed').catch(() => overlay.remove());
+    overlay
+      .dismiss(undefined, 'context-destroyed')
+      .catch(() => overlay.remove());
   }
 }
 
@@ -127,10 +154,20 @@ export function useOverlay<Opts extends object, El extends OverlayElement>(
   component: object,
   args: unknown,
 ): OverlayHandle<Opts, El> {
-  return new OverlayHandle<Opts, El>(context, displayName, controller, (rest) => {
-    const delegate: FrameworkDelegate = EmberDelegate(ownerFor(context));
-    return { ...rest, component, componentProps: toArgs(args), delegate } as unknown as Opts;
-  });
+  return new OverlayHandle<Opts, El>(
+    context,
+    displayName,
+    controller,
+    (rest) => {
+      const delegate: FrameworkDelegate = EmberDelegate(ownerFor(context));
+      return {
+        ...rest,
+        component,
+        componentProps: toArgs(args),
+        delegate,
+      } as unknown as Opts;
+    },
+  );
 }
 
 /** Shared implementation of the controller-only hooks (@ionic/react `useController`). */
@@ -139,7 +176,12 @@ export function useController<Opts extends object, El extends OverlayElement>(
   displayName: string,
   controller: Controller<Opts, El>,
 ): OverlayHandle<Opts, El> {
-  return new OverlayHandle<Opts, El>(context, displayName, controller, (rest) => rest as Opts);
+  return new OverlayHandle<Opts, El>(
+    context,
+    displayName,
+    controller,
+    (rest) => rest as Opts,
+  );
 }
 
 export type { OverlayHandle };

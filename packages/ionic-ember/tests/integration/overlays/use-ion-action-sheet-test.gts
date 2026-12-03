@@ -9,7 +9,13 @@ import IonPage from '#src/components/ion-page.gts';
 import IonButton from '#src/components/routing/ion-button.gts';
 import { IonContent } from '#src/components/generated/index.ts';
 import { useIonActionSheet } from '#src/overlays/use-ion-action-sheet.ts';
-import { findByText, overlays, realClick, setupOverlayCleanup, waitForOverlay } from '../../helpers/overlay.ts';
+import {
+  findByText,
+  overlays,
+  realClick,
+  setupOverlayCleanup,
+  waitForOverlay,
+} from '../../helpers/overlay.ts';
 
 class ActionSheetHookPage extends Component {
   @tracked message = '';
@@ -22,26 +28,36 @@ class ActionSheetHookPage extends Component {
     ];
   }
 
-  withOptions = () => this.sheet.present({ buttons: this.buttons, header: 'Action Sheet' });
+  withOptions = () =>
+    this.sheet.present({ buttons: this.buttons, header: 'Action Sheet' });
   withParams = () => this.sheet.present(this.buttons, 'Action Sheet');
   showAndHide = () => {
-    void this.sheet.present([{ text: 'Ok' }, { text: 'Cancel' }], 'Action Sheet');
+    void this.sheet.present(
+      [{ text: 'Ok' }, { text: 'Cancel' }],
+      'Action Sheet',
+    );
     setTimeout(() => void this.sheet.dismiss(), 250);
   };
 
   <template>
     <IonPage>
       <IonContent>
-        <IonButton @expand="block" {{on "click" this.withOptions}}>Show ActionSheet with options</IonButton>
-        <IonButton @expand="block" {{on "click" this.withParams}}>Show ActionSheet with params</IonButton>
-        <IonButton @expand="block" {{on "click" this.showAndHide}}>Show ActionSheet, hide after 250 mss</IonButton>
+        <IonButton @expand="block" {{on "click" this.withOptions}}>Show
+          ActionSheet with options</IonButton>
+        <IonButton @expand="block" {{on "click" this.withParams}}>Show
+          ActionSheet with params</IonButton>
+        <IonButton @expand="block" {{on "click" this.showAndHide}}>Show
+          ActionSheet, hide after 250 mss</IonButton>
         <div id="message">{{this.message}}</div>
       </IonContent>
     </IonPage>
   </template>
 }
 
-async function open(element: ParentNode, label: string): Promise<HTMLIonActionSheetElement> {
+async function open(
+  element: ParentNode,
+  label: string,
+): Promise<HTMLIonActionSheetElement> {
   await click(findByText(element, label, 'ion-button'));
   await waitUntil(() => overlays('ion-action-sheet').length > 0);
   const sheet = overlays('ion-action-sheet')[0]!;
@@ -74,7 +90,10 @@ module('use-ion-action-sheet', function (hooks) {
 
   test('display action and call dismiss to close it', async function (this: RenderingTestContext, assert) {
     await render(<template><ActionSheetHookPage /></template>);
-    const sheet = await open(this.element, 'Show ActionSheet, hide after 250 mss');
+    const sheet = await open(
+      this.element,
+      'Show ActionSheet, hide after 250 mss',
+    );
     assert.dom(sheet).includesText('Action Sheet');
     await waitForOverlay(sheet, 'didDismiss');
     await waitUntil(() => overlays('ion-action-sheet').length === 0);

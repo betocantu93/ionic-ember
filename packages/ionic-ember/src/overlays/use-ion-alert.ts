@@ -18,11 +18,21 @@ export interface UseIonAlertResult {
 
 /** @ionic/react `useIonAlert`; `context` is a destroyable: destroying it dismisses an open alert. */
 export function useIonAlert(context: object): UseIonAlertResult {
-  const handle = useController<AlertOptions, HTMLIonAlertElement>(context, 'ionAlert', alertController);
+  const handle = useController<AlertOptions, HTMLIonAlertElement>(
+    context,
+    'ionAlert',
+    alertController,
+  );
   return {
-    present: (messageOrOptions: string | (AlertOptions & HookOverlayOptions), buttons?: AlertButton[]) =>
+    present: (
+      messageOrOptions: string | (AlertOptions & HookOverlayOptions),
+      buttons?: AlertButton[],
+    ) =>
       typeof messageOrOptions === 'string'
-        ? handle.present({ message: messageOrOptions, buttons: buttons ?? [{ text: 'Ok' }] })
+        ? handle.present({
+            message: messageOrOptions,
+            buttons: buttons ?? [{ text: 'Ok' }],
+          })
         : handle.present(messageOrOptions),
     dismiss: () => handle.dismiss(),
   };

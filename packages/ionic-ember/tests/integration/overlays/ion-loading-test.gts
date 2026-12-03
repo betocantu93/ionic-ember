@@ -9,7 +9,12 @@ import IonPage from '#src/components/ion-page.gts';
 import IonButton from '#src/components/routing/ion-button.gts';
 import { IonContent } from '#src/components/generated/index.ts';
 import IonLoading from '#src/components/overlays/ion-loading.gts';
-import { findByText, isVisible, setupOverlayCleanup, waitForOverlay } from '../../helpers/overlay.ts';
+import {
+  findByText,
+  isVisible,
+  setupOverlayCleanup,
+  waitForOverlay,
+} from '../../helpers/overlay.ts';
 
 class LoadingPage extends Component {
   @tracked show = false;
@@ -23,9 +28,16 @@ class LoadingPage extends Component {
   <template>
     <IonPage>
       <IonContent>
-        <IonLoading @isOpen={{this.show}} @duration={{1000}} @message="Loading" @onDidDismiss={{this.hide}} />
-        <IonButton @expand="block" {{on "click" this.open}}>Show Loading with options</IonButton>
-        <IonButton @expand="block" {{on "click" this.openAndHide}}>Show Loading, hide after 250 ms</IonButton>
+        <IonLoading
+          @isOpen={{this.show}}
+          @duration={{1000}}
+          @message="Loading"
+          @onDidDismiss={{this.hide}}
+        />
+        <IonButton @expand="block" {{on "click" this.open}}>Show Loading with
+          options</IonButton>
+        <IonButton @expand="block" {{on "click" this.openAndHide}}>Show Loading,
+          hide after 250 ms</IonButton>
       </IonContent>
     </IonPage>
   </template>
@@ -37,7 +49,10 @@ module('ion-loading', function (hooks) {
 
   for (const [title, label] of [
     ['display loading', 'Show Loading'],
-    ['display loading and call dismiss to close it', 'Show Loading, hide after 250 ms'],
+    [
+      'display loading and call dismiss to close it',
+      'Show Loading, hide after 250 ms',
+    ],
   ] as const) {
     test(title, async function (this: RenderingTestContext, assert) {
       await render(<template><LoadingPage /></template>);

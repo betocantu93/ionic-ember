@@ -9,10 +9,22 @@ import IonPage from '#src/components/ion-page.gts';
 import IonButton from '#src/components/routing/ion-button.gts';
 import IonItem from '#src/components/routing/ion-item.gts';
 import IonIcon from '#src/components/ion-icon.gts';
-import { IonContent, IonHeader, IonList, IonListHeader, IonTitle, IonToolbar } from '#src/components/generated/index.ts';
+import {
+  IonContent,
+  IonHeader,
+  IonList,
+  IonListHeader,
+  IonTitle,
+  IonToolbar,
+} from '#src/components/generated/index.ts';
 import IonPopover from '#src/components/overlays/ion-popover.gts';
 import { arrowForward } from 'ionicons/icons';
-import { findByText, isVisible, setupOverlayCleanup, waitForOverlay } from '../../helpers/overlay.ts';
+import {
+  findByText,
+  isVisible,
+  setupOverlayCleanup,
+  waitForOverlay,
+} from '../../helpers/overlay.ts';
 
 const PopoverList = <template>
   <IonList>
@@ -21,9 +33,16 @@ const PopoverList = <template>
     <IonItem @button={{true}}>Documentation</IonItem>
     <IonItem @button={{true}}>Showcase</IonItem>
     <IonItem @button={{true}}>GitHub Repo</IonItem>
-    <IonItem @lines="none" @detail={{false}} @button={{true}} {{on "click" @onHide}}>Close</IonItem>
+    <IonItem
+      @lines="none"
+      @detail={{false}}
+      @button={{true}}
+      {{on "click" @onHide}}
+    >Close</IonItem>
   </IonList>
-</template> satisfies import('@ember/component/template-only').TOC<{ Args: { onHide: () => void } }>;
+</template> satisfies import('@ember/component/template-only').TOC<{
+  Args: { onHide: () => void };
+}>;
 
 class PopoverPage extends Component {
   @tracked showPopover = false;
@@ -47,16 +66,27 @@ class PopoverPage extends Component {
   <template>
     <IonPage>
       <IonContent>
-        <IonPopover id="main-popover" @isOpen={{this.showPopover}} @event={{this.event}} @onDidDismiss={{this.hide}}>
+        <IonPopover
+          id="main-popover"
+          @isOpen={{this.showPopover}}
+          @event={{this.event}}
+          @onDidDismiss={{this.hide}}
+        >
           <PopoverList @onHide={{this.hide}} />
         </IonPopover>
         <IonButton @expand="block" {{on "click" this.show}}>Show Popover</IonButton>
-        <IonButton @expand="block" {{on "click" this.showAndHide}}>Show Popover, hide after 250 ms</IonButton>
+        <IonButton @expand="block" {{on "click" this.showAndHide}}>Show Popover,
+          hide after 250 ms</IonButton>
         {{#if this.renderItem}}
           <IonItem>
             <IonButton id="openPopover">Open</IonButton>
-            <IonPopover id="popoverInItem" @trigger="openPopover" @dismissOnSelect={{true}}>
-              <IonButton id="removeItem" {{on "click" this.removeItem}}>Remove Item</IonButton>
+            <IonPopover
+              id="popoverInItem"
+              @trigger="openPopover"
+              @dismissOnSelect={{true}}
+            >
+              <IonButton id="removeItem" {{on "click" this.removeItem}}>Remove
+                Item</IonButton>
             </IonPopover>
           </IonItem>
         {{/if}}
@@ -94,7 +124,9 @@ module('ion-popover', function (hooks) {
     await render(<template><PopoverPage /></template>);
     const el = popover('#main-popover');
     const presented = waitForOverlay(el, 'didPresent');
-    await click(findByText(this.element, 'Show Popover, hide after 250 ms', 'ion-button'));
+    await click(
+      findByText(this.element, 'Show Popover, hide after 250 ms', 'ion-button'),
+    );
     await presented;
     assert.dom('ion-list-header', el).includesText('Ionic');
     await waitForOverlay(el, 'didDismiss');
@@ -109,15 +141,20 @@ module('ion-popover', function (hooks) {
     await click('#openPopover');
     await presented;
     await click(el.querySelector('#removeItem')!);
-    await settled();
     await waitUntil(() => !document.querySelector('#popoverInItem'));
     assert.dom('#popoverInItem', document.body).doesNotExist();
   });
 });
 
 class NestedPopover extends Component {
-  closeMenu = () => void document.querySelector<HTMLIonPopoverElement>('#menu-popover')!.dismiss();
-  closeSubmenu = () => void document.querySelector<HTMLIonPopoverElement>('#submenu-popover')!.dismiss();
+  closeMenu = () =>
+    void document
+      .querySelector<HTMLIonPopoverElement>('#menu-popover')!
+      .dismiss();
+  closeSubmenu = () =>
+    void document
+      .querySelector<HTMLIonPopoverElement>('#submenu-popover')!
+      .dismiss();
 
   <template>
     <IonPage>
@@ -138,7 +175,11 @@ class NestedPopover extends Component {
               More
               <IonIcon @icon={{arrowForward}} slot="end" />
             </IonItem>
-            <IonItem @button={{true}} id="close-menu-popover" {{on "click" this.closeMenu}}>Close</IonItem>
+            <IonItem
+              @button={{true}}
+              id="close-menu-popover"
+              {{on "click" this.closeMenu}}
+            >Close</IonItem>
           </IonList>
           <IonPopover id="submenu-popover" @trigger="item-4" @side="right">
             <IonList>
@@ -146,7 +187,11 @@ class NestedPopover extends Component {
               <IonItem>Item 1</IonItem>
               <IonItem>Item 2</IonItem>
               <IonItem>Item 3</IonItem>
-              <IonItem id="close-submenu-popover" @button={{true}} {{on "click" this.closeSubmenu}}>Close</IonItem>
+              <IonItem
+                id="close-submenu-popover"
+                @button={{true}}
+                {{on "click" this.closeSubmenu}}
+              >Close</IonItem>
             </IonList>
           </IonPopover>
         </IonPopover>
@@ -179,8 +224,12 @@ module('ion-popover | IonPopover: nested', function (hooks) {
     await dismissed;
     await settled();
     await waitUntil(() => !document.querySelector('#submenu-popover'));
-    assert.dom('#submenu-popover', document.body).doesNotExist('the nested popover is gone');
-    assert.dom('#menu-popover', document.body).exists('the parent stays in the DOM');
+    assert
+      .dom('#submenu-popover', document.body)
+      .doesNotExist('the nested popover is gone');
+    assert
+      .dom('#menu-popover', document.body)
+      .exists('the parent stays in the DOM');
     assert.false(isVisible(menu), 'the parent is dismissed');
   });
 });

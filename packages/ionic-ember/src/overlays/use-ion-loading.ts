@@ -10,7 +10,11 @@ export interface UseIonLoadingResult {
    * @param duration Optional - Number of milliseconds to wait before dismissing the loading indicator
    * @param spinner Optional - The name of the spinner to display, defaults to "lines"
    */
-  present(message?: string, duration?: number, spinner?: SpinnerTypes): Promise<void>;
+  present(
+    message?: string,
+    duration?: number,
+    spinner?: SpinnerTypes,
+  ): Promise<void>;
   /** Presents the loading indicator with the options of `IonLoading`. */
   present(options: LoadingOptions & HookOverlayOptions): Promise<void>;
   /** Dismisses the loading indicator. */
@@ -19,7 +23,11 @@ export interface UseIonLoadingResult {
 
 /** @ionic/react `useIonLoading`; `context` is a destroyable: destroying it dismisses an open loading indicator. */
 export function useIonLoading(context: object): UseIonLoadingResult {
-  const handle = useController<LoadingOptions, HTMLIonLoadingElement>(context, 'ionLoading', loadingController);
+  const handle = useController<LoadingOptions, HTMLIonLoadingElement>(
+    context,
+    'ionLoading',
+    loadingController,
+  );
   return {
     present: (
       messageOrOptions: string | (LoadingOptions & HookOverlayOptions) = {},

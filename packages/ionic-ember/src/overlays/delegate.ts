@@ -43,7 +43,10 @@ export function toArgs(props: unknown): Props {
 }
 
 function isElementLike(component: unknown): component is string | HTMLElement {
-  return typeof component === 'string' || (typeof HTMLElement !== 'undefined' && component instanceof HTMLElement);
+  return (
+    typeof component === 'string' ||
+    (typeof HTMLElement !== 'undefined' && component instanceof HTMLElement)
+  );
 }
 
 /**
@@ -68,18 +71,22 @@ export function EmberDelegate(owner?: object): FrameworkDelegate {
 
     if (isElementLike(component)) {
       const el =
-        typeof component === 'string' ? container.ownerDocument.createElement(component) : component;
+        typeof component === 'string'
+          ? container.ownerDocument.createElement(component)
+          : component;
       el.classList.add(...cssClasses.filter(Boolean));
       Object.assign(el, props);
       container.appendChild(el);
-      await new Promise<void>((resolve) => componentOnReady(el, () => resolve()));
+      await new Promise<void>((resolve) =>
+        componentOnReady(el, () => resolve()),
+      );
       return el;
     }
 
     const host = container.ownerDocument.createElement('div');
     host.classList.add(...cssClasses.filter(Boolean));
     container.appendChild(host);
-    const result = renderComponent(component as Parameters<typeof renderComponent>[0], {
+    const result = renderComponent(component, {
       into: host,
       owner: owner ?? sharedOwner(),
       args: toArgs(props),
@@ -89,7 +96,10 @@ export function EmberDelegate(owner?: object): FrameworkDelegate {
     return host;
   };
 
-  const removeViewFromDom = (_container: unknown, view: HTMLElement | undefined): Promise<void> => {
+  const removeViewFromDom = (
+    _container: unknown,
+    view: HTMLElement | undefined,
+  ): Promise<void> => {
     if (view) {
       destroyView(view);
       view.remove();

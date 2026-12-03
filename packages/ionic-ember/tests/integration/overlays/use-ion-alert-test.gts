@@ -9,7 +9,13 @@ import IonPage from '#src/components/ion-page.gts';
 import IonButton from '#src/components/routing/ion-button.gts';
 import { IonContent } from '#src/components/generated/index.ts';
 import { useIonAlert } from '#src/overlays/use-ion-alert.ts';
-import { findByText, overlays, realClick, setupOverlayCleanup, waitForOverlay } from '../../helpers/overlay.ts';
+import {
+  findByText,
+  overlays,
+  realClick,
+  setupOverlayCleanup,
+  waitForOverlay,
+} from '../../helpers/overlay.ts';
 
 class AlertHookPage extends Component {
   @tracked message = '';
@@ -20,27 +26,41 @@ class AlertHookPage extends Component {
       cssClass: 'my-css',
       header: 'Alert',
       message: 'alert from hook',
-      buttons: ['Cancel', { text: 'Ok', handler: () => void (this.message = 'Ok clicked') }],
+      buttons: [
+        'Cancel',
+        { text: 'Ok', handler: () => void (this.message = 'Ok clicked') },
+      ],
     });
-  withParams = () => this.alert.present('Hello!', [{ text: 'Ok', handler: () => void (this.message = 'Ok clicked') }]);
+  withParams = () =>
+    this.alert.present('Hello!', [
+      { text: 'Ok', handler: () => void (this.message = 'Ok clicked') },
+    ]);
   showAndHide = () => {
-    void this.alert.present('Hello!', [{ text: 'Ok', handler: () => void (this.message = 'Ok clicked') }]);
+    void this.alert.present('Hello!', [
+      { text: 'Ok', handler: () => void (this.message = 'Ok clicked') },
+    ]);
     setTimeout(() => void this.alert.dismiss(), 250);
   };
 
   <template>
     <IonPage>
       <IonContent @fullscreen={{true}}>
-        <IonButton @expand="block" {{on "click" this.withOptions}}>Show Alert with options</IonButton>
-        <IonButton @expand="block" {{on "click" this.withParams}}>Show Alert with params</IonButton>
-        <IonButton @expand="block" {{on "click" this.showAndHide}}>Show Alert, hide after 250 ms</IonButton>
+        <IonButton @expand="block" {{on "click" this.withOptions}}>Show Alert
+          with options</IonButton>
+        <IonButton @expand="block" {{on "click" this.withParams}}>Show Alert
+          with params</IonButton>
+        <IonButton @expand="block" {{on "click" this.showAndHide}}>Show Alert,
+          hide after 250 ms</IonButton>
         <div id="message">{{this.message}}</div>
       </IonContent>
     </IonPage>
   </template>
 }
 
-async function open(element: ParentNode, label: string): Promise<HTMLIonAlertElement> {
+async function open(
+  element: ParentNode,
+  label: string,
+): Promise<HTMLIonAlertElement> {
   await click(findByText(element, label, 'ion-button'));
   await waitUntil(() => overlays('ion-alert').length > 0);
   const alert = overlays('ion-alert')[0]!;

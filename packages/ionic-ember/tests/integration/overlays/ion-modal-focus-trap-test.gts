@@ -26,10 +26,19 @@ class ModalFocusTrap extends Component {
 
   <template>
     <div class="ion-padding">
-      <IonButton id="open-non-trapped-modal" {{on "click" this.openNonTrapped}}>Open Non-Trapped Sheet Modal</IonButton>
-      <IonButton id="open-trapped-modal" @color="primary" {{on "click" this.openTrapped}}>Open Focus-Trapped Sheet Modal</IonButton>
-      <IonButton id="background-action" {{on "click" this.increment}}>Background Action</IonButton>
-      <div>Background action count: <span id="background-action-count">{{this.count}}</span></div>
+      <IonButton
+        id="open-non-trapped-modal"
+        {{on "click" this.openNonTrapped}}
+      >Open Non-Trapped Sheet Modal</IonButton>
+      <IonButton
+        id="open-trapped-modal"
+        @color="primary"
+        {{on "click" this.openTrapped}}
+      >Open Focus-Trapped Sheet Modal</IonButton>
+      <IonButton id="background-action" {{on "click" this.increment}}>Background
+        Action</IonButton>
+      <div>Background action count:
+        <span id="background-action-count">{{this.count}}</span></div>
 
       <IonModal
         id="non-trapped"
@@ -79,9 +88,14 @@ module('ion-modal-focus-trap', function (hooks) {
     await waitUntil(() => modal.classList.contains('show-modal'));
     assert.dom(modal).hasClass('show-modal');
 
-    const hit = clickAtCenter(this.element.querySelector('#background-action')!);
+    const hit = clickAtCenter(
+      this.element.querySelector('#background-action')!,
+    );
     await settled();
-    assert.true(hit, 'the background button is the topmost element under the pointer');
+    assert.true(
+      hit,
+      'the background button is the topmost element under the pointer',
+    );
     assert.dom('#background-action-count').hasText('1');
   });
 
@@ -96,10 +110,16 @@ module('ion-modal-focus-trap', function (hooks) {
 
     const backdrop = modal.shadowRoot!.querySelector('ion-backdrop')!;
     assert.ok(backdrop, 'backdrop exists');
-    assert.strictEqual(getComputedStyle(backdrop).pointerEvents, 'auto', 'backdrop captures pointer events');
+    assert.strictEqual(
+      getComputedStyle(backdrop).pointerEvents,
+      'auto',
+      'backdrop captures pointer events',
+    );
     assert.dom('#background-action-count').hasText('0');
 
-    const hit = clickAtCenter(this.element.querySelector('#background-action')!);
+    const hit = clickAtCenter(
+      this.element.querySelector('#background-action')!,
+    );
     await settled();
     assert.false(hit, 'the modal covers the background button');
     assert.dom('#background-action-count').hasText('0');

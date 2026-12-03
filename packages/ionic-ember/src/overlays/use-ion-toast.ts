@@ -19,9 +19,16 @@ export interface UseIonToastResult {
 
 /** @ionic/react `useIonToast`; `context` is a destroyable: destroying it dismisses an open toast. */
 export function useIonToast(context: object): UseIonToastResult {
-  const handle = useController<ToastOptions, HTMLIonToastElement>(context, 'ionToast', toastController);
+  const handle = useController<ToastOptions, HTMLIonToastElement>(
+    context,
+    'ionToast',
+    toastController,
+  );
   return {
-    present: (messageOrOptions: string | (ToastOptions & HookOverlayOptions), duration?: number) =>
+    present: (
+      messageOrOptions: string | (ToastOptions & HookOverlayOptions),
+      duration?: number,
+    ) =>
       typeof messageOrOptions === 'string'
         ? handle.present({ message: messageOrOptions, duration })
         : handle.present(messageOrOptions),

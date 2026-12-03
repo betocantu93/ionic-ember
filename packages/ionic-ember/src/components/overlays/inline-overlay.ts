@@ -4,7 +4,9 @@ import { modifier } from 'ember-modifier';
 import type { OverlayEventDetail } from '@ionic/core/components';
 import type { NativeArgs } from '../../types.ts';
 
-export type OverlayEventHandler = (event: CustomEvent<OverlayEventDetail>) => void;
+export type OverlayEventHandler = (
+  event: CustomEvent<OverlayEventDetail>,
+) => void;
 
 /**
  * Core props of an overlay as args. Its methods are left out, in particular `onDidDismiss()` / `onWillDismiss()`,
@@ -12,7 +14,12 @@ export type OverlayEventHandler = (event: CustomEvent<OverlayEventDetail>) => vo
  */
 export type OverlayProps<T> = Omit<
   Partial<T>,
-  'onDidDismiss' | 'onWillDismiss' | 'present' | 'dismiss' | 'getCurrentBreakpoint' | 'setCurrentBreakpoint'
+  | 'onDidDismiss'
+  | 'onWillDismiss'
+  | 'present'
+  | 'dismiss'
+  | 'getCurrentBreakpoint'
+  | 'setCurrentBreakpoint'
 >;
 
 /** Args every inline overlay accepts on top of its core props. */
@@ -57,8 +64,10 @@ export default class InlineOverlay<S> extends Component<S> {
   private el: OverlayHost | undefined;
   private wrapper: HTMLElement | undefined;
 
-  private get overlayArgs(): InlineOverlayArgs & { keepContentsMounted?: boolean } {
-    return this.args as InlineOverlayArgs & { keepContentsMounted?: boolean };
+  private get overlayArgs(): InlineOverlayArgs & {
+    keepContentsMounted?: boolean;
+  } {
+    return this.args;
   }
 
   get renderContents(): boolean {
@@ -82,7 +91,9 @@ export default class InlineOverlay<S> extends Component<S> {
     const onWillPresent = (event: Event) => {
       if (event.target !== el) return;
       this.setOpen(true);
-      this.overlayArgs.onWillPresent?.(event as CustomEvent<OverlayEventDetail>);
+      this.overlayArgs.onWillPresent?.(
+        event as CustomEvent<OverlayEventDetail>,
+      );
     };
     const onDidDismiss = (event: Event) => {
       if (event.target !== el) return;

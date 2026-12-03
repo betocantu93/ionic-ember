@@ -10,11 +10,23 @@ export interface IonActionSheetSignature {
   Element: HTMLIonActionSheetElement;
   Args: OverlayProps<Components.IonActionSheet> &
     InlineOverlayArgs & {
-    onIonActionSheetDidPresent?: (event: CustomEvent<void> & { target: HTMLIonActionSheetElement }) => void;
-    onIonActionSheetWillPresent?: (event: CustomEvent<void> & { target: HTMLIonActionSheetElement }) => void;
-    onIonActionSheetWillDismiss?: (event: CustomEvent<OverlayEventDetail> & { target: HTMLIonActionSheetElement }) => void;
-    onIonActionSheetDidDismiss?: (event: CustomEvent<OverlayEventDetail> & { target: HTMLIonActionSheetElement }) => void;
-  };
+      onIonActionSheetDidPresent?: (
+        event: CustomEvent<void> & { target: HTMLIonActionSheetElement },
+      ) => void;
+      onIonActionSheetWillPresent?: (
+        event: CustomEvent<void> & { target: HTMLIonActionSheetElement },
+      ) => void;
+      onIonActionSheetWillDismiss?: (
+        event: CustomEvent<OverlayEventDetail> & {
+          target: HTMLIonActionSheetElement;
+        },
+      ) => void;
+      onIonActionSheetDidDismiss?: (
+        event: CustomEvent<OverlayEventDetail> & {
+          target: HTMLIonActionSheetElement;
+        },
+      ) => void;
+    };
   Blocks: { default: [] };
 }
 
@@ -30,6 +42,9 @@ export default class IonActionSheet extends InlineOverlay<IonActionSheetSignatur
         {{this.setup}}
         {{ionBind this.args skip=this.skipped}}
         ...attributes
-      >{{#if (has-block)}}{{#if this.renderContents}}<div class="ion-delegate-host" {{this.registerWrapper}}>{{yield}}</div>{{/if}}{{/if}}</ion-action-sheet></div>
+      >{{#if (has-block)}}{{#if this.renderContents}}<div
+              class="ion-delegate-host"
+              {{this.registerWrapper}}
+            >{{yield}}</div>{{/if}}{{/if}}</ion-action-sheet></div>
   </template>
 }

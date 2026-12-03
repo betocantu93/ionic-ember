@@ -1,5 +1,8 @@
 import type { OverlayEventDetail } from '@ionic/core/components';
-import type { Invokable, UnwrapNamedArgs } from '@glint/template/-private/integration';
+import type {
+  Invokable,
+  UnwrapNamedArgs,
+} from '@glint/template/-private/integration';
 
 /** The four callbacks every `use*` overlay function accepts in `present(options)` (same as @ionic/react). */
 export interface HookOverlayOptions {
@@ -10,7 +13,11 @@ export interface HookOverlayOptions {
 }
 
 /** Named args of a Glint invokable (class or template-only component under Glint's type environment). */
-type NamedArgsOfInvokable<A> = A extends [...positional: infer _P, named?: infer N]
+type NamedArgsOfInvokable<A> = A extends [
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- only the last element is read
+  ...positional: infer _P,
+  named?: infer N,
+]
   ? UnwrapNamedArgs<NonNullable<N>>
   : object;
 

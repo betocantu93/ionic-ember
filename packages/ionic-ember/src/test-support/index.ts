@@ -7,8 +7,14 @@ export interface WaitForOverlayOptions {
   timeout?: number;
 }
 
-type LifecycleEvent = 'willPresent' | 'didPresent' | 'willDismiss' | 'didDismiss';
-const LIFECYCLE: readonly LifecycleEvent[] = ['willPresent', 'didPresent', 'willDismiss', 'didDismiss'];
+type LifecycleEvent =
+  'willPresent' | 'didPresent' | 'willDismiss' | 'didDismiss';
+const LIFECYCLE: readonly LifecycleEvent[] = [
+  'willPresent',
+  'didPresent',
+  'willDismiss',
+  'didDismiss',
+];
 
 /** Last lifecycle event each overlay element dispatched, recorded from the moment this module loads. */
 const lastEvent = new WeakMap<Element, LifecycleEvent>();
@@ -25,13 +31,17 @@ if (typeof document !== 'undefined') {
   }
 }
 
-function matches(target: Element | string, el: EventTarget | null): el is Element {
+function matches(
+  target: Element | string,
+  el: EventTarget | null,
+): el is Element {
   if (!(el instanceof Element)) return false;
   return typeof target === 'string' ? el.matches(target) : el === target;
 }
 
 function reached(target: Element | string, state: OverlayState): boolean {
-  const el = typeof target === 'string' ? document.querySelector(target) : target;
+  const el =
+    typeof target === 'string' ? document.querySelector(target) : target;
   if (!el) return false;
   return lastEvent.get(el) === state;
 }
@@ -60,8 +70,15 @@ export async function waitForOverlay(
       };
       const timer = setTimeout(() => {
         cleanup();
-        const name = typeof target === 'string' ? target : `<${target.tagName.toLowerCase()}>`;
-        reject(new Error(`waitForOverlay: ${name} did not dispatch ${state} within ${timeout}ms`));
+        const name =
+          typeof target === 'string'
+            ? target
+            : `<${target.tagName.toLowerCase()}>`;
+        reject(
+          new Error(
+            `waitForOverlay: ${name} did not dispatch ${state} within ${timeout}ms`,
+          ),
+        );
       }, timeout);
       const cleanup = () => {
         clearTimeout(timer);

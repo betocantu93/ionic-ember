@@ -10,11 +10,23 @@ export interface IonAlertSignature {
   Element: HTMLIonAlertElement;
   Args: OverlayProps<Components.IonAlert> &
     InlineOverlayArgs & {
-    onIonAlertDidPresent?: (event: CustomEvent<void> & { target: HTMLIonAlertElement }) => void;
-    onIonAlertWillPresent?: (event: CustomEvent<void> & { target: HTMLIonAlertElement }) => void;
-    onIonAlertWillDismiss?: (event: CustomEvent<OverlayEventDetail> & { target: HTMLIonAlertElement }) => void;
-    onIonAlertDidDismiss?: (event: CustomEvent<OverlayEventDetail> & { target: HTMLIonAlertElement }) => void;
-  };
+      onIonAlertDidPresent?: (
+        event: CustomEvent<void> & { target: HTMLIonAlertElement },
+      ) => void;
+      onIonAlertWillPresent?: (
+        event: CustomEvent<void> & { target: HTMLIonAlertElement },
+      ) => void;
+      onIonAlertWillDismiss?: (
+        event: CustomEvent<OverlayEventDetail> & {
+          target: HTMLIonAlertElement;
+        },
+      ) => void;
+      onIonAlertDidDismiss?: (
+        event: CustomEvent<OverlayEventDetail> & {
+          target: HTMLIonAlertElement;
+        },
+      ) => void;
+    };
   Blocks: { default: [] };
 }
 
@@ -30,6 +42,9 @@ export default class IonAlert extends InlineOverlay<IonAlertSignature> {
         {{this.setup}}
         {{ionBind this.args skip=this.skipped}}
         ...attributes
-      >{{#if (has-block)}}{{#if this.renderContents}}<div class="ion-delegate-host" {{this.registerWrapper}}>{{yield}}</div>{{/if}}{{/if}}</ion-alert></div>
+      >{{#if (has-block)}}{{#if this.renderContents}}<div
+              class="ion-delegate-host"
+              {{this.registerWrapper}}
+            >{{yield}}</div>{{/if}}{{/if}}</ion-alert></div>
   </template>
 }

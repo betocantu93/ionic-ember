@@ -10,11 +10,23 @@ export interface IonModalSignature {
   Element: HTMLIonModalElement;
   Args: OverlayProps<Components.IonModal> &
     InlineOverlayArgs & {
-    onIonModalDidPresent?: (event: CustomEvent<void> & { target: HTMLIonModalElement }) => void;
-    onIonModalWillPresent?: (event: CustomEvent<void> & { target: HTMLIonModalElement }) => void;
-    onIonModalWillDismiss?: (event: CustomEvent<OverlayEventDetail> & { target: HTMLIonModalElement }) => void;
-    onIonModalDidDismiss?: (event: CustomEvent<OverlayEventDetail> & { target: HTMLIonModalElement }) => void;
-  };
+      onIonModalDidPresent?: (
+        event: CustomEvent<void> & { target: HTMLIonModalElement },
+      ) => void;
+      onIonModalWillPresent?: (
+        event: CustomEvent<void> & { target: HTMLIonModalElement },
+      ) => void;
+      onIonModalWillDismiss?: (
+        event: CustomEvent<OverlayEventDetail> & {
+          target: HTMLIonModalElement;
+        },
+      ) => void;
+      onIonModalDidDismiss?: (
+        event: CustomEvent<OverlayEventDetail> & {
+          target: HTMLIonModalElement;
+        },
+      ) => void;
+    };
   Blocks: { default: [] };
 }
 
@@ -30,6 +42,9 @@ export default class IonModal extends InlineOverlay<IonModalSignature> {
         {{this.setup}}
         {{ionBind this.args skip=this.skipped}}
         ...attributes
-      >{{#if this.renderContents}}<div class="ion-delegate-host ion-page" {{this.registerWrapper}}>{{yield}}</div>{{/if}}</ion-modal></div>
+      >{{#if this.renderContents}}<div
+            class="ion-delegate-host ion-page"
+            {{this.registerWrapper}}
+          >{{yield}}</div>{{/if}}</ion-modal></div>
   </template>
 }

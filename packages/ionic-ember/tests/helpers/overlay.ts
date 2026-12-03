@@ -2,7 +2,8 @@ import { settled } from '@ember/test-helpers';
 
 export { waitForOverlay } from '#src/test-support/index.ts';
 
-const OVERLAYS = 'ion-modal, ion-popover, ion-alert, ion-action-sheet, ion-loading, ion-toast';
+const OVERLAYS =
+  'ion-modal, ion-popover, ion-alert, ion-action-sheet, ion-loading, ion-toast';
 
 /**
  * Overlays live under `ion-app` or `body`, outside the rendering test's root. After each test: remove any left
@@ -15,8 +16,14 @@ export function setupOverlayCleanup(hooks: NestedHooks): void {
       if (!el.closest('#ember-testing')) el.remove();
     }
     document.body.classList.remove('backdrop-no-scroll');
-    for (const el of Array.from(document.querySelectorAll('[aria-hidden="true"], [inert]'))) {
-      if (el.id === 'ember-testing' || el.id === 'ember-testing-container' || el.id === 'qunit-fixture') {
+    for (const el of Array.from(
+      document.querySelectorAll('[aria-hidden="true"], [inert]'),
+    )) {
+      if (
+        el.id === 'ember-testing' ||
+        el.id === 'ember-testing-container' ||
+        el.id === 'qunit-fixture'
+      ) {
         el.removeAttribute('aria-hidden');
         el.removeAttribute('inert');
       }
@@ -25,7 +32,9 @@ export function setupOverlayCleanup(hooks: NestedHooks): void {
 }
 
 /** Every overlay element of `tag` in the document. */
-export function overlays<K extends keyof HTMLElementTagNameMap>(tag: K): HTMLElementTagNameMap[K][] {
+export function overlays<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+): HTMLElementTagNameMap[K][] {
   return Array.from(document.querySelectorAll(tag));
 }
 
@@ -42,12 +51,18 @@ export function isVisible(el: Element | null | undefined): boolean {
   return getComputedStyle(el).display !== 'none';
 }
 
-/** First `button`/`ion-button`/`ion-item` under `root` (light DOM, then open shadow roots) whose text includes `text`. */
-export function findByText(root: ParentNode | null | undefined, text: string, selector = 'button, ion-button, ion-item'): HTMLElement {
+/** First `button`/`ion-button`/`ion-item` under `root` (light DOM, then open shadow roots) whose text includes `text`
+ * (whitespace collapsed). */
+export function findByText(
+  root: ParentNode | null | undefined,
+  text: string,
+  selector = 'button, ion-button, ion-item',
+): HTMLElement {
   if (!root) throw new Error(`findByText: no root for "${text}"`);
   const search = (node: ParentNode): HTMLElement | undefined => {
     for (const el of Array.from(node.querySelectorAll<HTMLElement>(selector))) {
-      if (el.textContent?.includes(text)) return el;
+      // Whitespace is collapsed: formatted templates wrap long button labels.
+      if (el.textContent.replace(/\s+/g, ' ').includes(text)) return el;
     }
     for (const el of Array.from(node.querySelectorAll('*'))) {
       if (el.shadowRoot) {
@@ -58,6 +73,9 @@ export function findByText(root: ParentNode | null | undefined, text: string, se
     return undefined;
   };
   const found = search(root);
-  if (!found) throw new Error(`findByText: nothing matching "${selector}" with text "${text}"`);
+  if (!found)
+    throw new Error(
+      `findByText: nothing matching "${selector}" with text "${text}"`,
+    );
   return found;
 }

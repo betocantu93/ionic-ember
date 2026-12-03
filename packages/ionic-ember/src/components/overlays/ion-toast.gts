@@ -10,11 +10,23 @@ export interface IonToastSignature {
   Element: HTMLIonToastElement;
   Args: OverlayProps<Components.IonToast> &
     InlineOverlayArgs & {
-    onIonToastDidPresent?: (event: CustomEvent<void> & { target: HTMLIonToastElement }) => void;
-    onIonToastWillPresent?: (event: CustomEvent<void> & { target: HTMLIonToastElement }) => void;
-    onIonToastWillDismiss?: (event: CustomEvent<OverlayEventDetail> & { target: HTMLIonToastElement }) => void;
-    onIonToastDidDismiss?: (event: CustomEvent<OverlayEventDetail> & { target: HTMLIonToastElement }) => void;
-  };
+      onIonToastDidPresent?: (
+        event: CustomEvent<void> & { target: HTMLIonToastElement },
+      ) => void;
+      onIonToastWillPresent?: (
+        event: CustomEvent<void> & { target: HTMLIonToastElement },
+      ) => void;
+      onIonToastWillDismiss?: (
+        event: CustomEvent<OverlayEventDetail> & {
+          target: HTMLIonToastElement;
+        },
+      ) => void;
+      onIonToastDidDismiss?: (
+        event: CustomEvent<OverlayEventDetail> & {
+          target: HTMLIonToastElement;
+        },
+      ) => void;
+    };
   Blocks: { default: [] };
 }
 
@@ -30,6 +42,9 @@ export default class IonToast extends InlineOverlay<IonToastSignature> {
         {{this.setup}}
         {{ionBind this.args skip=this.skipped}}
         ...attributes
-      >{{#if (has-block)}}{{#if this.renderContents}}<div class="ion-delegate-host" {{this.registerWrapper}}>{{yield}}</div>{{/if}}{{/if}}</ion-toast></div>
+      >{{#if (has-block)}}{{#if this.renderContents}}<div
+              class="ion-delegate-host"
+              {{this.registerWrapper}}
+            >{{yield}}</div>{{/if}}{{/if}}</ion-toast></div>
   </template>
 }

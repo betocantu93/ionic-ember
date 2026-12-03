@@ -10,10 +10,15 @@ import { useIonModal } from '#src/overlays/use-ion-modal.ts';
 import { useIonPopover } from '#src/overlays/use-ion-popover.ts';
 
 class Required extends Component<{ Args: { title: string; count?: number } }> {
-  <template>{{@title}}{{@count}}</template>
+  get label(): string {
+    return `${this.args.title} ${this.args.count ?? 0}`;
+  }
+  <template>{{this.label}}</template>
 }
 
-const Optional: TOC<{ Args: { title?: string } }> = <template>{{@title}}</template>;
+const Optional: TOC<{ Args: { title?: string } }> = <template>
+  {{@title}}
+</template>;
 const NoArgs = <template>nothing</template>;
 
 function typeChecks(context: object) {
@@ -33,9 +38,13 @@ function typeChecks(context: object) {
   useIonModal(context, NoArgs);
 
   // Passing `dismiss` back in through the args (the reason for NoInfer in React) type checks.
-  const modal = useIonModal(context, Component<{ Args: { onClose: () => void } }>, {
-    onClose: () => void modal.dismiss(),
-  });
+  const modal = useIonModal(
+    context,
+    Component<{ Args: { onClose: () => void } }>,
+    {
+      onClose: () => void modal.dismiss(),
+    },
+  );
 }
 
 module('Types | overlay hooks', function () {

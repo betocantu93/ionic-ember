@@ -9,13 +9,22 @@ import IonPage from '#src/components/ion-page.gts';
 import IonButton from '#src/components/routing/ion-button.gts';
 import { IonContent } from '#src/components/generated/index.ts';
 import IonAlert from '#src/components/overlays/ion-alert.gts';
-import { findByText, isVisible, realClick, setupOverlayCleanup, waitForOverlay } from '../../helpers/overlay.ts';
+import {
+  findByText,
+  isVisible,
+  realClick,
+  setupOverlayCleanup,
+  waitForOverlay,
+} from '../../helpers/overlay.ts';
 
 class AlertPage extends Component {
   @tracked message = '';
   @tracked show = false;
 
-  buttons = ['Cancel', { text: 'Ok', handler: () => void (this.message = 'Ok clicked') }];
+  buttons = [
+    'Cancel',
+    { text: 'Ok', handler: () => void (this.message = 'Ok clicked') },
+  ];
   open = () => (this.show = true);
   hide = () => (this.show = false);
   openAndHide = () => {
@@ -35,7 +44,8 @@ class AlertPage extends Component {
           @onDidDismiss={{this.hide}}
         />
         <IonButton @expand="block" {{on "click" this.open}}>Show Alert</IonButton>
-        <IonButton @expand="block" {{on "click" this.openAndHide}}>Show Alert, hide after 250 ms</IonButton>
+        <IonButton @expand="block" {{on "click" this.openAndHide}}>Show Alert,
+          hide after 250 ms</IonButton>
         <div id="message">{{this.message}}</div>
       </IonContent>
     </IonPage>
@@ -68,7 +78,9 @@ module('ion-alert', function (hooks) {
     await render(<template><AlertPage /></template>);
     const el = document.querySelector('ion-alert')!;
     const presented = waitForOverlay(el, 'didPresent');
-    await click(findByText(this.element, 'Show Alert, hide after 250 ms', 'ion-button'));
+    await click(
+      findByText(this.element, 'Show Alert, hide after 250 ms', 'ion-button'),
+    );
     await presented;
     assert.dom(el).includesText('Alert');
     await waitForOverlay(el, 'didDismiss');

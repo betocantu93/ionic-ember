@@ -5,7 +5,10 @@ import type { ArgsOf, ArgsOrThunk, HookOverlayOptions } from './types.ts';
 
 export interface UseIonModalResult {
   /** Presents the modal. Resolves once it is presented. Does nothing while one is open. */
-  present(options?: Omit<ModalOptions, 'component' | 'componentProps'> & HookOverlayOptions): Promise<void>;
+  present(
+    options?: Omit<ModalOptions, 'component' | 'componentProps'> &
+      HookOverlayOptions,
+  ): Promise<void>;
   /** Dismisses the modal. */
   dismiss(data?: unknown, role?: string): Promise<void>;
   /** Whether the modal is open (tracked). */
@@ -27,7 +30,13 @@ export function useIonModal<C extends object>(
     : [component: C, args: ArgsOrThunk<NoInfer<ArgsOf<C>>>]
 ): UseIonModalResult {
   const [component, args] = rest;
-  const handle = useOverlay<ModalOptions, HTMLIonModalElement>(context, 'ionModal', modalController, component, args);
+  const handle = useOverlay<ModalOptions, HTMLIonModalElement>(
+    context,
+    'ionModal',
+    modalController,
+    component,
+    args,
+  );
   return {
     present: handle.present,
     dismiss: handle.dismiss,

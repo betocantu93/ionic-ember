@@ -1,4 +1,7 @@
-import type { ActionSheetButton, ActionSheetOptions } from '@ionic/core/components';
+import type {
+  ActionSheetButton,
+  ActionSheetOptions,
+} from '@ionic/core/components';
 import { actionSheetController } from './controllers.ts';
 import { useController } from './use-overlay.ts';
 import type { HookOverlayOptions } from './types.ts';
@@ -24,7 +27,11 @@ export function useIonActionSheet(context: object): UseIonActionSheetResult {
     actionSheetController,
   );
   return {
-    present: (buttonsOrOptions: ActionSheetButton[] | (ActionSheetOptions & HookOverlayOptions), header?: string) =>
+    present: (
+      buttonsOrOptions:
+        ActionSheetButton[] | (ActionSheetOptions & HookOverlayOptions),
+      header?: string,
+    ) =>
       Array.isArray(buttonsOrOptions)
         ? handle.present({ buttons: buttonsOrOptions, header })
         : handle.present(buttonsOrOptions),

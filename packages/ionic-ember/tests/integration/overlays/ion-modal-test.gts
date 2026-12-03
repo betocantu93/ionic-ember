@@ -18,7 +18,14 @@ import {
   IonToolbar,
 } from '#src/components/generated/index.ts';
 import IonModal from '#src/components/overlays/ion-modal.gts';
-import { findByText, isVisible, overlays, realClick, setupOverlayCleanup, waitForOverlay } from '../../helpers/overlay.ts';
+import {
+  findByText,
+  isVisible,
+  overlays,
+  realClick,
+  setupOverlayCleanup,
+  waitForOverlay,
+} from '../../helpers/overlay.ts';
 
 const Body = <template>
   <IonPage>
@@ -28,7 +35,8 @@ const Body = <template>
       </IonToolbar>
     </IonHeader>
     <IonContent>
-      Count in modal: {{@count}}
+      Count in modal:
+      {{@count}}
       <IonButton @expand="block" {{on "click" @onIncrement}}>Increment Count</IonButton>
       <IonButton @expand="block" {{on "click" @onDismiss}}>Close</IonButton>
     </IonContent>
@@ -43,7 +51,9 @@ class ContextService extends Service {
 
 class ModalWithContext extends Component {
   @service('modal-context') declare ctx: ContextService;
-  <template><div class="ctx">{{this.ctx.value}}</div></template>
+  <template>
+    <div class="ctx">{{this.ctx.value}}</div>
+  </template>
 }
 
 class ModalPage extends Component {
@@ -64,16 +74,31 @@ class ModalPage extends Component {
   <template>
     <IonPage>
       <IonContent @fullscreen={{true}}>
-        <IonModal id="main-modal" @isOpen={{this.show}} class="my-class" @onDidDismiss={{this.hide}}>
-          <Body @count={{this.count}} @onDismiss={{this.hide}} @onIncrement={{this.increment}} />
+        <IonModal
+          id="main-modal"
+          @isOpen={{this.show}}
+          class="my-class"
+          @onDidDismiss={{this.hide}}
+        >
+          <Body
+            @count={{this.count}}
+            @onDismiss={{this.hide}}
+            @onIncrement={{this.increment}}
+          />
         </IonModal>
-        <IonModal id="context-modal" @isOpen={{this.showContext}} @onDidDismiss={{this.hideContext}}>
+        <IonModal
+          id="context-modal"
+          @isOpen={{this.showContext}}
+          @onDidDismiss={{this.hideContext}}
+        >
           <ModalWithContext />
         </IonModal>
 
         <IonButton @expand="block" {{on "click" this.open}}>Show Modal</IonButton>
-        <IonButton @expand="block" {{on "click" this.openAndHide}}>Show Modal, hide after 250 ms</IonButton>
-        <IonButton @expand="block" {{on "click" this.openContext}}>Show Modal with Context</IonButton>
+        <IonButton @expand="block" {{on "click" this.openAndHide}}>Show Modal,
+          hide after 250 ms</IonButton>
+        <IonButton @expand="block" {{on "click" this.openContext}}>Show Modal
+          with Context</IonButton>
         <div id="count">Count: {{this.count}}</div>
       </IonContent>
     </IonPage>
@@ -97,7 +122,11 @@ module('ion-modal', function (hooks) {
     await click(findByText(this.element, 'Show Modal', 'ion-button'));
     await presented;
     assert.dom('ion-title', el).includesText('My Modal');
-    assert.notStrictEqual(el.parentElement?.className, 'ion-ember-overlay-anchor', 'relocated by core while open');
+    assert.notStrictEqual(
+      el.parentElement?.className,
+      'ion-ember-overlay-anchor',
+      'relocated by core while open',
+    );
 
     await click(findByText(el, 'Increment Count', 'ion-button'));
     await click(findByText(el, 'Increment Count', 'ion-button'));
@@ -109,14 +138,18 @@ module('ion-modal', function (hooks) {
     await settled();
     assert.dom('#count').hasText('Count: 2');
     assert.false(isVisible(el), 'hidden after dismiss');
-    assert.dom('ion-title', el).doesNotExist('contents unmounted after dismiss');
+    assert
+      .dom('ion-title', el)
+      .doesNotExist('contents unmounted after dismiss');
   });
 
   test('display modal and call dismiss to close it', async function (this: RenderingTestContext, assert) {
     await render(<template><ModalPage /></template>);
     const el = modal('#main-modal');
     const presented = waitForOverlay(el, 'didPresent');
-    await click(findByText(this.element, 'Show Modal, hide after 250 ms', 'ion-button'));
+    await click(
+      findByText(this.element, 'Show Modal, hide after 250 ms', 'ion-button'),
+    );
     await presented;
     assert.dom('ion-title', el).includesText('My Modal');
     await waitForOverlay(el, 'didDismiss');
@@ -129,9 +162,13 @@ module('ion-modal', function (hooks) {
     await render(<template><ModalPage /></template>);
     const el = modal('#context-modal');
     const presented = waitForOverlay(el, 'didPresent');
-    await click(findByText(this.element, 'Show Modal with Context', 'ion-button'));
+    await click(
+      findByText(this.element, 'Show Modal with Context', 'ion-button'),
+    );
     await presented;
-    assert.dom('div.ctx', el).hasText('overriden value', "block content reaches the owner's services");
+    assert
+      .dom('div.ctx', el)
+      .hasText('overriden value', "block content reaches the owner's services");
   });
 });
 
@@ -139,14 +176,23 @@ class ConditionalSibling extends Component {
   @tracked items = ['Item 1'];
   @tracked isOpen = true;
 
-  addItem = () => (this.items = [...this.items, `Item ${this.items.length + 1}`]);
+  addItem = () =>
+    (this.items = [...this.items, `Item ${this.items.length + 1}`]);
   closed = () => (this.isOpen = false);
-  dismiss = () => void document.querySelector<HTMLIonModalElement>('#sibling-modal')!.dismiss();
+  dismiss = () =>
+    void document
+      .querySelector<HTMLIonModalElement>('#sibling-modal')!
+      .dismiss();
 
   <template>
     <IonContent>
       {{#each this.items as |item|}}<IonCard>Before {{item}}</IonCard>{{/each}}
-      <IonModal id="sibling-modal" @isOpen={{this.isOpen}} @onWillDismiss={{this.addItem}} @onDidDismiss={{this.closed}}>
+      <IonModal
+        id="sibling-modal"
+        @isOpen={{this.isOpen}}
+        @onWillDismiss={{this.addItem}}
+        @onDidDismiss={{this.closed}}
+      >
         <IonContent>
           Modal Content
           <IonButton {{on "click" this.dismiss}}>Close</IonButton>
@@ -169,16 +215,21 @@ class Conditional extends Component {
     this.isOpen = false;
     this.showIonModal = false;
   };
-  dismiss = () => void document.querySelector<HTMLIonModalElement>('ion-modal')!.dismiss();
+  dismiss = () =>
+    void document.querySelector<HTMLIonModalElement>('ion-modal')!.dismiss();
 
   <template>
     <IonContent>
-      <IonButton id="renderModalBtn" {{on "click" this.renderModal}}>Render Modal</IonButton>
+      <IonButton id="renderModalBtn" {{on "click" this.renderModal}}>Render
+        Modal</IonButton>
       {{#if this.showIonModal}}
         <IonModal @isOpen={{this.isOpen}} @onDidDismiss={{this.closed}}>
           <IonContent>
             Modal Content
-            <IonButton id="dismissModalBtn" {{on "click" this.dismiss}}>Close</IonButton>
+            <IonButton
+              id="dismissModalBtn"
+              {{on "click" this.dismiss}}
+            >Close</IonButton>
           </IonContent>
         </IonModal>
       {{/if}}
@@ -201,9 +252,14 @@ class DatetimeButtonPage extends Component {
 
   <template>
     <IonContent>
-      <IonButton id="renderModalBtn" {{on "click" this.renderModal}}>Render Modal</IonButton>
+      <IonButton id="renderModalBtn" {{on "click" this.renderModal}}>Render
+        Modal</IonButton>
       {{#if this.showIonModal}}
-        <IonModal id="outerModal" @isOpen={{this.isOpen}} @onDidDismiss={{this.closed}}>
+        <IonModal
+          id="outerModal"
+          @isOpen={{this.isOpen}}
+          @onDidDismiss={{this.closed}}
+        >
           <IonContent>
             Modal Content
             <IonDatetimeButton @datetime="startDate" />
@@ -232,7 +288,9 @@ module('ion-modal | IonModal: conditional rendering', function (hooks) {
     await render(<template><ConditionalSibling /></template>);
     const el = modal('#sibling-modal');
     await waitForOverlay(el, 'didPresent');
-    assert.dom('ion-card').exists({ count: 2 }, 'a card before and after the modal');
+    assert
+      .dom('ion-card')
+      .exists({ count: 2 }, 'a card before and after the modal');
 
     const dismissed = waitForOverlay(el, 'didDismiss');
     await click(findByText(el, 'Close', 'ion-button'));
@@ -240,7 +298,9 @@ module('ion-modal | IonModal: conditional rendering', function (hooks) {
     await settled();
     assert.dom('ion-card').exists({ count: 4 });
     assert.deepEqual(
-      Array.from(this.element.querySelectorAll('ion-card')).map((c) => c.textContent!.trim()),
+      Array.from(this.element.querySelectorAll('ion-card')).map((c) =>
+        c.textContent.trim(),
+      ),
       ['Before Item 1', 'Before Item 2', 'After Item 1', 'After Item 2'],
       'siblings keep their order around the anchor',
     );
@@ -259,7 +319,11 @@ module('ion-modal | IonModal: conditional rendering', function (hooks) {
     await click(el.querySelector('#dismissModalBtn')!);
     await dismissed;
     await settled();
-    assert.strictEqual(overlays('ion-modal').length, 0, 'unrendered after dismiss');
+    assert.strictEqual(
+      overlays('ion-modal').length,
+      0,
+      'unrendered after dismiss',
+    );
     assert.dom('#renderModalBtn').exists();
   });
 
@@ -280,7 +344,10 @@ module('ion-modal | IonModal: conditional rendering', function (hooks) {
     await presented;
     assert.true(isVisible(inner), 'nested modal visible');
     assert.dom('ion-datetime', inner).exists();
-    assert.notStrictEqual(getComputedStyle(inner.querySelector('ion-datetime')!).display, 'none');
+    assert.notStrictEqual(
+      getComputedStyle(inner.querySelector('ion-datetime')!).display,
+      'none',
+    );
   });
 });
 
@@ -306,6 +373,9 @@ module('ion-modal | IonModal: multiple children', function (hooks) {
     await presented;
     assert.true(isVisible(el));
     assert.strictEqual(el.querySelectorAll('.ion-page').length, 1);
-    assert.strictEqual(el.querySelectorAll('.ion-page .child-content').length, 2);
+    assert.strictEqual(
+      el.querySelectorAll('.ion-page .child-content').length,
+      2,
+    );
   });
 });

@@ -9,7 +9,13 @@ import IonPage from '#src/components/ion-page.gts';
 import IonButton from '#src/components/routing/ion-button.gts';
 import { IonContent } from '#src/components/generated/index.ts';
 import IonActionSheet from '#src/components/overlays/ion-action-sheet.gts';
-import { findByText, isVisible, realClick, setupOverlayCleanup, waitForOverlay } from '../../helpers/overlay.ts';
+import {
+  findByText,
+  isVisible,
+  realClick,
+  setupOverlayCleanup,
+  waitForOverlay,
+} from '../../helpers/overlay.ts';
 
 class ActionSheetPage extends Component {
   @tracked message = '';
@@ -43,9 +49,11 @@ class ActionSheetPage extends Component {
           @onDidDismiss={{this.didDismiss}}
         />
         <IonButton @expand="block" {{on "click" this.open}}>Show ActionSheet</IonButton>
-        <IonButton @expand="block" {{on "click" this.openAndHide}}>Show ActionSheet, hide after 250 mss</IonButton>
+        <IonButton @expand="block" {{on "click" this.openAndHide}}>Show
+          ActionSheet, hide after 250 mss</IonButton>
         <div id="message">{{this.message}}</div>
-        <div id="will-present">onWillPresent count: {{this.willPresentCount}}</div>
+        <div id="will-present">onWillPresent count:
+          {{this.willPresentCount}}</div>
         <div id="did-dismiss">onDidDismiss count: {{this.didDismissCount}}</div>
       </IonContent>
     </IonPage>
@@ -81,7 +89,13 @@ module('ion-action-sheet', function (hooks) {
 
     const el = document.querySelector('ion-action-sheet')!;
     const presented = waitForOverlay(el, 'didPresent');
-    await click(findByText(this.element, 'Show ActionSheet, hide after 250 ms', 'ion-button'));
+    await click(
+      findByText(
+        this.element,
+        'Show ActionSheet, hide after 250 ms',
+        'ion-button',
+      ),
+    );
     await presented;
     assert.dom(el).includesText('Action Sheet');
     await waitForOverlay(el, 'didDismiss');

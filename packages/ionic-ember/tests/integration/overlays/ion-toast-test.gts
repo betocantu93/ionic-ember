@@ -9,7 +9,13 @@ import IonPage from '#src/components/ion-page.gts';
 import IonButton from '#src/components/routing/ion-button.gts';
 import { IonContent } from '#src/components/generated/index.ts';
 import IonToast from '#src/components/overlays/ion-toast.gts';
-import { findByText, isVisible, realClick, setupOverlayCleanup, waitForOverlay } from '../../helpers/overlay.ts';
+import {
+  findByText,
+  isVisible,
+  realClick,
+  setupOverlayCleanup,
+  waitForOverlay,
+} from '../../helpers/overlay.ts';
 
 class ToastPage extends Component {
   @tracked show = false;
@@ -24,9 +30,15 @@ class ToastPage extends Component {
   <template>
     <IonPage>
       <IonContent>
-        <IonToast @isOpen={{this.show}} @buttons={{this.buttons}} @message="Hello from a toast!" @onDidDismiss={{this.hide}} />
+        <IonToast
+          @isOpen={{this.show}}
+          @buttons={{this.buttons}}
+          @message="Hello from a toast!"
+          @onDidDismiss={{this.hide}}
+        />
         <IonButton @expand="block" {{on "click" this.open}}>Show Toast</IonButton>
-        <IonButton @expand="block" {{on "click" this.openAndHide}}>Show Toast, call dismiss in 250 ms</IonButton>
+        <IonButton @expand="block" {{on "click" this.openAndHide}}>Show Toast,
+          call dismiss in 250 ms</IonButton>
       </IonContent>
     </IonPage>
   </template>
@@ -42,7 +54,7 @@ module('ion-toast', function (hooks) {
     const presented = waitForOverlay(el, 'didPresent');
     await click(findByText(this.element, 'Show Toast', 'ion-button'));
     await presented;
-    assert.ok(el.shadowRoot!.textContent!.includes('Hello from a toast!'));
+    assert.ok(el.shadowRoot!.textContent.includes('Hello from a toast!'));
     const dismissed = waitForOverlay(el, 'didDismiss');
     realClick(findByText(el.shadowRoot, 'hide', 'button'));
     await dismissed;
@@ -54,9 +66,15 @@ module('ion-toast', function (hooks) {
     await render(<template><ToastPage /></template>);
     const el = document.querySelector('ion-toast')!;
     const presented = waitForOverlay(el, 'didPresent');
-    await click(findByText(this.element, 'Show Toast, call dismiss in 250 ms', 'ion-button'));
+    await click(
+      findByText(
+        this.element,
+        'Show Toast, call dismiss in 250 ms',
+        'ion-button',
+      ),
+    );
     await presented;
-    assert.ok(el.shadowRoot!.textContent!.includes('Hello from a toast!'));
+    assert.ok(el.shadowRoot!.textContent.includes('Hello from a toast!'));
     await waitForOverlay(el, 'didDismiss');
     await settled();
     assert.false(isVisible(el));

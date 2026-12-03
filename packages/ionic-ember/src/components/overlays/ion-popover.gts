@@ -10,11 +10,23 @@ export interface IonPopoverSignature {
   Element: HTMLIonPopoverElement;
   Args: OverlayProps<Components.IonPopover> &
     InlineOverlayArgs & {
-    onIonPopoverDidPresent?: (event: CustomEvent<void> & { target: HTMLIonPopoverElement }) => void;
-    onIonPopoverWillPresent?: (event: CustomEvent<void> & { target: HTMLIonPopoverElement }) => void;
-    onIonPopoverWillDismiss?: (event: CustomEvent<OverlayEventDetail> & { target: HTMLIonPopoverElement }) => void;
-    onIonPopoverDidDismiss?: (event: CustomEvent<OverlayEventDetail> & { target: HTMLIonPopoverElement }) => void;
-  };
+      onIonPopoverDidPresent?: (
+        event: CustomEvent<void> & { target: HTMLIonPopoverElement },
+      ) => void;
+      onIonPopoverWillPresent?: (
+        event: CustomEvent<void> & { target: HTMLIonPopoverElement },
+      ) => void;
+      onIonPopoverWillDismiss?: (
+        event: CustomEvent<OverlayEventDetail> & {
+          target: HTMLIonPopoverElement;
+        },
+      ) => void;
+      onIonPopoverDidDismiss?: (
+        event: CustomEvent<OverlayEventDetail> & {
+          target: HTMLIonPopoverElement;
+        },
+      ) => void;
+    };
   Blocks: { default: [] };
 }
 
@@ -30,6 +42,9 @@ export default class IonPopover extends InlineOverlay<IonPopoverSignature> {
         {{this.setup}}
         {{ionBind this.args skip=this.skipped}}
         ...attributes
-      >{{#if this.renderContents}}<div class="ion-delegate-host" {{this.registerWrapper}}>{{yield}}</div>{{/if}}</ion-popover></div>
+      >{{#if this.renderContents}}<div
+            class="ion-delegate-host"
+            {{this.registerWrapper}}
+          >{{yield}}</div>{{/if}}</ion-popover></div>
   </template>
 }

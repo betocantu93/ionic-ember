@@ -5,7 +5,10 @@ import type { ArgsOf, ArgsOrThunk, HookOverlayOptions } from './types.ts';
 
 export interface UseIonPopoverResult {
   /** Presents the popover. Resolves once it is presented. Does nothing while one is open. */
-  present(options?: Omit<PopoverOptions, 'component' | 'componentProps'> & HookOverlayOptions): Promise<void>;
+  present(
+    options?: Omit<PopoverOptions, 'component' | 'componentProps'> &
+      HookOverlayOptions,
+  ): Promise<void>;
   /** Dismisses the popover. */
   dismiss(data?: unknown, role?: string): Promise<void>;
   /** Whether the popover is open (tracked). */
@@ -27,7 +30,13 @@ export function useIonPopover<C extends object>(
     : [component: C, args: ArgsOrThunk<NoInfer<ArgsOf<C>>>]
 ): UseIonPopoverResult {
   const [component, args] = rest;
-  const handle = useOverlay<PopoverOptions, HTMLIonPopoverElement>(context, 'ionPopover', popoverController, component, args);
+  const handle = useOverlay<PopoverOptions, HTMLIonPopoverElement>(
+    context,
+    'ionPopover',
+    popoverController,
+    component,
+    args,
+  );
   return {
     present: handle.present,
     dismiss: handle.dismiss,

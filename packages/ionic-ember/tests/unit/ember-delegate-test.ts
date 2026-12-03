@@ -5,7 +5,12 @@ import type { TestContext } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import { EmberDelegate, toArgs } from '#src/overlays/delegate.ts';
 import { sharedOwner } from '#src/overlays/shared-owner.ts';
-import { Greeting, OwnerProbe, destroyedGreetings, seenOwners } from '../helpers/overlay-components.gts';
+import {
+  Greeting,
+  OwnerProbe,
+  destroyedGreetings,
+  seenOwners,
+} from '../helpers/overlay-components.gts';
 
 class State {
   @tracked name = 'mundo';
@@ -27,11 +32,27 @@ module('Unit | EmberDelegate', function (hooks) {
 
   test('attach returns host with css classes', async function (this: TestContext, assert) {
     const delegate = EmberDelegate(this.owner);
-    const host = await delegate.attachViewToDom(container, Greeting, { name: 'mundo' }, ['ion-page', 'extra']);
-    assert.strictEqual(host.parentElement, container, 'host is appended to the container');
+    const host = await delegate.attachViewToDom(
+      container,
+      Greeting,
+      { name: 'mundo' },
+      ['ion-page', 'extra'],
+    );
+    assert.strictEqual(
+      host.parentElement,
+      container,
+      'host is appended to the container',
+    );
     assert.strictEqual(host.tagName, 'DIV');
-    assert.ok(host.classList.contains('ion-page') && host.classList.contains('extra'), 'css classes on the host');
-    assert.strictEqual(host.querySelector('.greeting')?.textContent?.trim(), 'Hola mundo', 'component rendered');
+    assert.ok(
+      host.classList.contains('ion-page') && host.classList.contains('extra'),
+      'css classes on the host',
+    );
+    assert.strictEqual(
+      host.querySelector('.greeting')?.textContent?.trim(),
+      'Hola mundo',
+      'component rendered',
+    );
     await delegate.removeViewFromDom(container, host);
   });
 
@@ -47,14 +68,21 @@ module('Unit | EmberDelegate', function (hooks) {
     assert.strictEqual(host.textContent?.trim(), 'Hola mundo!');
     state.name = 'pariente';
     await settled();
-    assert.strictEqual(host.textContent?.trim(), 'Hola pariente!', 'getter arg re-rendered');
+    assert.strictEqual(
+      host.textContent?.trim(),
+      'Hola pariente!',
+      'getter arg re-rendered',
+    );
     await delegate.removeViewFromDom(container, host);
   });
 
   test('thunk args are re-evaluated per arg', async function (this: TestContext, assert) {
     const state = new State();
     const delegate = EmberDelegate(this.owner);
-    const host = await delegate.attachViewToDom(container, Greeting, () => ({ name: state.name, suffix: '?' }));
+    const host = await delegate.attachViewToDom(container, Greeting, () => ({
+      name: state.name,
+      suffix: '?',
+    }));
     assert.strictEqual(host.textContent?.trim(), 'Hola mundo?');
     state.name = 'compa';
     await settled();
@@ -64,11 +92,17 @@ module('Unit | EmberDelegate', function (hooks) {
 
   test('remove destroys and detaches', async function (this: TestContext, assert) {
     const delegate = EmberDelegate(this.owner);
-    const host = await delegate.attachViewToDom(container, Greeting, { name: 'mundo' });
+    const host = await delegate.attachViewToDom(container, Greeting, {
+      name: 'mundo',
+    });
     await delegate.removeViewFromDom(container, host);
     await settled();
     assert.false(host.isConnected, 'host detached');
-    assert.strictEqual(host.textContent?.trim(), '', 'render result destroyed (host cleared)');
+    assert.strictEqual(
+      host.textContent?.trim(),
+      '',
+      'render result destroyed (host cleared)',
+    );
     assert.strictEqual(destroyedGreetings.length, 1, 'component destroyed');
   });
 
@@ -78,14 +112,23 @@ module('Unit | EmberDelegate', function (hooks) {
     const withoutOwner = EmberDelegate();
     const b = await withoutOwner.attachViewToDom(container, OwnerProbe, {});
     assert.strictEqual(seenOwners[0], this.owner, 'caller owner');
-    assert.strictEqual(seenOwners[1], sharedOwner(), 'page-wide owner without one');
+    assert.strictEqual(
+      seenOwners[1],
+      sharedOwner(),
+      'page-wide owner without one',
+    );
     await withOwner.removeViewFromDom(container, a);
     await withoutOwner.removeViewFromDom(container, b);
   });
 
   test('a tag name or an element is attached the way core does', async function (this: TestContext, assert) {
     const delegate = EmberDelegate(this.owner);
-    const byTag = await delegate.attachViewToDom(container, 'section', { title: 'hola' }, ['a']);
+    const byTag = await delegate.attachViewToDom(
+      container,
+      'section',
+      { title: 'hola' },
+      ['a'],
+    );
     assert.strictEqual(byTag.tagName, 'SECTION');
     assert.strictEqual(byTag.title, 'hola', 'props assigned');
     assert.ok(byTag.classList.contains('a'));

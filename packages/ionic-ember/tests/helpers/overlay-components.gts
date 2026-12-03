@@ -20,7 +20,9 @@ export class Greeting extends Component<GreetingSignature> {
     return getOwner(this);
   }
 
-  <template><p class="greeting">Hola {{@name}}{{@suffix}}</p></template>
+  <template>
+    <p class="greeting">Hola {{@name}}{{@suffix}}</p>
+  </template>
 }
 
 /** Records the owner it was rendered with. */
@@ -32,5 +34,7 @@ export class OwnerProbe extends Component {
     seenOwners.push(getOwner(this));
   }
 
-  <template><span class="owner-probe">probe</span></template>
+  <template>
+    <span class="owner-probe">probe</span>
+  </template>
 }

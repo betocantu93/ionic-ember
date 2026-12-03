@@ -44,7 +44,7 @@ Package column: `ie` = `ionic-ember`, `ier` = `ionic-ember-router`.
 | `IonTabBar` | `IonTabBar` | ie | 1:1 | Tab buttons are discovered from the DOM instead of React children. Works without `IonTabs`. |
 | `IonTabButton` | `IonTabButton` | ie | 1:1 | `@onClick` receives the `ionTabButtonClick` event, as in React. |
 | `IonBackButton` | `IonBackButton` | ie | 1:1 | `@defaultHref`, `@routerAnimation`. |
-| `IonRouterOutlet` | `IonRouterOutlet` | ier (routed), ie (plain) | adapted | Import the routed one from `ionic-ember-router`. React picks at runtime through context. `@ionPage`, `@swipeGesture`, `@id` supported. `basePath` has no meaning (route table is central). |
+| `IonRouterOutlet` | `IonRouterOutlet` | ie, ier | 1:1 | Like React, `ionic-ember`'s outlet renders the routed one (from `ionic-ember-router`) once the router is set up, through the nav context, and is a plain `<ion-router-outlet>` otherwise. `@ionPage`, `@swipeGesture`, `@animated`, `@animation`, `@mode`, `@id` supported; Ember addition `@parentRoute`. `basePath` has no meaning (route table is central). |
 | `IonRoute`, `IonRouteProps` | none | — | not possible | Routes are declared in `Router.map`, not as components. `disableIonPageManagement` has no equivalent: a view without `IonPage` simply is not animated. |
 | `CreateAnimation` (component) | `{{ionAnimation ...}}` modifier | ie | adapted | A wrapper component that reaches into its children is not idiomatic; same options as named args. |
 | `withIonLifeCycle(Component)` | none | — | not possible | HOC over class components. Use `IonPage` args, `{{on "ionViewWillEnter"}}`, or the modifiers. |

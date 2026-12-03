@@ -26,6 +26,9 @@ importers:
       decorator-transforms:
         specifier: ^2.4.0
         version: 2.4.0(@babel/core@8.1.5)
+      ember-modifier:
+        specifier: ^4.3.0
+        version: 4.3.0(@babel/core@8.1.5)
       ionicons:
         specifier: 8.1.1
         version: 8.1.1
@@ -2715,6 +2718,9 @@ packages:
 
   ember-estree@0.9.0:
     resolution: {integrity: sha512-CExL0d6FbbffZaQkD0+zA5PaIgle3fbpzapuLVQ+QZfI2KLalnhuof0e85Zvfy/fh8+q9liw7dqUhQX4gibMBA==}
+
+  ember-modifier@4.3.0:
+    resolution: {integrity: sha512-O0rirSLQbGg0VJ/NqoQ4uN1bh2iAekZC/Ykma+FkjCM2ofrO38u+d8n3+AK6uVWeMJmogGX2KL+Is5fofoInJg==}
 
   ember-page-title@9.1.0:
     resolution: {integrity: sha512-+zBVORfzjnF8eNZ2kesVAV9+LaqIOvFDRK102c7jhpgM1oi3kbKRVh33+fRmF3tOFnWXwxbSiRfOgHS4rpMw+Q==}
@@ -8343,6 +8349,13 @@ snapshots:
       '@glimmer/syntax': 0.97.0
       content-tag: 4.3.0
       oxc-parser: 0.130.0
+
+  ember-modifier@4.3.0(@babel/core@8.1.5):
+    dependencies:
+      '@embroider/addon-shim': 1.11.0
+      decorator-transforms: 2.4.0(@babel/core@8.1.5)
+    transitivePeerDependencies:
+      - '@babel/core'
 
   ember-page-title@9.1.0:
     dependencies:

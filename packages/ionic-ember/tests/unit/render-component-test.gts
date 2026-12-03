@@ -1,4 +1,5 @@
 import { module, test } from 'qunit';
+import type { RenderingTestContext } from '@ember/test-helpers';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, settled, waitUntil } from '@ember/test-helpers';
 import { renderComponent } from '@ember/renderer';
@@ -18,7 +19,7 @@ class Hello extends Component<{ Args: { name: string } }> {
 module('spike', function (hooks) {
   setupRenderingTest(hooks);
 
-  test('ion-button hydrates', async function (assert) {
+  test('ion-button hydrates', async function (this: RenderingTestContext, assert) {
     await render(<template><ion-button color="primary">Dale</ion-button></template>);
     const el = this.element.querySelector('ion-button')!;
     await waitUntil(() => el.classList.contains('hydrated'), { timeout: 5000 });
@@ -26,7 +27,7 @@ module('spike', function (hooks) {
     assert.dom(el).hasText('Dale');
   });
 
-  test('renderComponent into foreign element with tracked args', async function (assert) {
+  test('renderComponent into foreign element with tracked args', async function (this: RenderingTestContext, assert) {
     const host = document.createElement('div');
     document.body.append(host);
     class State { @tracked name = 'mundo'; }

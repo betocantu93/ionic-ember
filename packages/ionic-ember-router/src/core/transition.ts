@@ -48,6 +48,8 @@ export interface TransitionPagesOptions {
    * `skipTransition`.
    */
   skipCommit?: boolean;
+  /** Commit with `duration: 0` whatever the direction (React's `skipAnimation`). */
+  instant?: boolean;
   timeoutMs?: number;
 }
 
@@ -101,7 +103,9 @@ export function commitOptions(
     direction === undefined || direction === 'root' || direction === 'none';
   return {
     duration:
-      hasRootDirection && animationBuilder === undefined ? 0 : undefined,
+      opts.instant || (hasRootDirection && animationBuilder === undefined)
+        ? 0
+        : undefined,
     direction,
     showGoBack: opts.showGoBack,
     progressAnimation: opts.progressAnimation ?? false,
@@ -112,7 +116,9 @@ export function commitOptions(
 /**
  * Shows `enteringEl` in place of `leavingEl`:
  * - no leaving page: `ionViewWillEnter`, `ion-page-invisible` removed in the next frame (in case
- *   ion-content's fullscreen callback is running; otherwise a flicker), `ionViewDidEnter`.
+ *   ion-content's fullscreen callback is running; otherwise a flicker), `ionViewDidEnter`. `can-go-back` follows
+ *   `showGoBack`, as core's `beforeTransition` does in the commit React makes even without a leaving page: the first
+ *   page of a nested outlet entered by a push shows its back button.
  * - otherwise: `ion-page-invisible` on the entering page, `outletEl.commit(...)` (core fires the four lifecycle
  *   events on the two elements), raced against `timeoutMs`. Unless this is a progress (swipe) animation, the leaving
  *   page then gets `ion-page-hidden` + `aria-hidden="true"`. On timeout the entering page is made visible anyway.
@@ -126,6 +132,7 @@ export async function transitionPages(
   if (enteringEl === leavingEl) return 'same';
 
   if (!leavingEl) {
+    enteringEl.classList.toggle('can-go-back', opts.showGoBack);
     lifecycle(enteringEl, LIFECYCLE_WILL_ENTER);
     requestAnimationFrame(() =>
       enteringEl.classList.remove('ion-page-invisible'),
@@ -139,7 +146,10 @@ export async function transitionPages(
    * again (it is unmounted), but a navigation that supersedes the back (browser forward during the animation) can
    * re-enter it here.
    */
-  if (enteringEl.style.display === 'none') enteringEl.style.removeProperty('display');
+  if (enteringEl.style.display === 'none')
+    enteringEl.style.removeProperty('display');
+  // An instant transition (`instant`) hid it with inline `visibility: hidden` when it left.
+  enteringEl.style.removeProperty('visibility');
 
   let outcome: TransitionOutcome = 'skipped';
   if (!opts.skipCommit) {

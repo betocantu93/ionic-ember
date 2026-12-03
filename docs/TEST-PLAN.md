@@ -26,6 +26,7 @@ upstream file builds from a template string keeps its `${...}` placeholder. Noth
   - `S` — Playwright in `standalone-harness/tests`.
 - **Status**
   - `port` — write the same scenario with the same assertions.
+  - `done` — written and passing.
   - `adapt` — same intent, different mechanics; the note says how.
   - `n/a` — tests something that exists only in React (or the upstream test harness). Not written.
   - `not possible` — the behavior cannot exist on Ember today. Not written; listed in ROUTER-REQUIREMENTS.md.
@@ -44,6 +45,10 @@ upstream file builds from a template string keeps its `${...}` placeholder. Noth
 - Overlay tests wait with `waitForOverlay(el, 'didPresent' | 'didDismiss')` from `ionic-ember/test-support`,
   not with timeouts.
 - QUnit runs with `mode: 'md'`, `animated: false`. A case that asserts animation classes or timing is tier `E`.
+- Tier E ports copy upstream's Playwright helpers into `e2e/specs/utils/` and keep its calls. Upstream runs on a
+  Pixel 5 profile (Playwright) or a desktop viewport (Cypress), so a URL without `ionic:mode` is md there; the demo
+  app defaults to ios, so those ports open the URL through `md()`. `pageSelector` also matches an `ion-page` whose
+  `ion-tabs` child carries the `data-pageid`, since `IonTabs` puts its attributes on `ion-tabs`.
 - Lifecycle assertions use `lifecycleLog()` (records `ionViewWillEnter` … `ionViewDidLeave` per page id), the
   counterpart of `test/base/src/utils/lifecycleEvents.ts`.
 
@@ -73,16 +78,17 @@ upstream file builds from a template string keeps its `${...}` placeholder. Noth
 
 | Tier | Status | Count |
 | --- | --- | --- |
-| A | adapt | 53 |
-| A | port | 275 |
-| E | port | 42 |
+| A | adapt | 52 |
+| A | done | 177 |
+| A | port | 99 |
+| E | done | 42 |
 | Q | adapt | 19 |
 | Q | port | 113 |
 | — | adapt | 2 |
 | — | n/a | 26 |
 | — | not possible | 3 |
 
-Totals by status: adapt: 74, port: 430, n/a: 26, not possible: 3. Total cases: 533.
+Totals by status: done: 219, adapt: 73, port: 212, n/a: 26, not possible: 3. Total cases: 533.
 
 ## Part 1 — `@ionic/react` and `@ionic/react-router`
 
@@ -709,16 +715,16 @@ Target: `packages/ionic-ember-router/tests/acceptance/nested-params-test.gts` ·
 | 4 | /nested-params > Direct navigation to nested route > Params should be available | A | done |  |
 | 5 | /nested-params > Deep link to child then navigate to landing > Landing should show correctly | A | done |  |
 | 6 | /nested-params > Deep link then navigate to landing and back > Round-trip should work | A | done |  |
-| 7 | /nested-params > Navigate to user then back > No visual overlap during transition | E | port | layout assertion; file: `e2e/specs/nested-params.spec.ts` |
+| 7 | /nested-params > Navigate to user then back > No visual overlap during transition | E | done | layout assertion; file: `e2e/specs/nested-params.spec.ts` |
 | 8 | /nested-params > Navigate to user, back, forward, back > Pages should not persist | A | done |  |
 | 9 | /nested-params > Different users should have different params | A | done |  |
 | 10 | /nested-params > Full back navigation from sibling routes to root > Root page should show | A | done |  |
-| 11 | /nested-params > Sibling route transitions (details <-> settings) > No visual overlap | E | port | layout assertion; file: `e2e/specs/nested-params.spec.ts` |
+| 11 | /nested-params > Sibling route transitions (details <-> settings) > No visual overlap | E | done | layout assertion; file: `e2e/specs/nested-params.spec.ts` |
 | 12 | /nested-params > Deep nesting > Navigate to profile edit (4 levels deep) | A | done |  |
 | 13 | /nested-params > Deep nesting > Direct navigation to 4th level route | A | done |  |
 | 14 | /nested-params > Deep nesting > Navigate between 4th level siblings (edit <-> view) | A | done |  |
 | 15 | /nested-params > Deep nesting > Back navigation from 4th level to root | A | done |  |
-| 16 | /nested-params > Sibling route transitions > No nested scrollbars during transition | E | port | layout assertion; file: `e2e/specs/nested-params.spec.ts` |
+| 16 | /nested-params > Sibling route transitions > No nested scrollbars during transition | E | done | layout assertion; file: `e2e/specs/nested-params.spec.ts` |
 
 ### `react-router/test/base/tests/e2e/specs/nested-tabs-relative-links.cy.js`
 
@@ -879,8 +885,8 @@ The main suite. `PropsTest` → tracked state on the parent passed through a ser
 | 12 | Home Details 1 > Home Tab > Details 1 > Home Tab, should be on home page | A | done |  |
 | 13 | Home > Session Details Link > Session Details 2 > Back > Back, should be at home page | A | done |  |
 | 14 | Tab 3 > Other Page > Back, should be back on Tab 3 | A | done |  |
-| 15 | Tab 3 > Other Page, tab page should not flash blank during transition | E | port | needs real animation timing; file: `e2e/specs/routing.spec.ts` |
-| 16 | Home > Other Page, tab page should not flash blank during transition | E | port | needs real animation timing; file: `e2e/specs/routing.spec.ts` |
+| 15 | Tab 3 > Other Page, tab page should not flash blank during transition | E | done | needs real animation timing; file: `e2e/specs/routing.spec.ts`; the Other Page link is clicked through `filter({ visible: true })`, since the menu holds a second one |
+| 16 | Home > Other Page, tab page should not flash blank during transition | E | done | needs real animation timing; file: `e2e/specs/routing.spec.ts`; the Other Page link is clicked through `filter({ visible: true })`, since the menu holds a second one |
 | 17 | / > Menu > Favorites > Menu > Tabs, should be back on Home | A | done |  |
 | 18 | / > Session Details > Details 2 > Details 3 > Browser Back * 3, should be back on home | A | done |  |
 | 19 | / > Details 1 > Details 2 > Details 3 > Settings Tab > Home Tab > Browser Back, should be back on home | A | done |  |
@@ -1003,7 +1009,7 @@ Target: `packages/ionic-ember-router/tests/acceptance/transition-unmount-guard-t
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should handle unmount during non-animated tab switch without errors | E | port | needs real animation timing; file: `e2e/specs/transition-unmount-guard.spec.ts` |
+| 1 | should handle unmount during non-animated tab switch without errors | E | done | needs real animation timing; file: `e2e/specs/transition-unmount-guard.spec.ts`; also fails on a `pageerror`, as Cypress fails on an uncaught exception |
 | 2 | should recover cleanly after unmount during transition and re-navigate to tabs | A | done |  |
 | 3 | should handle rapid repeated tab switches followed by unmount | A | done |  |
 
@@ -1032,9 +1038,9 @@ Target: `packages/ionic-ember-router/tests/acceptance/browser-forward-ionpage-ou
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | modal-aria-hidden page should be visible after back then forward (no animations) | E | port | needs real animation timing; file: `e2e/specs/browser-forward-ionpage-outlet.spec.ts` |
-| 2 | nested-outlet2 home should be visible after back then forward (no animations) | E | port | needs real animation timing; file: `e2e/specs/browser-forward-ionpage-outlet.spec.ts` |
-| 3 | modal-aria-hidden page should be visible after back then forward (with animations) | E | port | needs real animation timing; file: `e2e/specs/browser-forward-ionpage-outlet.spec.ts` |
+| 1 | modal-aria-hidden page should be visible after back then forward (no animations) | E | done | needs real animation timing; file: `e2e/specs/browser-forward-ionpage-outlet.spec.ts` |
+| 2 | nested-outlet2 home should be visible after back then forward (no animations) | E | done | needs real animation timing; file: `e2e/specs/browser-forward-ionpage-outlet.spec.ts` |
+| 3 | modal-aria-hidden page should be visible after back then forward (with animations) | E | done | needs real animation timing; file: `e2e/specs/browser-forward-ionpage-outlet.spec.ts` |
 
 ### `react-router/test/base/tests/e2e/playwright/content-change-navigation.spec.ts`
 
@@ -1046,7 +1052,7 @@ Merged into the same file as the Cypress port.
 | --- | --- | --- | --- | --- |
 | 1 | clearing content then navigating away should preserve cleared state on revisit | A | done |  |
 | 2 | browser back should preserve React state of the leaving view | A | done | Component state (tracked field) of the leaving view. |
-| 3 | browser back on non-parameterized route with animations should show entering page | E | port | needs real animation timing; file: `e2e/specs/content-change-navigation.spec.ts` |
+| 3 | browser back on non-parameterized route with animations should show entering page | E | done | needs real animation timing; file: `e2e/specs/content-change-navigation.spec.ts` |
 | 4 | browser forward should restore list view after back | A | done |  |
 
 ### `react-router/test/base/tests/e2e/playwright/direction-none-lifecycle.spec.ts`
@@ -1096,8 +1102,8 @@ Target: `e2e/specs/ionpage-swipe-back.spec.ts` · default tier E · default stat
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | section-a content should be visible during swipe-back from section-b | E | port | pointer gesture |
-| 2 | should abort swipe-back and stay on section-b | E | port | pointer gesture |
+| 1 | section-a content should be visible during swipe-back from section-b | E | done | pointer gesture |
+| 2 | should abort swipe-back and stay on section-b | E | done | pointer gesture |
 
 ### `react-router/test/base/tests/e2e/playwright/navigate-root.spec.ts`
 
@@ -1113,10 +1119,10 @@ Target: `e2e/specs/nested-outlet-animation.spec.ts` · default tier E · default
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | MD mode: back with direction="back" from nested outlet to parent should animate | E | port | needs real animation timing |
-| 2 | iOS mode: back with direction="back" from nested outlet to parent should animate | E | port | needs real animation timing |
-| 3 | MD mode: IonBackButton within nested outlet should animate | E | port | needs real animation timing |
-| 4 | iOS mode: IonBackButton within nested outlet should animate | E | port | needs real animation timing |
+| 1 | MD mode: back with direction="back" from nested outlet to parent should animate | E | done | needs real animation timing |
+| 2 | iOS mode: back with direction="back" from nested outlet to parent should animate | E | done | needs real animation timing |
+| 3 | MD mode: IonBackButton within nested outlet should animate | E | done | needs real animation timing |
+| 4 | iOS mode: IonBackButton within nested outlet should animate | E | done | needs real animation timing |
 
 ### `react-router/test/base/tests/e2e/playwright/nested-outlet2-revisit.spec.ts`
 
@@ -1124,8 +1130,8 @@ Target: `packages/ionic-ember-router/tests/acceptance/nested-outlet2-revisit-tes
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | back button should appear on second forward navigation (no animations) | E | port | needs real animation timing; file: `e2e/specs/nested-outlet2-revisit.spec.ts` |
-| 2 | back button should appear on second forward navigation (with animations) | E | port | needs real animation timing; file: `e2e/specs/nested-outlet2-revisit.spec.ts` |
+| 1 | back button should appear on second forward navigation (no animations) | E | done | needs real animation timing; file: `e2e/specs/nested-outlet2-revisit.spec.ts` |
+| 2 | back button should appear on second forward navigation (with animations) | E | done | needs real animation timing; file: `e2e/specs/nested-outlet2-revisit.spec.ts` |
 | 3 | should load list page on second forward navigation from welcome | A | port |  |
 
 ### `react-router/test/base/tests/e2e/playwright/nested-params.spec.ts`
@@ -1164,9 +1170,9 @@ Target: `packages/ionic-ember-router/tests/acceptance/param-swipe-back-test.gts`
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
 | 1 | Repro A: browser back through param routes with non-param in between | A | port |  |
-| 2 | Repro A: swipe back through param routes with non-param in between | E | port | pointer gesture; file: `e2e/specs/param-swipe-back.spec.ts` |
+| 2 | Repro A: swipe back through param routes with non-param in between | E | done | pointer gesture; file: `e2e/specs/param-swipe-back.spec.ts` |
 | 3 | Repro B: browser back after replace + parameterized details route | A | port |  |
-| 4 | Repro B: swipe back after replace + parameterized details route | E | port | pointer gesture; file: `e2e/specs/param-swipe-back.spec.ts` |
+| 4 | Repro B: swipe back after replace + parameterized details route | E | done | pointer gesture; file: `e2e/specs/param-swipe-back.spec.ts` |
 
 ### `react-router/test/base/tests/e2e/playwright/props-update.spec.ts`
 
@@ -1198,7 +1204,7 @@ Target: `packages/ionic-ember-router/tests/acceptance/replace-history-test.gts` 
 | 3 | browser forward should work after going back from replaced page | A | port |  |
 | 4 | ionRouter.push with replace should not create duplicate history entries | A | port |  |
 | 5 | revisiting a navigate-replace redirect after back should keep target page mounted | A | port |  |
-| 6 | replace should not create duplicate history entries with animations | E | port | needs real animation timing; file: `e2e/specs/replace-history.spec.ts` |
+| 6 | replace should not create duplicate history entries with animations | E | done | needs real animation timing; file: `e2e/specs/replace-history.spec.ts` |
 
 ### `react-router/test/base/tests/e2e/playwright/replace-params.spec.ts`
 
@@ -1222,7 +1228,7 @@ Target: `packages/ionic-ember-router/tests/acceptance/replace-sibling-test.gts` 
 | 4 | should keep the page behind a redirect mounted while it is in the back history | A | port |  |
 | 5 | should hide the page behind a two-hop redirect and keep it mounted | A | port |  |
 | 6 | should unmount the page behind a redirect once it is out of the back history | A | port |  |
-| 7 | should swipe back to the page behind a replaced page | E | port | pointer gesture; file: `e2e/specs/replace-sibling.spec.ts` |
+| 7 | should swipe back to the page behind a replaced page | E | done | pointer gesture; file: `e2e/specs/replace-sibling.spec.ts` |
 
 ### `react-router/test/base/tests/e2e/playwright/replace-to-existing.spec.ts`
 
@@ -1240,7 +1246,7 @@ Target: `packages/ionic-ember-router/tests/acceptance/root-splat-sibling-test.gt
 | --- | --- | --- | --- | --- |
 | 1 | keeps the root splat tabs mounted behind a pushed sibling | A | port |  |
 | 2 | reveals the same tabs page with its state on back | A | port |  |
-| 3 | reveals the tabs page while swiping back | E | port | pointer gesture; file: `e2e/specs/root-splat-sibling.spec.ts` |
+| 3 | reveals the tabs page while swiping back | E | done | pointer gesture; file: `e2e/specs/root-splat-sibling.spec.ts`; React's root `/*` route becomes a route at `/` with the tab routes nested; same URLs and outlets |
 | 4 | keeps a bare "*" container mounted and restores it on back | A | port |  |
 | 5 | leaves the revealed container routable through its tab bar | A | port |  |
 
@@ -1306,7 +1312,7 @@ Target: `packages/ionic-ember-router/tests/acceptance/splat-sibling-test.gts` ·
 | --- | --- | --- | --- | --- |
 | 1 | keeps the splat page mounted behind a pushed sibling | A | port |  |
 | 2 | restores the same splat page with its state on back | A | port |  |
-| 3 | reveals the splat page while swiping back | E | port | pointer gesture; file: `e2e/specs/splat-sibling.spec.ts` |
+| 3 | reveals the splat page while swiping back | E | done | pointer gesture; file: `e2e/specs/splat-sibling.spec.ts`; Ember's `*path` needs a segment, so the outlet's index renders the splat page too |
 
 ### `react-router/test/base/tests/e2e/playwright/stale-register.spec.ts`
 
@@ -1337,20 +1343,20 @@ Target: `e2e/specs/swipe-to-go-back.spec.ts` · default tier E · default status
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should swipe and abort | E | port | pointer gesture |
-| 2 | should swipe and go back | E | port | pointer gesture |
-| 3 | should render details page when navigating directly to nested route | E | port |  |
-| 4 | should swipe and abort within a tab | E | port | pointer gesture |
-| 5 | should swipe and go back within a tab | E | port | pointer gesture |
-| 6 | should swipe and go back to correct tab after switching tabs | E | port | pointer gesture |
-| 7 | should be able to swipe back from child tab page after visiting | E | port | pointer gesture |
-| 8 | should not swipe to go back to the same view you are on | E | port | pointer gesture |
-| 9 | should not hide a parameterized page when swiping and aborting | E | port | pointer gesture |
-| 10 | should keep correct view visible after swipe-back completes then abort on previous page | E | port | pointer gesture |
-| 11 | should handle multiple consecutive swipe aborts without hiding current page | E | port | pointer gesture |
-| 12 | should not swipe back when swipeGesture is false | E | port | pointer gesture |
-| 13 | should swipe and abort | E | port | pointer gesture |
-| 14 | should swipe and go back | E | port | pointer gesture |
+| 1 | should swipe and abort | E | done | pointer gesture |
+| 2 | should swipe and go back | E | done | pointer gesture |
+| 3 | should render details page when navigating directly to nested route | E | done |  |
+| 4 | should swipe and abort within a tab | E | done | pointer gesture |
+| 5 | should swipe and go back within a tab | E | done | pointer gesture |
+| 6 | should swipe and go back to correct tab after switching tabs | E | done | pointer gesture |
+| 7 | should be able to swipe back from child tab page after visiting | E | done | pointer gesture |
+| 8 | should not swipe to go back to the same view you are on | E | done | pointer gesture |
+| 9 | should not hide a parameterized page when swiping and aborting | E | done | pointer gesture |
+| 10 | should keep correct view visible after swipe-back completes then abort on previous page | E | done | pointer gesture |
+| 11 | should handle multiple consecutive swipe aborts without hiding current page | E | done | pointer gesture |
+| 12 | should not swipe back when swipeGesture is false | E | done | pointer gesture |
+| 13 | should swipe and abort | E | done | pointer gesture |
+| 14 | should swipe and go back | E | done | pointer gesture |
 
 ### `react-router/test/base/tests/e2e/playwright/tab-lifecycle.spec.ts`
 
@@ -1384,10 +1390,10 @@ Target: `e2e/specs/transition-flash.spec.ts` · default tier E · default status
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | Tab 3 > Other Page: tab page should not flash blank during transition | E | port | needs real animation timing |
-| 2 | Home > Other Page: tab page should not flash blank during transition | E | port | needs real animation timing |
-| 3 | Forward transition should animate (ion-page-invisible lifecycle) | E | port | needs real animation timing |
-| 4 | Swipe-to-go-back forward push should animate | E | port | needs real animation timing |
+| 1 | Tab 3 > Other Page: tab page should not flash blank during transition | E | done | needs real animation timing |
+| 2 | Home > Other Page: tab page should not flash blank during transition | E | done | needs real animation timing |
+| 3 | Forward transition should animate (ion-page-invisible lifecycle) | E | done | needs real animation timing |
+| 4 | Swipe-to-go-back forward push should animate | E | done | needs real animation timing |
 
 
 ## Part 2 — `@ionic/vue` (secondary)

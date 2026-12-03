@@ -9,9 +9,7 @@ defineCustomElement();
 
 export interface IonMenuToggleSignature {
   Element: HTMLIonMenuToggleElement;
-  Args: Partial<Components.IonMenuToggle> & NativeArgs & {
-
-  };
+  Args: Partial<Components.IonMenuToggle> & NativeArgs & {};
   Blocks: { default: [] };
 }
 
@@ -19,5 +17,10 @@ export interface IonMenuToggleSignature {
  * `<ion-menu-toggle>`
  */
 export default class IonMenuToggle extends Component<IonMenuToggleSignature> {
-  <template><ion-menu-toggle {{ionBind this.args}} ...attributes>{{yield}}</ion-menu-toggle></template>
+  <template>
+    <ion-menu-toggle
+      {{ionBind this.args}}
+      ...attributes
+    >{{yield}}</ion-menu-toggle>
+  </template>
 }

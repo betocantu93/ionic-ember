@@ -9,16 +9,33 @@ defineCustomElement();
 
 export interface IonMenuSignature {
   Element: HTMLIonMenuElement;
-  Args: Partial<Components.IonMenu> & NativeArgs & {
-    /** Emitted when the menu is closed. */
-    onIonDidClose?: (event: CustomEvent<HTMLIonMenuElementEventMap['ionDidClose']> & { target: HTMLIonMenuElement }) => void;
-    /** Emitted when the menu is open. */
-    onIonDidOpen?: (event: CustomEvent<HTMLIonMenuElementEventMap['ionDidOpen']> & { target: HTMLIonMenuElement }) => void;
-    /** Emitted when the menu is about to be closed. */
-    onIonWillClose?: (event: CustomEvent<HTMLIonMenuElementEventMap['ionWillClose']> & { target: HTMLIonMenuElement }) => void;
-    /** Emitted when the menu is about to be opened. */
-    onIonWillOpen?: (event: CustomEvent<HTMLIonMenuElementEventMap['ionWillOpen']> & { target: HTMLIonMenuElement }) => void;
-  };
+  Args: Partial<Components.IonMenu> &
+    NativeArgs & {
+      /** Emitted when the menu is closed. */
+      onIonDidClose?: (
+        event: CustomEvent<HTMLIonMenuElementEventMap['ionDidClose']> & {
+          target: HTMLIonMenuElement;
+        },
+      ) => void;
+      /** Emitted when the menu is open. */
+      onIonDidOpen?: (
+        event: CustomEvent<HTMLIonMenuElementEventMap['ionDidOpen']> & {
+          target: HTMLIonMenuElement;
+        },
+      ) => void;
+      /** Emitted when the menu is about to be closed. */
+      onIonWillClose?: (
+        event: CustomEvent<HTMLIonMenuElementEventMap['ionWillClose']> & {
+          target: HTMLIonMenuElement;
+        },
+      ) => void;
+      /** Emitted when the menu is about to be opened. */
+      onIonWillOpen?: (
+        event: CustomEvent<HTMLIonMenuElementEventMap['ionWillOpen']> & {
+          target: HTMLIonMenuElement;
+        },
+      ) => void;
+    };
   Blocks: { default: [] };
 }
 
@@ -26,5 +43,7 @@ export interface IonMenuSignature {
  * `<ion-menu>`
  */
 export default class IonMenu extends Component<IonMenuSignature> {
-  <template><ion-menu {{ionBind this.args}} ...attributes>{{yield}}</ion-menu></template>
+  <template>
+    <ion-menu {{ionBind this.args}} ...attributes>{{yield}}</ion-menu>
+  </template>
 }

@@ -30,11 +30,12 @@ export default {
     // These are the modules that should get reexported into the traditional
     // "app" tree. Things in here should also be in publicEntrypoints above, but
     // not everything in publicEntrypoints necessarily needs to go here.
+    // Only the components and modifiers apps invoke by name; internal helpers stay out of the app tree.
     addon.appReexports([
-      'components/**/*.js',
-      'helpers/**/*.js',
-      'modifiers/**/*.js',
-      'services/**/*.js',
+      'components/ion-*.js',
+      'components/generated/ion-*.js',
+      'components/routing/ion-*.js',
+      'modifiers/*.js',
     ]),
 
     // Follow the V2 Addon rules about dependencies. Your code can import from

@@ -9,9 +9,7 @@ defineCustomElement();
 
 export interface IonSelectOptionSignature {
   Element: HTMLIonSelectOptionElement;
-  Args: Partial<Components.IonSelectOption> & NativeArgs & {
-
-  };
+  Args: Partial<Components.IonSelectOption> & NativeArgs & {};
   Blocks: { default: [] };
 }
 
@@ -21,5 +19,10 @@ export interface IonSelectOptionSignature {
  * Slots: `end`, `start`.
  */
 export default class IonSelectOption extends Component<IonSelectOptionSignature> {
-  <template><ion-select-option {{ionBind this.args}} ...attributes>{{yield}}</ion-select-option></template>
+  <template>
+    <ion-select-option
+      {{ionBind this.args}}
+      ...attributes
+    >{{yield}}</ion-select-option>
+  </template>
 }

@@ -9,9 +9,7 @@ defineCustomElement();
 
 export interface IonToolbarSignature {
   Element: HTMLIonToolbarElement;
-  Args: Partial<Components.IonToolbar> & NativeArgs & {
-
-  };
+  Args: Partial<Components.IonToolbar> & NativeArgs & {};
   Blocks: { default: [] };
 }
 
@@ -21,5 +19,7 @@ export interface IonToolbarSignature {
  * Slots: `end`, `primary`, `secondary`, `start`.
  */
 export default class IonToolbar extends Component<IonToolbarSignature> {
-  <template><ion-toolbar {{ionBind this.args}} ...attributes>{{yield}}</ion-toolbar></template>
+  <template>
+    <ion-toolbar {{ionBind this.args}} ...attributes>{{yield}}</ion-toolbar>
+  </template>
 }

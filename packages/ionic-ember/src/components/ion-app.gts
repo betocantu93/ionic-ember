@@ -17,5 +17,7 @@ export interface IonAppSignature {
  * into the overlay element (see `EmberDelegate`), so nothing has to be portaled through the app.
  */
 export default class IonApp extends Component<IonAppSignature> {
-  <template><ion-app {{ionBind this.args}} ...attributes>{{yield}}</ion-app></template>
+  <template>
+    <ion-app {{ionBind this.args}} ...attributes>{{yield}}</ion-app>
+  </template>
 }

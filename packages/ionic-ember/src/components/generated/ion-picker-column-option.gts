@@ -9,9 +9,7 @@ defineCustomElement();
 
 export interface IonPickerColumnOptionSignature {
   Element: HTMLIonPickerColumnOptionElement;
-  Args: Partial<Components.IonPickerColumnOption> & NativeArgs & {
-
-  };
+  Args: Partial<Components.IonPickerColumnOption> & NativeArgs & {};
   Blocks: { default: [] };
 }
 
@@ -19,5 +17,10 @@ export interface IonPickerColumnOptionSignature {
  * `<ion-picker-column-option>`
  */
 export default class IonPickerColumnOption extends Component<IonPickerColumnOptionSignature> {
-  <template><ion-picker-column-option {{ionBind this.args}} ...attributes>{{yield}}</ion-picker-column-option></template>
+  <template>
+    <ion-picker-column-option
+      {{ionBind this.args}}
+      ...attributes
+    >{{yield}}</ion-picker-column-option>
+  </template>
 }

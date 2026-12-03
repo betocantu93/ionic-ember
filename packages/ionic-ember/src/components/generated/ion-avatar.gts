@@ -9,9 +9,7 @@ defineCustomElement();
 
 export interface IonAvatarSignature {
   Element: HTMLIonAvatarElement;
-  Args: Partial<Components.IonAvatar> & NativeArgs & {
-
-  };
+  Args: Partial<Components.IonAvatar> & NativeArgs & {};
   Blocks: { default: [] };
 }
 
@@ -19,5 +17,7 @@ export interface IonAvatarSignature {
  * `<ion-avatar>`
  */
 export default class IonAvatar extends Component<IonAvatarSignature> {
-  <template><ion-avatar {{ionBind this.args}} ...attributes>{{yield}}</ion-avatar></template>
+  <template>
+    <ion-avatar {{ionBind this.args}} ...attributes>{{yield}}</ion-avatar>
+  </template>
 }

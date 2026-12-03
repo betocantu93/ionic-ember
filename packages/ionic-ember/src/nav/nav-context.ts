@@ -1,6 +1,12 @@
 import { getOwner } from '@ember/owner';
 import type { AnimationBuilder, RouterDirection } from '@ionic/core/components';
-import type { IonRouterApi, RouteAction, RouteInfo, RouteTarget, RouterOptions } from './types.ts';
+import type {
+  IonRouterApi,
+  RouteAction,
+  RouteInfo,
+  RouteTarget,
+  RouterOptions,
+} from './types.ts';
 
 /**
  * What @ionic/react passes through `NavContext` + `IonRouterContext` + `StackContext`. Glimmer has no context, so
@@ -20,7 +26,11 @@ export interface NavContextState {
   goBack(defaultHref?: string | RouteInfo, animation?: AnimationBuilder): void;
   setCurrentTab(tab: string, routeInfo: RouteInfo): void;
   changeTab(tab: string, path: string, routeOptions?: unknown): void;
-  resetTab(tab: string, originalHref: string, originalRouteOptions?: unknown): void;
+  resetTab(
+    tab: string,
+    originalHref: string,
+    originalRouteOptions?: unknown,
+  ): void;
   /** Ember addition: route name + models + query → URL. */
   resolveHref(target: RouteTarget): string;
   /** Called by `IonPage` once its element is in the DOM. `null` when no routed outlet manages pages. */
@@ -28,6 +38,11 @@ export interface NavContextState {
   /** Whether `page` is a page managed by a routed outlet (decides `ion-page-invisible` before first paint). */
   isInOutlet(page: HTMLElement): boolean;
   readonly router: IonRouterApi | null;
+  /**
+   * The routed outlet component. `IonRouterOutlet` from `ionic-ember` renders it when present, the way @ionic/react's
+   * `IonRouterOutlet` renders the router's `StackManager` from context.
+   */
+  readonly routerOutlet?: unknown;
 }
 
 export interface PageRegistration {
@@ -67,7 +82,10 @@ const BY_OWNER = new WeakMap<object, NavContextState>();
 let pageLevel: NavContextState | undefined;
 
 /** Registers the navigation context for an owner. `null` registers a page-wide one (standalone mounts). */
-export function setNavContext(owner: object | null, ctx: NavContextState | undefined): void {
+export function setNavContext(
+  owner: object | null,
+  ctx: NavContextState | undefined,
+): void {
   if (owner === null) {
     pageLevel = ctx;
     return;
@@ -77,7 +95,9 @@ export function setNavContext(owner: object | null, ctx: NavContextState | undef
 }
 
 /** The context for `context`'s owner, else the page-wide one, else the default (no router). */
-export function getNavContext(context: object | null | undefined): NavContextState {
+export function getNavContext(
+  context: object | null | undefined,
+): NavContextState {
   const owner = context ? (getOwner(context) as object | undefined) : undefined;
   return (owner && BY_OWNER.get(owner)) ?? pageLevel ?? defaultNavContext;
 }

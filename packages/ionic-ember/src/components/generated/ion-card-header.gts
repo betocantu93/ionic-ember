@@ -9,9 +9,7 @@ defineCustomElement();
 
 export interface IonCardHeaderSignature {
   Element: HTMLIonCardHeaderElement;
-  Args: Partial<Components.IonCardHeader> & NativeArgs & {
-
-  };
+  Args: Partial<Components.IonCardHeader> & NativeArgs & {};
   Blocks: { default: [] };
 }
 
@@ -19,5 +17,10 @@ export interface IonCardHeaderSignature {
  * `<ion-card-header>`
  */
 export default class IonCardHeader extends Component<IonCardHeaderSignature> {
-  <template><ion-card-header {{ionBind this.args}} ...attributes>{{yield}}</ion-card-header></template>
+  <template>
+    <ion-card-header
+      {{ionBind this.args}}
+      ...attributes
+    >{{yield}}</ion-card-header>
+  </template>
 }

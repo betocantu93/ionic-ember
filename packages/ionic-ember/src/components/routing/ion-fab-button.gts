@@ -10,15 +10,21 @@ defineCustomElement();
 
 export interface IonFabButtonSignature {
   Element: HTMLIonFabButtonElement;
-  Args: Partial<Components.IonFabButton> & NativeArgs & HrefArgs & {
-    [event: `on${string}`]: ((event: CustomEvent) => void) | undefined;
-  };
+  Args: Partial<Components.IonFabButton> &
+    NativeArgs &
+    HrefArgs & {
+      [event: `on${string}`]: ((event: CustomEvent) => void) | undefined;
+    };
   Blocks: { default: [] };
 }
 
 /** `<ion-fab-button>` with `@routerLink` / `@route` support (@ionic/react `createRoutingComponent`). */
 export default class IonFabButton extends RoutingComponent<IonFabButtonSignature> {
   <template>
-    <ion-fab-button ...attributes {{ionBind this.bound}} {{on "click" this.onClick}}>{{yield}}</ion-fab-button>
+    <ion-fab-button
+      ...attributes
+      {{ionBind this.bound}}
+      {{on "click" this.onClick}}
+    >{{yield}}</ion-fab-button>
   </template>
 }

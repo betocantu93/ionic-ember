@@ -5,6 +5,8 @@ import { setApplication } from '@ember/test-helpers';
 import { setup } from 'qunit-dom';
 import { start as qunitStart, setupEmberOnerrorValidation } from 'ember-qunit';
 import { setTesting } from '@embroider/macros';
+import { setupIonicEmber } from 'ionic-ember';
+import '@ionic/core/css/core.css';
 
 class Router extends EmberRouter {
   location = 'none';
@@ -23,6 +25,7 @@ Router.map(function () {});
 
 export function start() {
   setTesting(true);
+  setupIonicEmber({ mode: 'md', animated: false });
   setApplication(
     TestApp.create({
       autoboot: false,

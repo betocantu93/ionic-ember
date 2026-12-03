@@ -9,9 +9,7 @@ defineCustomElement();
 
 export interface IonRippleEffectSignature {
   Element: HTMLIonRippleEffectElement;
-  Args: Partial<Components.IonRippleEffect> & NativeArgs & {
-
-  };
+  Args: Partial<Components.IonRippleEffect> & NativeArgs & {};
   Blocks: { default: [] };
 }
 
@@ -19,5 +17,10 @@ export interface IonRippleEffectSignature {
  * `<ion-ripple-effect>`
  */
 export default class IonRippleEffect extends Component<IonRippleEffectSignature> {
-  <template><ion-ripple-effect {{ionBind this.args}} ...attributes>{{yield}}</ion-ripple-effect></template>
+  <template>
+    <ion-ripple-effect
+      {{ionBind this.args}}
+      ...attributes
+    >{{yield}}</ion-ripple-effect>
+  </template>
 }

@@ -1,5 +1,9 @@
 import type { IonicConfig, Platforms } from '@ionic/core/components';
-import { getPlatforms as coreGetPlatforms, initialize, isPlatform as coreIsPlatform } from '@ionic/core/components';
+import {
+  getPlatforms as coreGetPlatforms,
+  initialize,
+  isPlatform as coreIsPlatform,
+} from '@ionic/core/components';
 
 /**
  * Same as `setupIonicReact`: marks the document as using the custom-elements build (no hydration step, so nothing

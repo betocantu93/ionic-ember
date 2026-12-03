@@ -33,7 +33,10 @@ export interface MountResult {
  *   const app = mountIonic(App, { into: document.querySelector('#app'), args: { get user() { return s.user } } });
  *   app.destroy();
  */
-export function mountIonic(component: AnyComponent, options: MountOptions): MountResult {
+export function mountIonic(
+  component: AnyComponent,
+  options: MountOptions,
+): MountResult {
   if (!getConfig()) setupIonicEmber(options.config);
   const ownsOwner = !options.owner;
   const owner = (options.owner ?? createIonicOwner()) as object;

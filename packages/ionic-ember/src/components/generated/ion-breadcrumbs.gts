@@ -9,10 +9,15 @@ defineCustomElement();
 
 export interface IonBreadcrumbsSignature {
   Element: HTMLIonBreadcrumbsElement;
-  Args: Partial<Components.IonBreadcrumbs> & NativeArgs & {
-    /** Emitted when the collapsed indicator is clicked on. */
-    onIonCollapsedClick?: (event: CustomEvent<HTMLIonBreadcrumbsElementEventMap['ionCollapsedClick']> & { target: HTMLIonBreadcrumbsElement }) => void;
-  };
+  Args: Partial<Components.IonBreadcrumbs> &
+    NativeArgs & {
+      /** Emitted when the collapsed indicator is clicked on. */
+      onIonCollapsedClick?: (
+        event: CustomEvent<
+          HTMLIonBreadcrumbsElementEventMap['ionCollapsedClick']
+        > & { target: HTMLIonBreadcrumbsElement },
+      ) => void;
+    };
   Blocks: { default: [] };
 }
 
@@ -20,5 +25,10 @@ export interface IonBreadcrumbsSignature {
  * `<ion-breadcrumbs>`
  */
 export default class IonBreadcrumbs extends Component<IonBreadcrumbsSignature> {
-  <template><ion-breadcrumbs {{ionBind this.args}} ...attributes>{{yield}}</ion-breadcrumbs></template>
+  <template>
+    <ion-breadcrumbs
+      {{ionBind this.args}}
+      ...attributes
+    >{{yield}}</ion-breadcrumbs>
+  </template>
 }

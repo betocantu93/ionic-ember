@@ -32,14 +32,16 @@ export class ClassGuard {
     const next = new Set((value ?? '').split(/\s+/).filter(Boolean));
     const list = this.el.classList;
     for (const cls of previous) {
-      if (!next.has(cls) && !this.ownedElsewhere(cls, previous)) list.remove(cls);
+      if (!next.has(cls) && !this.ownedElsewhere(cls, previous))
+        list.remove(cls);
     }
     for (const cls of next) list.add(cls);
     return next;
   }
 
   private ownedElsewhere(cls: string, self: Set<string>): boolean {
-    const other = self === this.attributeClasses ? this.argClasses : this.attributeClasses;
+    const other =
+      self === this.attributeClasses ? this.argClasses : this.attributeClasses;
     return other.has(cls);
   }
 }

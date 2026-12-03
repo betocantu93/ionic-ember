@@ -45,7 +45,10 @@ const RESERVED = new Set(['onUpdate', 'class']);
 export default class IonBind extends Modifier<IonBindSignature> {
   private el?: HTMLElement;
   private written = new Map<string, unknown>();
-  private listeners = new Map<string, { current: Handler; listener: EventListener }>();
+  private listeners = new Map<
+    string,
+    { current: Handler; listener: EventListener }
+  >();
   private modelListener?: { event: string; listener: EventListener };
   private latestArgs: Record<string, unknown> = {};
 
@@ -74,7 +77,11 @@ export default class IonBind extends Modifier<IonBindSignature> {
       const eventName = eventNameForArg(key);
       if (eventName) {
         seenEvents.add(eventName);
-        this.syncEvent(el, eventName, typeof value === 'function' ? (value as Handler) : NOOP);
+        this.syncEvent(
+          el,
+          eventName,
+          typeof value === 'function' ? (value as Handler) : NOOP,
+        );
         continue;
       }
       this.syncProp(el, key, value);
@@ -90,10 +97,14 @@ export default class IonBind extends Modifier<IonBindSignature> {
   }
 
   private syncProp(el: HTMLElement, key: string, value: unknown): void {
-    if (this.written.has(key) && Object.is(this.written.get(key), value)) return;
+    if (this.written.has(key) && Object.is(this.written.get(key), value))
+      return;
     this.written.set(key, value);
     (el as unknown as Record<string, unknown>)[key] = value;
-    if ((value === undefined || value === null) && key in HTMLElement.prototype) {
+    if (
+      (value === undefined || value === null) &&
+      key in HTMLElement.prototype
+    ) {
       el.removeAttribute(key);
       el.removeAttribute(camelToDashCase(key));
     }
@@ -118,7 +129,10 @@ export default class IonBind extends Modifier<IonBindSignature> {
       if (event.target !== el) return;
       const onUpdate = this.latestArgs['onUpdate'];
       if (typeof onUpdate === 'function') {
-        (onUpdate as (value: unknown, e: Event) => void)(event.detail?.[model.prop], event);
+        (onUpdate as (value: unknown, e: Event) => void)(
+          event.detail?.[model.prop],
+          event,
+        );
       }
     }) as EventListener;
     this.modelListener = { event: model.event, listener };
@@ -128,9 +142,14 @@ export default class IonBind extends Modifier<IonBindSignature> {
   private teardown(): void {
     const el = this.el;
     if (!el) return;
-    for (const [name, entry] of this.listeners) el.removeEventListener(name, entry.listener);
+    for (const [name, entry] of this.listeners)
+      el.removeEventListener(name, entry.listener);
     this.listeners.clear();
-    if (this.modelListener) el.removeEventListener(this.modelListener.event, this.modelListener.listener);
+    if (this.modelListener)
+      el.removeEventListener(
+        this.modelListener.event,
+        this.modelListener.listener,
+      );
     this.modelListener = undefined;
   }
 }

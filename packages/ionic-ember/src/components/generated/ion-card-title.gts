@@ -9,9 +9,7 @@ defineCustomElement();
 
 export interface IonCardTitleSignature {
   Element: HTMLIonCardTitleElement;
-  Args: Partial<Components.IonCardTitle> & NativeArgs & {
-
-  };
+  Args: Partial<Components.IonCardTitle> & NativeArgs & {};
   Blocks: { default: [] };
 }
 
@@ -19,5 +17,10 @@ export interface IonCardTitleSignature {
  * `<ion-card-title>`
  */
 export default class IonCardTitle extends Component<IonCardTitleSignature> {
-  <template><ion-card-title {{ionBind this.args}} ...attributes>{{yield}}</ion-card-title></template>
+  <template>
+    <ion-card-title
+      {{ionBind this.args}}
+      ...attributes
+    >{{yield}}</ion-card-title>
+  </template>
 }

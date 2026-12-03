@@ -10,15 +10,21 @@ defineCustomElement();
 
 export interface IonItemSignature {
   Element: HTMLIonItemElement;
-  Args: Partial<Components.IonItem> & NativeArgs & HrefArgs & {
-    [event: `on${string}`]: ((event: CustomEvent) => void) | undefined;
-  };
+  Args: Partial<Components.IonItem> &
+    NativeArgs &
+    HrefArgs & {
+      [event: `on${string}`]: ((event: CustomEvent) => void) | undefined;
+    };
   Blocks: { default: [] };
 }
 
 /** `<ion-item>` with `@routerLink` / `@route` support (@ionic/react `createRoutingComponent`). */
 export default class IonItem extends RoutingComponent<IonItemSignature> {
   <template>
-    <ion-item ...attributes {{ionBind this.bound}} {{on "click" this.onClick}}>{{yield}}</ion-item>
+    <ion-item
+      ...attributes
+      {{ionBind this.bound}}
+      {{on "click" this.onClick}}
+    >{{yield}}</ion-item>
   </template>
 }

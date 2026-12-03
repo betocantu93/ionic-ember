@@ -9,10 +9,14 @@ defineCustomElement();
 
 export interface IonSegmentButtonSignature {
   Element: HTMLIonSegmentButtonElement;
-  Args: Partial<Components.IonSegmentButton> & NativeArgs & {
-    /** Two-way binding: called with `event.detail.value` on `ionChange` events dispatched by this element. */
-    onUpdate?: (value: Components.IonSegmentButton['value'], event: CustomEvent) => void;
-  };
+  Args: Partial<Components.IonSegmentButton> &
+    NativeArgs & {
+      /** Two-way binding: called with `event.detail.value` on `ionChange` events dispatched by this element. */
+      onUpdate?: (
+        value: Components.IonSegmentButton['value'],
+        event: CustomEvent,
+      ) => void;
+    };
   Blocks: { default: [] };
 }
 
@@ -22,5 +26,10 @@ const MODEL = { prop: 'value', event: 'ionChange' } as const;
  * `<ion-segment-button>`
  */
 export default class IonSegmentButton extends Component<IonSegmentButtonSignature> {
-  <template><ion-segment-button {{ionBind this.args model=MODEL}} ...attributes>{{yield}}</ion-segment-button></template>
+  <template>
+    <ion-segment-button
+      {{ionBind this.args model=MODEL}}
+      ...attributes
+    >{{yield}}</ion-segment-button>
+  </template>
 }

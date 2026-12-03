@@ -9,9 +9,7 @@ defineCustomElement();
 
 export interface IonChipSignature {
   Element: HTMLIonChipElement;
-  Args: Partial<Components.IonChip> & NativeArgs & {
-
-  };
+  Args: Partial<Components.IonChip> & NativeArgs & {};
   Blocks: { default: [] };
 }
 
@@ -19,5 +17,7 @@ export interface IonChipSignature {
  * `<ion-chip>`
  */
 export default class IonChip extends Component<IonChipSignature> {
-  <template><ion-chip {{ionBind this.args}} ...attributes>{{yield}}</ion-chip></template>
+  <template>
+    <ion-chip {{ionBind this.args}} ...attributes>{{yield}}</ion-chip>
+  </template>
 }

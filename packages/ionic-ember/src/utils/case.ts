@@ -7,7 +7,8 @@ export function camelToDashCase(str: string): string {
 export function eventNameForArg(key: string): string | null {
   if (key.length < 3 || !key.startsWith('on')) return null;
   const third = key[2]!;
-  if (third !== third.toUpperCase() || third === third.toLowerCase()) return null;
+  if (third !== third.toUpperCase() || third === third.toLowerCase())
+    return null;
   const rest = key.substring(2);
   return rest[0]!.toLowerCase() + rest.substring(1);
 }

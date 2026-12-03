@@ -9,9 +9,7 @@ defineCustomElement();
 
 export interface IonSpinnerSignature {
   Element: HTMLIonSpinnerElement;
-  Args: Partial<Components.IonSpinner> & NativeArgs & {
-
-  };
+  Args: Partial<Components.IonSpinner> & NativeArgs & {};
   Blocks: { default: [] };
 }
 
@@ -19,5 +17,7 @@ export interface IonSpinnerSignature {
  * `<ion-spinner>`
  */
 export default class IonSpinner extends Component<IonSpinnerSignature> {
-  <template><ion-spinner {{ionBind this.args}} ...attributes>{{yield}}</ion-spinner></template>
+  <template>
+    <ion-spinner {{ionBind this.args}} ...attributes>{{yield}}</ion-spinner>
+  </template>
 }

@@ -9,9 +9,7 @@ defineCustomElement();
 
 export interface IonSelectModalSignature {
   Element: HTMLIonSelectModalElement;
-  Args: Partial<Components.IonSelectModal> & NativeArgs & {
-
-  };
+  Args: Partial<Components.IonSelectModal> & NativeArgs & {};
   Blocks: { default: [] };
 }
 
@@ -19,5 +17,10 @@ export interface IonSelectModalSignature {
  * `<ion-select-modal>`
  */
 export default class IonSelectModal extends Component<IonSelectModalSignature> {
-  <template><ion-select-modal {{ionBind this.args}} ...attributes>{{yield}}</ion-select-modal></template>
+  <template>
+    <ion-select-modal
+      {{ionBind this.args}}
+      ...attributes
+    >{{yield}}</ion-select-modal>
+  </template>
 }

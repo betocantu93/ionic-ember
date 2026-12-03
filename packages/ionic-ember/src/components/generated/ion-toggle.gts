@@ -9,16 +9,32 @@ defineCustomElement();
 
 export interface IonToggleSignature {
   Element: HTMLIonToggleElement;
-  Args: Partial<Components.IonToggle> & NativeArgs & {
-    /** Emitted when the toggle loses focus. */
-    onIonBlur?: (event: CustomEvent<HTMLIonToggleElementEventMap['ionBlur']> & { target: HTMLIonToggleElement }) => void;
-    /** Emitted when the user switches the toggle on or off.  This event will not emit when programmatically setting the `checked` property. */
-    onIonChange?: (event: CustomEvent<HTMLIonToggleElementEventMap['ionChange']> & { target: HTMLIonToggleElement }) => void;
-    /** Emitted when the toggle has focus. */
-    onIonFocus?: (event: CustomEvent<HTMLIonToggleElementEventMap['ionFocus']> & { target: HTMLIonToggleElement }) => void;
-    /** Two-way binding: called with `event.detail.checked` on `ionChange` events dispatched by this element. */
-    onUpdate?: (value: Components.IonToggle['checked'], event: CustomEvent) => void;
-  };
+  Args: Partial<Components.IonToggle> &
+    NativeArgs & {
+      /** Emitted when the toggle loses focus. */
+      onIonBlur?: (
+        event: CustomEvent<HTMLIonToggleElementEventMap['ionBlur']> & {
+          target: HTMLIonToggleElement;
+        },
+      ) => void;
+      /** Emitted when the user switches the toggle on or off.  This event will not emit when programmatically setting the `checked` property. */
+      onIonChange?: (
+        event: CustomEvent<HTMLIonToggleElementEventMap['ionChange']> & {
+          target: HTMLIonToggleElement;
+        },
+      ) => void;
+      /** Emitted when the toggle has focus. */
+      onIonFocus?: (
+        event: CustomEvent<HTMLIonToggleElementEventMap['ionFocus']> & {
+          target: HTMLIonToggleElement;
+        },
+      ) => void;
+      /** Two-way binding: called with `event.detail.checked` on `ionChange` events dispatched by this element. */
+      onUpdate?: (
+        value: Components.IonToggle['checked'],
+        event: CustomEvent,
+      ) => void;
+    };
   Blocks: { default: [] };
 }
 
@@ -28,5 +44,10 @@ const MODEL = { prop: 'checked', event: 'ionChange' } as const;
  * `<ion-toggle>`
  */
 export default class IonToggle extends Component<IonToggleSignature> {
-  <template><ion-toggle {{ionBind this.args model=MODEL}} ...attributes>{{yield}}</ion-toggle></template>
+  <template>
+    <ion-toggle
+      {{ionBind this.args model=MODEL}}
+      ...attributes
+    >{{yield}}</ion-toggle>
+  </template>
 }

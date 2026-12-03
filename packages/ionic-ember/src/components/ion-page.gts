@@ -17,7 +17,12 @@ export interface IonPageSignature {
   Blocks: { default: [] };
 }
 
-const EVENTS = ['ionViewWillEnter', 'ionViewDidEnter', 'ionViewWillLeave', 'ionViewDidLeave'] as const;
+const EVENTS = [
+  'ionViewWillEnter',
+  'ionViewDidEnter',
+  'ionViewWillLeave',
+  'ionViewDidLeave',
+] as const;
 const ARG = {
   ionViewWillEnter: 'onIonViewWillEnter',
   ionViewDidEnter: 'onIonViewDidEnter',
@@ -66,6 +71,11 @@ export default class IonPage extends Component<IonPageSignature> {
   });
 
   <template>
-    <div class="ion-page" {{this.register}} {{this.setup @class}} ...attributes>{{yield}}</div>
+    <div
+      class="ion-page"
+      {{this.register}}
+      {{this.setup @class}}
+      ...attributes
+    >{{yield}}</div>
   </template>
 }

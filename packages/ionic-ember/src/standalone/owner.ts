@@ -1,5 +1,11 @@
 import { setOwner } from '@ember/owner';
-import { associateDestroyableChild, destroy, isDestroyed, isDestroying, registerDestructor } from '@ember/destroyable';
+import {
+  associateDestroyableChild,
+  destroy,
+  isDestroyed,
+  isDestroying,
+  registerDestructor,
+} from '@ember/destroyable';
 
 type Factory = new (owner: IonicOwner) => object;
 
@@ -10,8 +16,14 @@ export interface IonicOwnerOptions {
 
 export interface IonicOwner {
   lookup(fullName: string): unknown;
-  register(fullName: string, value: object | Factory, options?: { instantiate?: boolean }): void;
-  factoryFor(fullName: string): { class: unknown; create(props?: object): unknown } | undefined;
+  register(
+    fullName: string,
+    value: object | Factory,
+    options?: { instantiate?: boolean },
+  ): void;
+  factoryFor(
+    fullName: string,
+  ): { class: unknown; create(props?: object): unknown } | undefined;
   hasRegistration(fullName: string): boolean;
   destroy(): void;
   readonly isDestroyed: boolean;
@@ -47,7 +59,11 @@ class StandaloneOwner implements IonicOwner {
     return isDestroying(this) || isDestroyed(this);
   }
 
-  register(fullName: string, value: object | Factory, options: { instantiate?: boolean } = {}): void {
+  register(
+    fullName: string,
+    value: object | Factory,
+    options: { instantiate?: boolean } = {},
+  ): void {
     const instantiate = options.instantiate ?? typeof value === 'function';
     this.registrations.set(fullName, { value, instantiate });
     this.instances.delete(fullName);

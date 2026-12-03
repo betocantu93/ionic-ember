@@ -9,16 +9,33 @@ defineCustomElement();
 
 export interface IonReorderGroupSignature {
   Element: HTMLIonReorderGroupElement;
-  Args: Partial<Components.IonReorderGroup> & NativeArgs & {
-    /** Event that needs to be listened to in order to complete the reorder action. */
-    onIonItemReorder?: (event: CustomEvent<HTMLIonReorderGroupElementEventMap['ionItemReorder']> & { target: HTMLIonReorderGroupElement }) => void;
-    /** Event that is emitted when the reorder gesture ends. The from and to properties are always available, regardless of if the reorder gesture moved the item. If the item did not change from its start position, the from and to properties will be the same. Once the event has been emitted, the `complete()` method then needs to be called in order to finalize the reorder action. */
-    onIonReorderEnd?: (event: CustomEvent<HTMLIonReorderGroupElementEventMap['ionReorderEnd']> & { target: HTMLIonReorderGroupElement }) => void;
-    /** Event that is emitted as the reorder gesture moves. */
-    onIonReorderMove?: (event: CustomEvent<HTMLIonReorderGroupElementEventMap['ionReorderMove']> & { target: HTMLIonReorderGroupElement }) => void;
-    /** Event that is emitted when the reorder gesture starts. */
-    onIonReorderStart?: (event: CustomEvent<HTMLIonReorderGroupElementEventMap['ionReorderStart']> & { target: HTMLIonReorderGroupElement }) => void;
-  };
+  Args: Partial<Components.IonReorderGroup> &
+    NativeArgs & {
+      /** Event that needs to be listened to in order to complete the reorder action. */
+      onIonItemReorder?: (
+        event: CustomEvent<
+          HTMLIonReorderGroupElementEventMap['ionItemReorder']
+        > & { target: HTMLIonReorderGroupElement },
+      ) => void;
+      /** Event that is emitted when the reorder gesture ends. The from and to properties are always available, regardless of if the reorder gesture moved the item. If the item did not change from its start position, the from and to properties will be the same. Once the event has been emitted, the `complete()` method then needs to be called in order to finalize the reorder action. */
+      onIonReorderEnd?: (
+        event: CustomEvent<
+          HTMLIonReorderGroupElementEventMap['ionReorderEnd']
+        > & { target: HTMLIonReorderGroupElement },
+      ) => void;
+      /** Event that is emitted as the reorder gesture moves. */
+      onIonReorderMove?: (
+        event: CustomEvent<
+          HTMLIonReorderGroupElementEventMap['ionReorderMove']
+        > & { target: HTMLIonReorderGroupElement },
+      ) => void;
+      /** Event that is emitted when the reorder gesture starts. */
+      onIonReorderStart?: (
+        event: CustomEvent<
+          HTMLIonReorderGroupElementEventMap['ionReorderStart']
+        > & { target: HTMLIonReorderGroupElement },
+      ) => void;
+    };
   Blocks: { default: [] };
 }
 
@@ -26,5 +43,10 @@ export interface IonReorderGroupSignature {
  * `<ion-reorder-group>`
  */
 export default class IonReorderGroup extends Component<IonReorderGroupSignature> {
-  <template><ion-reorder-group {{ionBind this.args}} ...attributes>{{yield}}</ion-reorder-group></template>
+  <template>
+    <ion-reorder-group
+      {{ionBind this.args}}
+      ...attributes
+    >{{yield}}</ion-reorder-group>
+  </template>
 }

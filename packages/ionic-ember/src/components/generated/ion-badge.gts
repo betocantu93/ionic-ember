@@ -9,9 +9,7 @@ defineCustomElement();
 
 export interface IonBadgeSignature {
   Element: HTMLIonBadgeElement;
-  Args: Partial<Components.IonBadge> & NativeArgs & {
-
-  };
+  Args: Partial<Components.IonBadge> & NativeArgs & {};
   Blocks: { default: [] };
 }
 
@@ -19,5 +17,7 @@ export interface IonBadgeSignature {
  * `<ion-badge>`
  */
 export default class IonBadge extends Component<IonBadgeSignature> {
-  <template><ion-badge {{ionBind this.args}} ...attributes>{{yield}}</ion-badge></template>
+  <template>
+    <ion-badge {{ionBind this.args}} ...attributes>{{yield}}</ion-badge>
+  </template>
 }

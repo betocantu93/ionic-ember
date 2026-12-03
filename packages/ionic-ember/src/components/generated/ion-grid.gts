@@ -9,9 +9,7 @@ defineCustomElement();
 
 export interface IonGridSignature {
   Element: HTMLIonGridElement;
-  Args: Partial<Components.IonGrid> & NativeArgs & {
-
-  };
+  Args: Partial<Components.IonGrid> & NativeArgs & {};
   Blocks: { default: [] };
 }
 
@@ -19,5 +17,7 @@ export interface IonGridSignature {
  * `<ion-grid>`
  */
 export default class IonGrid extends Component<IonGridSignature> {
-  <template><ion-grid {{ionBind this.args}} ...attributes>{{yield}}</ion-grid></template>
+  <template>
+    <ion-grid {{ionBind this.args}} ...attributes>{{yield}}</ion-grid>
+  </template>
 }

@@ -9,10 +9,15 @@ defineCustomElement();
 
 export interface IonItemSlidingSignature {
   Element: HTMLIonItemSlidingElement;
-  Args: Partial<Components.IonItemSliding> & NativeArgs & {
-    /** Emitted when the sliding position changes. */
-    onIonDrag?: (event: CustomEvent<HTMLIonItemSlidingElementEventMap['ionDrag']> & { target: HTMLIonItemSlidingElement }) => void;
-  };
+  Args: Partial<Components.IonItemSliding> &
+    NativeArgs & {
+      /** Emitted when the sliding position changes. */
+      onIonDrag?: (
+        event: CustomEvent<HTMLIonItemSlidingElementEventMap['ionDrag']> & {
+          target: HTMLIonItemSlidingElement;
+        },
+      ) => void;
+    };
   Blocks: { default: [] };
 }
 
@@ -20,5 +25,10 @@ export interface IonItemSlidingSignature {
  * `<ion-item-sliding>`
  */
 export default class IonItemSliding extends Component<IonItemSlidingSignature> {
-  <template><ion-item-sliding {{ionBind this.args}} ...attributes>{{yield}}</ion-item-sliding></template>
+  <template>
+    <ion-item-sliding
+      {{ionBind this.args}}
+      ...attributes
+    >{{yield}}</ion-item-sliding>
+  </template>
 }

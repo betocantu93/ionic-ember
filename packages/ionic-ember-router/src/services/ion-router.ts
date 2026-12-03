@@ -1,0 +1,803 @@
+/**
+ * `service:ion-router`: the Ionic side of the Ember router (DESIGN 9.6). It listens to `RouterService`, records
+ * every navigation in a `LocationHistory` (port of @ionic/vue-router), keeps one view stack per `IonRouterOutlet`,
+ * and runs the page transitions. It also implements the navigation contract of `ionic-ember` (`NavContextState`),
+ * so `IonButton @routerLink`, `IonBackButton`, `IonTabs` and `useIonRouter` work through it.
+ *
+ * Sources: `IONIC/packages/vue-router/src/router.ts` (navigation), `IONIC/packages/vue/src/components/IonRouterOutlet.ts`
+ * (`setupViewItem`, `handlePageTransition`, swipe back), `IONIC/packages/react-router/src/ReactRouter/StackManager.tsx`
+ * (root navigation, out-of-scope outlets).
+ */
+import Service, { service } from '@ember/service';
+import { getOwner } from '@ember/owner';
+import type Owner from '@ember/owner';
+import { tracked } from '@glimmer/tracking';
+import { next, schedule } from '@ember/runloop';
+import { buildWaiter } from '@ember/test-waiters';
+import type RouterService from '@ember/routing/router-service';
+import type Transition from '@ember/routing/transition';
+import { setNavContext } from 'ionic-ember';
+import type {
+  AnimationBuilder,
+  IonRouterApi,
+  NavContextState,
+  PageRegistration,
+  RouteAction,
+  RouteInfo,
+  RouteTarget,
+  RouterDirection,
+  RouterOptions,
+} from 'ionic-ember';
+import {
+  canGoBack,
+  createHistoryState,
+  handleHistoryChange,
+  planChangeTab,
+  planNavigateBack,
+  planResetTab,
+  setCurrentTab,
+  type HistoryState,
+  type NavigationPlan,
+} from '../core/history-change.ts';
+import {
+  splitUrl,
+  type ResolvedLevel,
+  type RouteDirection,
+  type RouteParams,
+} from '../core/route-info.ts';
+import { ViewStacks } from '../core/view-stacks.ts';
+import { ViewItem, viewKey } from '../core/view-item.ts';
+import {
+  hidePage,
+  isViewVisible,
+  lifecycle,
+  showPage,
+  transitionPages,
+  type RouterOutletLike,
+} from '../core/transition.ts';
+import type { HistoryAdapter } from '../history/adapter.ts';
+import { BrowserHistoryAdapter } from '../history/browser.ts';
+import { MemoryHistoryAdapter } from '../history/memory.ts';
+import { isReplace, locationType } from '../private/ember.ts';
+import { LookupRouteSource, chainOf, ownParams } from '../sources/lookup.ts';
+import type { EmberRouteInfoLike, RouteSource } from '../sources/source.ts';
+import IonRouterOutlet from '../components/ion-router-outlet.gts';
+
+/** `parentKey` of an outlet that renders the first level under `application`. */
+export const ROOT_PARENT = 'application';
+const MARKER_ATTR = 'data-ion-view';
+
+export interface OutletOptions {
+  /** Overrides the parent detection: render the children of this route name. */
+  parentRoute?: () => string | undefined;
+  animation?: () => AnimationBuilder | undefined;
+}
+
+/** One rendered `IonRouterOutlet`. */
+export class OutletRegistration {
+  readonly id: string;
+  readonly options: OutletOptions;
+  el: RouterOutletLike | undefined;
+  /** Key of the view this outlet is rendered in (`ROOT_PARENT` for the root outlet); known once connected. */
+  parentKey: string | undefined;
+  /** The view this outlet shows now. */
+  activeViewId: string | undefined;
+  /** The view the current navigation shows in this outlet. */
+  enteringViewId: string | undefined;
+  /** The outlet's parent view left; its active page got will/did-leave already. */
+  leftWithParent = false;
+  pendingTransition = false;
+
+  constructor(id: string, options: OutletOptions) {
+    this.id = id;
+    this.options = options;
+  }
+}
+
+export interface IonRouterSetupOptions {
+  source?: RouteSource;
+  history?: HistoryAdapter;
+}
+
+let outletCounter = 0;
+
+/** Lets `settled()` wait for page transitions (commit animations, the first page's reveal frame). */
+const waiter = buildWaiter('ionic-ember-router:page-transition');
+
+export default class IonRouterService extends Service implements IonRouterApi {
+  @service('router') declare emberRouter: RouterService;
+
+  /** The current Ionic route info (tracked). */
+  @tracked routeInfo: RouteInfo = { id: '', pathname: '', search: '' };
+
+  readonly state: HistoryState = createHistoryState();
+  readonly viewStacks: ViewStacks;
+  history!: HistoryAdapter;
+  source!: RouteSource;
+
+  #staged: RouteParams | undefined;
+  #levels: ResolvedLevel[] = [];
+  #outlets = new Map<string, OutletRegistration>();
+  #views = new Map<string, ViewItem>();
+  #transitionCount = 0;
+  #skipTransition = false;
+  #swipe: { entering: ViewItem; leaving: ViewItem } | undefined;
+  #configured = false;
+  #started = false;
+  #onWillChange = (transition: Transition) => this.#routeWillChange(transition);
+  #onDidChange = (transition: Transition) => this.#routeDidChange(transition);
+  #onHardwareBack = (event: Event) => {
+    (
+      event as CustomEvent<{
+        register(priority: number, handler: (next: () => void) => void): void;
+      }>
+    ).detail.register(0, (processNextHandler) => {
+      this.nativeBack();
+      processNextHandler();
+    });
+  };
+
+  constructor(owner: Owner) {
+    super(owner);
+    this.viewStacks = new ViewStacks((pathname) => this.#resolveKeys(pathname));
+  }
+
+  /** Called by `setupIonicRouter` (once): history adapter, route source, listeners, nav context. */
+  configure(options: IonRouterSetupOptions = {}): void {
+    if (this.#configured) return;
+    this.#configured = true;
+    const owner = getOwner(this) as Owner;
+    this.source =
+      options.source ??
+      new LookupRouteSource(owner, (name, models) =>
+        this.emberRouter.urlFor(name, ...models),
+      );
+    this.history = options.history ?? this.#defaultHistory(owner);
+    this.emberRouter.on('routeWillChange', this.#onWillChange);
+    this.emberRouter.on('routeDidChange', this.#onDidChange);
+    if (typeof document !== 'undefined')
+      document.addEventListener('ionBackButton', this.#onHardwareBack);
+    setNavContext(owner, this.navContext);
+    // The first transition may have finished before anything looked this service up.
+    if (this.emberRouter.currentRoute) this.#routeDidChange(undefined);
+  }
+
+  willDestroy(): void {
+    super.willDestroy();
+    if (!this.#configured) return;
+    this.emberRouter.off('routeWillChange', this.#onWillChange);
+    this.emberRouter.off('routeDidChange', this.#onDidChange);
+    if (typeof document !== 'undefined')
+      document.removeEventListener('ionBackButton', this.#onHardwareBack);
+    setNavContext(getOwner(this) as Owner, undefined);
+  }
+
+  #defaultHistory(owner: Owner): HistoryAdapter {
+    const main = owner.lookup('router:main');
+    if (locationType(main) === 'none' || typeof window === 'undefined') {
+      return new MemoryHistoryAdapter((url) => {
+        void this.emberRouter.transitionTo(url);
+      });
+    }
+    return new BrowserHistoryAdapter(window.history);
+  }
+
+  // -------------------------------------------------------------------------------------------------------------
+  // IonRouterApi (@ionic/react's UseIonRouterResult + @ionic/vue's additions)
+  // -------------------------------------------------------------------------------------------------------------
+
+  push = (
+    to: string | RouteTarget,
+    direction: RouterDirection | 'none' = 'forward',
+    action: RouteAction = 'push',
+    options?: RouterOptions,
+    animation?: AnimationBuilder,
+  ): void => {
+    this.#navigate(this.#url(to), direction, action, animation, options);
+  };
+
+  /** Vue: `navigate(location, 'none', 'replace')`. */
+  replace = (to: string | RouteTarget, animation?: AnimationBuilder): void => {
+    this.#navigate(this.#url(to), 'none', 'replace', animation);
+  };
+
+  navigate = (
+    to: string | RouteTarget,
+    direction: RouterDirection | 'none' = 'forward',
+    action: RouteAction = 'push',
+    animation?: AnimationBuilder,
+  ): void => {
+    this.#navigate(this.#url(to), direction, action, animation);
+  };
+
+  goBack = (animation?: AnimationBuilder): void => {
+    this.#navigateBack(undefined, animation);
+  };
+
+  back = (animation?: AnimationBuilder): void => {
+    this.#navigateBack(undefined, animation);
+  };
+
+  /** Vue's `goForward`. */
+  forward = (animation?: AnimationBuilder): void => {
+    this.#staged = {
+      routeAction: 'push',
+      routeDirection: 'forward',
+      routeAnimation: animation,
+    };
+    this.history.go(1);
+  };
+
+  /** React's `handleNavigateRoot`: a replace with direction root; every other view is unmounted. */
+  navigateRoot = (
+    to: string | RouteTarget,
+    animation?: AnimationBuilder,
+  ): void => {
+    this.#navigate(this.#url(to), 'root', 'replace', animation);
+  };
+
+  canGoBack = (deep = 1): boolean => canGoBack(this.state, deep);
+
+  /** The browser's back, for the hardware back button. */
+  nativeBack = (): void => {
+    this.history.go(-1);
+  };
+
+  // -------------------------------------------------------------------------------------------------------------
+  // NavContextState for ionic-ember
+  // -------------------------------------------------------------------------------------------------------------
+
+  get navContext(): NavContextState {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    const service = this;
+    return {
+      hasIonicRouter: () => true,
+      get routeInfo() {
+        return service.routeInfo;
+      },
+      navigate: (path, direction, action, animation, options, tab) =>
+        service.#navigate(
+          path,
+          direction ?? 'forward',
+          action ?? 'push',
+          animation,
+          options,
+          tab,
+        ),
+      goBack: (defaultHref, animation) =>
+        service.#navigateBack(
+          typeof defaultHref === 'string' ? defaultHref : defaultHref?.pathname,
+          animation,
+        ),
+      setCurrentTab: (tab) => service.#setCurrentTab(tab),
+      changeTab: (tab, path) =>
+        service.#run(planChangeTab(service.state, tab, path, service.#staged)),
+      resetTab: (tab, originalHref) =>
+        service.#run(planResetTab(service.state, tab, originalHref)),
+      resolveHref: (target) => service.#hrefFor(target),
+      registerIonPage: (page) => service.registerIonPage(page),
+      isInOutlet: (page) => markerFor(page) !== undefined,
+      router: service,
+      routerOutlet: IonRouterOutlet,
+    };
+  }
+
+  #url(to: string | RouteTarget): string {
+    return typeof to === 'string' ? to : this.#hrefFor(to);
+  }
+
+  /** Route name + models + query → app URL (no rootURL, no `#`), usable as `href` and for `transitionTo`. */
+  #hrefFor(target: RouteTarget): string {
+    const models = target.models ?? [];
+    const args: unknown[] = [...models];
+    if (target.query) args.push({ queryParams: target.query });
+    const url = this.emberRouter.urlFor(target.route, ...(args as []));
+    return this.#toAppUrl(url);
+  }
+
+  #toAppUrl(url: string): string {
+    let out = url.startsWith('#') ? url.slice(1) : url;
+    const root = this.emberRouter.rootURL ?? '/';
+    if (root !== '/' && out.startsWith(root))
+      out = '/' + out.slice(root.length);
+    return out;
+  }
+
+  /** Vue's `handleNavigate`: stage the Ionic params, then push or replace through Ember. */
+  #navigate(
+    path: string,
+    direction: RouteDirection,
+    action: RouteAction,
+    animation?: AnimationBuilder,
+    options?: RouterOptions,
+    tab?: string,
+  ): void {
+    const url = this.#toAppUrl(path);
+    if (url === (this.emberRouter.currentURL ?? '')) {
+      // Ember does not transition to the URL it is on: nothing would claim the params.
+      this.#staged = undefined;
+      return;
+    }
+    this.#staged = {
+      routeAction: action,
+      routeDirection: direction,
+      routeAnimation: animation,
+      routeOptions: options,
+      tab,
+    };
+    if (action === 'push') void this.emberRouter.transitionTo(url);
+    else void this.emberRouter.replaceWith(url);
+  }
+
+  #navigateBack(defaultHref?: string, animation?: AnimationBuilder): void {
+    const plan = planNavigateBack(
+      this.state,
+      defaultHref ? this.#toAppUrl(defaultHref) : undefined,
+      animation,
+    );
+    if (plan.type === 'none') this.#skipTransition = false;
+    this.#run(plan);
+  }
+
+  #run(plan: NavigationPlan): void {
+    switch (plan.type) {
+      case 'none':
+        return;
+      case 'back':
+        this.#staged = plan.params;
+        this.history.go(-1);
+        return;
+      case 'go':
+        if (plan.params) this.#staged = plan.params;
+        this.history.go(plan.delta);
+        return;
+      case 'replace':
+        this.#staged = plan.params;
+        void this.emberRouter.replaceWith(this.#toAppUrl(plan.url));
+        return;
+      case 'push':
+        this.#staged = plan.params;
+        void this.emberRouter.transitionTo(this.#toAppUrl(plan.url));
+        return;
+    }
+  }
+
+  #setCurrentTab(tab: string): void {
+    const ri = setCurrentTab(this.state, tab);
+    if (ri && ri.id === this.routeInfo.id) this.routeInfo = ri;
+  }
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Ember router events
+  // -------------------------------------------------------------------------------------------------------------
+
+  #routeWillChange(transition: Transition): void {
+    const count = ++this.#transitionCount;
+    // An aborted transition that no other transition replaces gives its staged params back (Vue:
+    // `discardStagedStateFor`). A redirect starts a new transition, which bumps the count.
+    transition.catch?.(() => {
+      next(() => {
+        if (this.isDestroying || count !== this.#transitionCount) return;
+        this.#staged = undefined;
+        (this.history as Partial<MemoryHistoryAdapter>).discardPending?.();
+        this.#cancelSwipe();
+      });
+    });
+  }
+
+  #routeDidChange(transition: Transition | undefined): void {
+    if (!this.#configured || this.isDestroying) return;
+    if (transition?.isAborted) return;
+    const to = (transition ? transition.to : this.emberRouter.currentRoute) as
+      EmberRouteInfoLike | null | undefined;
+    if (!to) return;
+    this.#started = true;
+
+    const url = this.emberRouter.currentURL ?? '';
+    const { pathname, search } = splitUrl(url);
+    const staged = this.#staged;
+    this.#staged = undefined;
+
+    const nav = this.history.read({
+      url: pathname + search,
+      replace: isReplace(transition) || staged?.routeAction === 'replace',
+    });
+
+    const params: Record<string, unknown> = {};
+    for (const info of chainOf(to)) Object.assign(params, ownParams(info));
+
+    const result = handleHistoryChange(this.state, {
+      location: { pathname, search, params, routeName: to.name },
+      staged,
+      position: nav.position,
+      action: nav.action,
+      direction: nav.direction,
+      delta: nav.delta,
+    });
+
+    if (result.type === 'redirect') {
+      this.#staged = result.params;
+      void this.emberRouter.replaceWith(result.url);
+      return;
+    }
+
+    this.#levels = this.source.resolve(to);
+    if (result.type === 'changed') this.routeInfo = result.routeInfo;
+    this.#setupOutlets();
+  }
+
+  #resolveKeys(pathname: string): string[] | undefined {
+    try {
+      const root = this.emberRouter.rootURL ?? '/';
+      const info = this.emberRouter.recognize(
+        root.replace(/\/$/, '') + pathname,
+      ) as EmberRouteInfoLike | null;
+      if (!info) return undefined;
+      return chainOf(info).map((i) => viewKey(i.name, ownParams(i)));
+    } catch {
+      return undefined;
+    }
+  }
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Outlets
+  // -------------------------------------------------------------------------------------------------------------
+
+  registerOutlet(options: OutletOptions = {}): OutletRegistration {
+    const outlet = new OutletRegistration(`outlet-${++outletCounter}`, options);
+    this.#outlets.set(outlet.id, outlet);
+    return outlet;
+  }
+
+  /** The outlet element is in the DOM: find which level it renders, then show it. */
+  connectOutlet(outlet: OutletRegistration, el: RouterOutletLike): void {
+    outlet.el = el;
+    (el as unknown as HTMLIonRouterOutletElement).swipeHandler = {
+      canStart: () => this.#canStartSwipe(outlet),
+      onStart: () => this.#onSwipeStart(outlet),
+      onEnd: (shouldContinue: boolean) =>
+        this.#onSwipeEnd(outlet, shouldContinue),
+    };
+    // After render: the parent page may register in this same render, and the stack is tracked state that this
+    // render already read.
+    schedule('afterRender', () => {
+      if (this.isDestroying || !this.#outlets.has(outlet.id)) return;
+      outlet.parentKey = this.#parentKeyOf(outlet, el);
+      if (this.#started) this.#setupViewItem(outlet);
+      if (outlet.pendingTransition) {
+        outlet.pendingTransition = false;
+        void this.#handlePageTransition(outlet);
+      }
+    });
+  }
+
+  unregisterOutlet(outlet: OutletRegistration): void {
+    this.#outlets.delete(outlet.id);
+    for (const view of this.viewStacks.getViewStack(outlet.id) ?? [])
+      this.#views.delete(view.id);
+    this.viewStacks.clear(outlet.id);
+    if (outlet.el)
+      (outlet.el as unknown as HTMLIonRouterOutletElement).swipeHandler =
+        undefined;
+  }
+
+  /** Mounted views of an outlet (tracked), for its `{{#each}}`. */
+  viewsOf(outlet: OutletRegistration): ViewItem[] {
+    return this.viewStacks.getChildrenToRender(outlet.id);
+  }
+
+  #parentKeyOf(outlet: OutletRegistration, el: HTMLElement): string {
+    const override = outlet.options.parentRoute?.();
+    if (override) return `name:${override}`;
+    let page = el.parentElement?.closest('.ion-page') as
+      HTMLElement | null | undefined;
+    while (page) {
+      const view = this.#viewForPage(page);
+      if (view) return view.key;
+      page = page.parentElement?.closest('.ion-page') as
+        HTMLElement | null | undefined;
+    }
+    return ROOT_PARENT;
+  }
+
+  /** The level an outlet renders for the current route; `undefined` when it is out of scope. */
+  #levelFor(outlet: OutletRegistration): ResolvedLevel | undefined {
+    const parent = outlet.parentKey;
+    if (parent === undefined) return undefined;
+    if (parent === ROOT_PARENT) return this.#levels[0];
+    const index = parent.startsWith('name:')
+      ? this.#levels.findIndex((l) => l.name === parent.slice(5))
+      : this.#levels.findIndex(
+          (l) => viewKey(l.name, l.paramValues) === parent,
+        );
+    return index >= 0 ? this.#levels[index + 1] : undefined;
+  }
+
+  #depthOf(outlet: OutletRegistration): number {
+    const parent = outlet.parentKey;
+    if (parent === ROOT_PARENT) return -1;
+    if (parent === undefined) return Infinity;
+    const index = this.#levels.findIndex((l) =>
+      parent.startsWith('name:')
+        ? l.name === parent.slice(5)
+        : viewKey(l.name, l.paramValues) === parent,
+    );
+    return index >= 0 ? index : Infinity;
+  }
+
+  #setupOutlets(): void {
+    const outlets = [...this.#outlets.values()]
+      .filter((o) => o.parentKey !== undefined)
+      .sort((a, b) => this.#depthOf(a) - this.#depthOf(b));
+    for (const outlet of outlets) this.#setupViewItem(outlet);
+  }
+
+  /** Port of Vue's `setupViewItem`. */
+  #setupViewItem(outlet: OutletRegistration): void {
+    const level = this.#levelFor(outlet);
+    if (!level) {
+      this.#leaveWithParent(outlet);
+      return;
+    }
+    const key = viewKey(level.name, level.paramValues);
+    let view = this.viewStacks.findViewItemByKey(key, outlet.id);
+    if (!view) {
+      view = this.viewStacks.createViewItem(outlet.id, level, this.routeInfo);
+      this.viewStacks.add(view);
+      this.#views.set(view.id, view);
+    }
+    if (view.model !== level.model) view.model = level.model;
+    outlet.enteringViewId = view.id;
+
+    if (!view.mount || !view.ionPageElement) {
+      const entering = view;
+      entering.mount = true;
+      entering.registerCallback = () => {
+        entering.registerCallback = undefined;
+        void this.#handlePageTransition(outlet);
+      };
+    } else {
+      void this.#handlePageTransition(outlet);
+    }
+  }
+
+  /** React's out-of-scope outlet: the parent view left, so the page shown here leaves too (once). */
+  #leaveWithParent(outlet: OutletRegistration): void {
+    if (outlet.leftWithParent) return;
+    const active = outlet.activeViewId
+      ? this.#views.get(outlet.activeViewId)
+      : undefined;
+    const el = active?.ionPageElement;
+    if (!el || !isViewVisible(el)) return;
+    outlet.leftWithParent = true;
+    lifecycle(el, 'ionViewWillLeave');
+    lifecycle(el, 'ionViewDidLeave');
+  }
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Pages
+  // -------------------------------------------------------------------------------------------------------------
+
+  /** `IonPage` calls this (through the nav context) once its element is in the DOM. */
+  registerIonPage(page: HTMLElement): PageRegistration | null {
+    const view = this.#viewForPage(page);
+    if (!view) return null;
+    this.viewStacks.registerIonPage(view, page);
+    if (view.registerCallback) {
+      const callback = view.registerCallback;
+      schedule('afterRender', callback);
+    }
+    return {
+      unregister: () => {
+        if (view.ionPageElement === page) {
+          view.ionPageElement = undefined;
+          view.ionRoute = false;
+        }
+      },
+    };
+  }
+
+  #viewForPage(page: HTMLElement): ViewItem | undefined {
+    const id = markerFor(page);
+    return id ? this.#views.get(id) : undefined;
+  }
+
+  async #handlePageTransition(outlet: OutletRegistration): Promise<void> {
+    const token = waiter.beginAsync();
+    try {
+      await this.#pageTransition(outlet);
+      // transitionPages reveals a first page in the next frame.
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    } finally {
+      waiter.endAsync(token);
+    }
+  }
+
+  /** Port of Vue's `handlePageTransition`, with React's root navigation. */
+  async #pageTransition(outlet: OutletRegistration): Promise<void> {
+    const outletEl = outlet.el;
+    if (!outletEl || outlet.parentKey === undefined) {
+      outlet.pendingTransition = true;
+      return;
+    }
+    const routeInfo = this.routeInfo;
+    const entering = outlet.enteringViewId
+      ? this.#views.get(outlet.enteringViewId)
+      : undefined;
+    if (!entering) return;
+    let leaving = outlet.activeViewId
+      ? this.#views.get(outlet.activeViewId)
+      : undefined;
+    if (leaving && (!leaving.mount || !leaving.ionPageElement))
+      leaving = undefined;
+    leaving ??= this.viewStacks.findLeavingViewItemByRouteInfo(
+      routeInfo,
+      outlet.id,
+    );
+
+    if (entering === leaving) {
+      if (outlet.leftWithParent && entering.ionPageElement) {
+        lifecycle(entering.ionPageElement, 'ionViewWillEnter');
+        lifecycle(entering.ionPageElement, 'ionViewDidEnter');
+      }
+      outlet.leftWithParent = false;
+      outlet.activeViewId = entering.id;
+      return;
+    }
+
+    const enteringEl = entering.ionPageElement;
+    if (!enteringEl) {
+      // Its IonPage has not registered yet; `registerCallback` runs this again.
+      if (entering.mount && !entering.registerCallback) {
+        console.warn(
+          `[ionic-ember-router] The view for route "${entering.level.name}" does not have an IonPage as the root ` +
+            'element of its template. Wrap the route template in <IonPage> so transitions work.',
+        );
+      }
+      return;
+    }
+
+    outlet.leftWithParent = false;
+    let leavingEl = leaving?.ionPageElement;
+    const isRoot = routeInfo.routeDirection === 'root';
+    if (isRoot) {
+      this.#unmountAllBut(outlet, entering);
+      leaving = undefined;
+      leavingEl = undefined;
+    }
+
+    if (leavingEl && isViewVisible(enteringEl) && !isViewVisible(leavingEl)) {
+      outlet.activeViewId = entering.id;
+      return;
+    }
+
+    outlet.activeViewId = entering.id;
+    const skipCommit = this.#skipTransition;
+    this.#skipTransition = false;
+    this.#swipe = undefined;
+    if (!leavingEl) showPage(enteringEl);
+
+    await transitionPages(outletEl, enteringEl, leavingEl, {
+      direction: routeInfo.routeDirection,
+      showGoBack: !!routeInfo.pushedByRoute,
+      animationBuilder:
+        routeInfo.routeAnimation ?? outlet.options.animation?.(),
+      skipCommit,
+    });
+
+    if (leaving && leaving !== entering) {
+      this.viewStacks.cleanupAfterTransition(
+        outlet.id,
+        entering,
+        leaving,
+        routeInfo,
+      );
+    }
+  }
+
+  /** React's `handleRootNavigation`: visible pages get will/did-leave, every other view is unmounted. */
+  #unmountAllBut(outlet: OutletRegistration, entering: ViewItem): void {
+    for (const view of this.viewStacks.getViewStack(outlet.id) ?? []) {
+      if (view === entering) continue;
+      const el = view.ionPageElement;
+      if (el && isViewVisible(el)) {
+        lifecycle(el, 'ionViewWillLeave');
+        lifecycle(el, 'ionViewDidLeave');
+      }
+      view.reset();
+    }
+  }
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Swipe back (DESIGN 9.7)
+  // -------------------------------------------------------------------------------------------------------------
+
+  #swipeTarget(
+    outlet: OutletRegistration,
+  ): { entering: ViewItem; leaving: ViewItem } | undefined {
+    const stack = this.viewStacks.getViewStack(outlet.id);
+    if (!stack || stack.length <= 1) return undefined;
+    const pushedBy = this.routeInfo.pushedByRoute;
+    if (!pushedBy) return undefined;
+    const entering = this.viewStacks.findViewItemByPathname(
+      pushedBy,
+      outlet.id,
+    );
+    const leaving = outlet.activeViewId
+      ? this.#views.get(outlet.activeViewId)
+      : undefined;
+    if (
+      !entering?.mount ||
+      !entering.ionPageElement ||
+      !leaving?.ionPageElement ||
+      entering === leaving
+    ) {
+      return undefined;
+    }
+    return { entering, leaving };
+  }
+
+  #canStartSwipe(outlet: OutletRegistration): boolean {
+    return !this.#skipTransition && this.#swipeTarget(outlet) !== undefined;
+  }
+
+  #onSwipeStart(outlet: OutletRegistration): void {
+    const target = this.#swipeTarget(outlet);
+    if (!target || !outlet.el) return;
+    this.#swipe = target;
+    void transitionPages(
+      outlet.el,
+      target.entering.ionPageElement!,
+      target.leaving.ionPageElement,
+      {
+        direction: 'back',
+        showGoBack: canGoBack(this.state, 2),
+        progressAnimation: true,
+        animationBuilder:
+          this.routeInfo.routeAnimation ?? outlet.options.animation?.(),
+      },
+    );
+  }
+
+  #onSwipeEnd(_outlet: OutletRegistration, shouldContinue: boolean): void {
+    if (shouldContinue) {
+      this.#skipTransition = true;
+      this.#navigateBack();
+      return;
+    }
+    const el = this.#swipe?.entering.ionPageElement;
+    if (el) hidePage(el);
+    this.#swipe = undefined;
+  }
+
+  /** A swipe completed in the DOM but Ember aborted the transition: show the page we left again. */
+  #cancelSwipe(): void {
+    if (!this.#skipTransition || !this.#swipe) return;
+    this.#skipTransition = false;
+    const { entering, leaving } = this.#swipe;
+    this.#swipe = undefined;
+    if (entering.ionPageElement) hidePage(entering.ionPageElement);
+    if (leaving.ionPageElement) showPage(leaving.ionPageElement);
+  }
+}
+
+/** The id of the `data-ion-view` marker rendered right before a page in an outlet. */
+function markerFor(page: HTMLElement): string | undefined {
+  if (page.parentElement?.tagName !== 'ION-ROUTER-OUTLET') return undefined;
+  for (
+    let el = page.previousElementSibling;
+    el;
+    el = el.previousElementSibling
+  ) {
+    const id = el.getAttribute(MARKER_ATTR);
+    if (id !== null) return id;
+    if (el.classList.contains('ion-page')) return undefined;
+  }
+  return undefined;
+}
+
+declare module '@ember/service' {
+  interface Registry {
+    'ion-router': IonRouterService;
+  }
+}

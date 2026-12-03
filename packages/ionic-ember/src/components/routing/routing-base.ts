@@ -19,7 +19,9 @@ const ROUTING_ARGS = new Set([
  * Shared logic of @ionic/react's `createRoutingComponent`: `@routerLink` (or Ember's `@route`) becomes the element's
  * `href`, and a plain click navigates through the Ionic router instead of reloading the page.
  */
-export default class RoutingComponent<S extends { Args: HrefArgs }> extends Component<S> {
+export default class RoutingComponent<
+  S extends { Args: HrefArgs },
+> extends Component<S> {
   /** Args forwarded to the element through `ionBind` (everything but the routing args, plus the computed href). */
   get bound(): Record<string, unknown> {
     const out: Record<string, unknown> = {};
@@ -57,6 +59,12 @@ export default class RoutingComponent<S extends { Args: HrefArgs }> extends Comp
     if (event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
     const a = this.args as HrefArgs;
-    getNavContext(this).navigate(target, a.routerDirection, undefined, a.routerAnimation, a.routerOptions);
+    getNavContext(this).navigate(
+      target,
+      a.routerDirection,
+      undefined,
+      a.routerAnimation,
+      a.routerOptions,
+    );
   }
 }

@@ -9,10 +9,15 @@ defineCustomElement();
 
 export interface IonSegmentViewSignature {
   Element: HTMLIonSegmentViewElement;
-  Args: Partial<Components.IonSegmentView> & NativeArgs & {
-    /** Emitted when the segment view is scrolled. */
-    onIonSegmentViewScroll?: (event: CustomEvent<HTMLIonSegmentViewElementEventMap['ionSegmentViewScroll']> & { target: HTMLIonSegmentViewElement }) => void;
-  };
+  Args: Partial<Components.IonSegmentView> &
+    NativeArgs & {
+      /** Emitted when the segment view is scrolled. */
+      onIonSegmentViewScroll?: (
+        event: CustomEvent<
+          HTMLIonSegmentViewElementEventMap['ionSegmentViewScroll']
+        > & { target: HTMLIonSegmentViewElement },
+      ) => void;
+    };
   Blocks: { default: [] };
 }
 
@@ -20,5 +25,10 @@ export interface IonSegmentViewSignature {
  * `<ion-segment-view>`
  */
 export default class IonSegmentView extends Component<IonSegmentViewSignature> {
-  <template><ion-segment-view {{ionBind this.args}} ...attributes>{{yield}}</ion-segment-view></template>
+  <template>
+    <ion-segment-view
+      {{ionBind this.args}}
+      ...attributes
+    >{{yield}}</ion-segment-view>
+  </template>
 }

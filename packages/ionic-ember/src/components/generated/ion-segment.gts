@@ -9,12 +9,20 @@ defineCustomElement();
 
 export interface IonSegmentSignature {
   Element: HTMLIonSegmentElement;
-  Args: Partial<Components.IonSegment> & NativeArgs & {
-    /** Emitted when the value property has changed and any dragging pointer has been released from `ion-segment`.  This event will not emit when programmatically setting the `value` property. */
-    onIonChange?: (event: CustomEvent<HTMLIonSegmentElementEventMap['ionChange']> & { target: HTMLIonSegmentElement }) => void;
-    /** Two-way binding: called with `event.detail.value` on `ionChange` events dispatched by this element. */
-    onUpdate?: (value: Components.IonSegment['value'], event: CustomEvent) => void;
-  };
+  Args: Partial<Components.IonSegment> &
+    NativeArgs & {
+      /** Emitted when the value property has changed and any dragging pointer has been released from `ion-segment`.  This event will not emit when programmatically setting the `value` property. */
+      onIonChange?: (
+        event: CustomEvent<HTMLIonSegmentElementEventMap['ionChange']> & {
+          target: HTMLIonSegmentElement;
+        },
+      ) => void;
+      /** Two-way binding: called with `event.detail.value` on `ionChange` events dispatched by this element. */
+      onUpdate?: (
+        value: Components.IonSegment['value'],
+        event: CustomEvent,
+      ) => void;
+    };
   Blocks: { default: [] };
 }
 
@@ -24,5 +32,10 @@ const MODEL = { prop: 'value', event: 'ionChange' } as const;
  * `<ion-segment>`
  */
 export default class IonSegment extends Component<IonSegmentSignature> {
-  <template><ion-segment {{ionBind this.args model=MODEL}} ...attributes>{{yield}}</ion-segment></template>
+  <template>
+    <ion-segment
+      {{ionBind this.args model=MODEL}}
+      ...attributes
+    >{{yield}}</ion-segment>
+  </template>
 }

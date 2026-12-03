@@ -1,5 +1,10 @@
 // Setup and platform
-export { setupIonicEmber, getConfig, isPlatform, getPlatforms } from './setup.ts';
+export {
+  setupIonicEmber,
+  getConfig,
+  isPlatform,
+  getPlatforms,
+} from './setup.ts';
 export * from './core-reexports.ts';
 export type { NativeArgs } from './types.ts';
 
@@ -20,9 +25,30 @@ export { default as IonRouterLink } from './components/routing/ion-router-link.g
 export { default as IonBreadcrumb } from './components/routing/ion-breadcrumb.gts';
 
 // Lifecycle
-export { onIonViewWillEnter, onIonViewDidEnter, onIonViewWillLeave, onIonViewDidLeave } from './lifecycle/modifiers.ts';
+export {
+  onIonViewWillEnter,
+  onIonViewDidEnter,
+  onIonViewWillLeave,
+  onIonViewDidLeave,
+} from './lifecycle/modifiers.ts';
 
 // Navigation contract (implemented by ionic-ember-router)
-export { getNavContext, setNavContext, useIonRouter, defaultNavContext } from './nav/nav-context.ts';
+export {
+  getNavContext,
+  setNavContext,
+  useIonRouter,
+  defaultNavContext,
+} from './nav/nav-context.ts';
 export type { NavContextState, PageRegistration } from './nav/nav-context.ts';
-export type { RouteInfo, RouteTarget, RouterDirection, RouteAction, RouterOptions, HrefArgs, IonRouterApi } from './nav/types.ts';
+export type {
+  RouteInfo,
+  RouteTarget,
+  RouterDirection,
+  RouteAction,
+  RouterOptions,
+  HrefArgs,
+  IonRouterApi,
+} from './nav/types.ts';
+
+// Navigation without the Ember router: IonNav, tabs, back button, plain outlet, hooks
+export * from './nav-components/index.ts';

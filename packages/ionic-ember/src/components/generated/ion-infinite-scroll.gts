@@ -9,10 +9,15 @@ defineCustomElement();
 
 export interface IonInfiniteScrollSignature {
   Element: HTMLIonInfiniteScrollElement;
-  Args: Partial<Components.IonInfiniteScroll> & NativeArgs & {
-    /** Emitted when the scroll reaches the threshold distance. From within your infinite handler, you must call the infinite scroll's `complete()` method when your async operation has completed. */
-    onIonInfinite?: (event: CustomEvent<HTMLIonInfiniteScrollElementEventMap['ionInfinite']> & { target: HTMLIonInfiniteScrollElement }) => void;
-  };
+  Args: Partial<Components.IonInfiniteScroll> &
+    NativeArgs & {
+      /** Emitted when the scroll reaches the threshold distance. From within your infinite handler, you must call the infinite scroll's `complete()` method when your async operation has completed. */
+      onIonInfinite?: (
+        event: CustomEvent<
+          HTMLIonInfiniteScrollElementEventMap['ionInfinite']
+        > & { target: HTMLIonInfiniteScrollElement },
+      ) => void;
+    };
   Blocks: { default: [] };
 }
 
@@ -20,5 +25,10 @@ export interface IonInfiniteScrollSignature {
  * `<ion-infinite-scroll>`
  */
 export default class IonInfiniteScroll extends Component<IonInfiniteScrollSignature> {
-  <template><ion-infinite-scroll {{ionBind this.args}} ...attributes>{{yield}}</ion-infinite-scroll></template>
+  <template>
+    <ion-infinite-scroll
+      {{ionBind this.args}}
+      ...attributes
+    >{{yield}}</ion-infinite-scroll>
+  </template>
 }

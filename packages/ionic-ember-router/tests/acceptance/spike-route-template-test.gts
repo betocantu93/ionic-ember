@@ -30,8 +30,13 @@ class ItemRoute extends Route {
   }
 }
 
-const ItemTemplate: TOC<{ Args: { model: { id: string; title: string } } }> = <template><div class="item-page" data-id={{@model.id}}>{{@model.title}}</div></template>;
-const HomeTemplate = <template><div class="home-page">Home</div></template>;
+const ItemTemplate: TOC<{ Args: { model: { id: string; title: string } } }> =
+  <template>
+    <div class="item-page" data-id={{@model.id}}>{{@model.title}}</div>
+  </template>;
+const HomeTemplate = <template>
+  <div class="home-page">Home</div>
+</template>;
 
 interface View {
   key: string;
@@ -51,12 +56,20 @@ class Stack extends Component {
     const sync = (to: RouterService['currentRoute'] | undefined) => {
       if (!to) return;
       const o = owner as unknown as { lookup(name: string): unknown };
-      const route = o.lookup(`route:${to.name}`) as { controller: unknown; templateName?: string };
-      const template = o.lookup(`template:${route.templateName ?? to.name}`) as View['component'];
+      const route = o.lookup(`route:${to.name}`) as {
+        controller: unknown;
+        templateName?: string;
+      };
+      const template = o.lookup(
+        `template:${route.templateName ?? to.name}`,
+      ) as View['component'];
       const model = (to as unknown as { attributes: unknown }).attributes;
       const key = `${to.name}|${JSON.stringify(to.params)}`;
       if (!this.#list.find((v) => v.key === key)) {
-        this.#list = [...this.#list, { key, component: template, model, controller: route.controller }];
+        this.#list = [
+          ...this.#list,
+          { key, component: template, model, controller: route.controller },
+        ];
         this.views = this.#list;
       }
     };
@@ -64,7 +77,11 @@ class Stack extends Component {
     try {
       sync(this.router.currentRoute);
     } catch (e) {
-      console.error("SPIKE", (e as Error).message, (e as Error).stack?.split("\n").slice(0, 4).join(" | "));
+      console.error(
+        'SPIKE',
+        (e as Error).message,
+        (e as Error).stack?.split('\n').slice(0, 4).join(' | '),
+      );
       throw e;
     }
     this.router.on('routeDidChange', (transition) => sync(transition.to));
@@ -81,28 +98,37 @@ class Stack extends Component {
 
 const ApplicationTemplate = <template><Stack /></template>;
 
-module('Acceptance | spike | route templates rendered outside {{outlet}}', function (hooks) {
-  setupApplicationTest(hooks);
+module(
+  'Acceptance | spike | route templates rendered outside {{outlet}}',
+  function (hooks) {
+    setupApplicationTest(hooks);
 
-  hooks.beforeEach(function (this: TestContext) {
-    (this.owner as unknown as { unregister(name: string): void }).unregister('router:main');
-    this.owner.register('router:main', SpikeRouter);
-    this.owner.register('route:item', ItemRoute);
-    this.owner.register('template:application', ApplicationTemplate as never);
-    this.owner.register('template:home', HomeTemplate as never);
-    this.owner.register('template:item', ItemTemplate as never);
-  });
+    hooks.beforeEach(function (this: TestContext) {
+      (this.owner as unknown as { unregister(name: string): void }).unregister(
+        'router:main',
+      );
+      this.owner.register('router:main', SpikeRouter);
+      this.owner.register('route:item', ItemRoute);
+      this.owner.register('template:application', ApplicationTemplate as never);
+      this.owner.register('template:home', HomeTemplate as never);
+      this.owner.register('template:item', ItemTemplate as never);
+    });
 
-  test('template:<route> is a component and can be invoked directly; same route twice stays alive', async function (assert) {
-    await visit('/');
-    assert.dom('.home-page').exists();
-    await visit('/item/1');
-    await visit('/item/2');
-    await settled();
-    assert.strictEqual(currentURL(), '/item/2');
-    assert.dom('.item-page').exists({ count: 2 }, 'both item views are alive');
-    assert.dom('.item-page[data-id="1"]').hasText('Item 1', '/item/1 keeps its own model');
-    assert.dom('.item-page[data-id="2"]').hasText('Item 2');
-    assert.dom('.home-page').exists('home is kept alive');
-  });
-});
+    test('template:<route> is a component and can be invoked directly; same route twice stays alive', async function (assert) {
+      await visit('/');
+      assert.dom('.home-page').exists();
+      await visit('/item/1');
+      await visit('/item/2');
+      await settled();
+      assert.strictEqual(currentURL(), '/item/2');
+      assert
+        .dom('.item-page')
+        .exists({ count: 2 }, 'both item views are alive');
+      assert
+        .dom('.item-page[data-id="1"]')
+        .hasText('Item 1', '/item/1 keeps its own model');
+      assert.dom('.item-page[data-id="2"]').hasText('Item 2');
+      assert.dom('.home-page').exists('home is kept alive');
+    });
+  },
+);

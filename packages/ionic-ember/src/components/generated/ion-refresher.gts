@@ -9,18 +9,39 @@ defineCustomElement();
 
 export interface IonRefresherSignature {
   Element: HTMLIonRefresherElement;
-  Args: Partial<Components.IonRefresher> & NativeArgs & {
-    /** Emitted while the user is pulling down the content and exposing the refresher. */
-    onIonPull?: (event: CustomEvent<HTMLIonRefresherElementEventMap['ionPull']> & { target: HTMLIonRefresherElement }) => void;
-    /** Emitted when the refresher has returned to the inactive state after a pull gesture. This fires whether the refresh completed successfully or was canceled. */
-    onIonPullEnd?: (event: CustomEvent<HTMLIonRefresherElementEventMap['ionPullEnd']> & { target: HTMLIonRefresherElement }) => void;
-    /** Emitted when the user begins to start pulling down. */
-    onIonPullStart?: (event: CustomEvent<HTMLIonRefresherElementEventMap['ionPullStart']> & { target: HTMLIonRefresherElement }) => void;
-    /** Emitted when the user lets go of the content and has pulled down further than the `pullMin` or pulls the content down and exceeds the pullMax. Updates the refresher state to `refreshing`. The `complete()` method should be called when the async operation has completed. */
-    onIonRefresh?: (event: CustomEvent<HTMLIonRefresherElementEventMap['ionRefresh']> & { target: HTMLIonRefresherElement }) => void;
-    /** Emitted when the user begins to start pulling down. */
-    onIonStart?: (event: CustomEvent<HTMLIonRefresherElementEventMap['ionStart']> & { target: HTMLIonRefresherElement }) => void;
-  };
+  Args: Partial<Components.IonRefresher> &
+    NativeArgs & {
+      /** Emitted while the user is pulling down the content and exposing the refresher. */
+      onIonPull?: (
+        event: CustomEvent<HTMLIonRefresherElementEventMap['ionPull']> & {
+          target: HTMLIonRefresherElement;
+        },
+      ) => void;
+      /** Emitted when the refresher has returned to the inactive state after a pull gesture. This fires whether the refresh completed successfully or was canceled. */
+      onIonPullEnd?: (
+        event: CustomEvent<HTMLIonRefresherElementEventMap['ionPullEnd']> & {
+          target: HTMLIonRefresherElement;
+        },
+      ) => void;
+      /** Emitted when the user begins to start pulling down. */
+      onIonPullStart?: (
+        event: CustomEvent<HTMLIonRefresherElementEventMap['ionPullStart']> & {
+          target: HTMLIonRefresherElement;
+        },
+      ) => void;
+      /** Emitted when the user lets go of the content and has pulled down further than the `pullMin` or pulls the content down and exceeds the pullMax. Updates the refresher state to `refreshing`. The `complete()` method should be called when the async operation has completed. */
+      onIonRefresh?: (
+        event: CustomEvent<HTMLIonRefresherElementEventMap['ionRefresh']> & {
+          target: HTMLIonRefresherElement;
+        },
+      ) => void;
+      /** Emitted when the user begins to start pulling down. */
+      onIonStart?: (
+        event: CustomEvent<HTMLIonRefresherElementEventMap['ionStart']> & {
+          target: HTMLIonRefresherElement;
+        },
+      ) => void;
+    };
   Blocks: { default: [] };
 }
 
@@ -28,5 +49,7 @@ export interface IonRefresherSignature {
  * `<ion-refresher>`
  */
 export default class IonRefresher extends Component<IonRefresherSignature> {
-  <template><ion-refresher {{ionBind this.args}} ...attributes>{{yield}}</ion-refresher></template>
+  <template>
+    <ion-refresher {{ionBind this.args}} ...attributes>{{yield}}</ion-refresher>
+  </template>
 }

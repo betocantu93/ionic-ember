@@ -9,9 +9,7 @@ defineCustomElement();
 
 export interface IonNavLinkSignature {
   Element: HTMLIonNavLinkElement;
-  Args: Partial<Components.IonNavLink> & NativeArgs & {
-
-  };
+  Args: Partial<Components.IonNavLink> & NativeArgs & {};
   Blocks: { default: [] };
 }
 
@@ -19,5 +17,7 @@ export interface IonNavLinkSignature {
  * `<ion-nav-link>`
  */
 export default class IonNavLink extends Component<IonNavLinkSignature> {
-  <template><ion-nav-link {{ionBind this.args}} ...attributes>{{yield}}</ion-nav-link></template>
+  <template>
+    <ion-nav-link {{ionBind this.args}} ...attributes>{{yield}}</ion-nav-link>
+  </template>
 }

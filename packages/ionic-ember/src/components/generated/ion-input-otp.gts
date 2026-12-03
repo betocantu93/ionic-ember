@@ -9,20 +9,44 @@ defineCustomElement();
 
 export interface IonInputOtpSignature {
   Element: HTMLIonInputOtpElement;
-  Args: Partial<Components.IonInputOtp> & NativeArgs & {
-    /** Emitted when the input group loses focus. */
-    onIonBlur?: (event: CustomEvent<HTMLIonInputOtpElementEventMap['ionBlur']> & { target: HTMLIonInputOtpElement }) => void;
-    /** The `ionChange` event is fired when the user modifies the input's value. Unlike the `ionInput` event, the `ionChange` event is only fired when changes are committed, not as the user types.  The `ionChange` event fires when the `<ion-input-otp>` component loses focus after its value has changed.  This event will not emit when programmatically setting the `value` property. */
-    onIonChange?: (event: CustomEvent<HTMLIonInputOtpElementEventMap['ionChange']> & { target: HTMLIonInputOtpElement }) => void;
-    /** Emitted when all input boxes have been filled with valid values. */
-    onIonComplete?: (event: CustomEvent<HTMLIonInputOtpElementEventMap['ionComplete']> & { target: HTMLIonInputOtpElement }) => void;
-    /** Emitted when the input group has focus. */
-    onIonFocus?: (event: CustomEvent<HTMLIonInputOtpElementEventMap['ionFocus']> & { target: HTMLIonInputOtpElement }) => void;
-    /** The `ionInput` event is fired each time the user modifies the input's value. Unlike the `ionChange` event, the `ionInput` event is fired for each alteration to the input's value. This typically happens for each keystroke as the user types.  For elements that accept text input (`type=text`, `type=tel`, etc.), the interface is [`InputEvent`](https://developer.mozilla.org/en-US/docs/Web/API/InputEvent); for others, the interface is [`Event`](https://developer.mozilla.org/en-US/docs/Web/API/Event). If the input is cleared on edit, the type is `null`. */
-    onIonInput?: (event: CustomEvent<HTMLIonInputOtpElementEventMap['ionInput']> & { target: HTMLIonInputOtpElement }) => void;
-    /** Two-way binding: called with `event.detail.value` on `ionInput` events dispatched by this element. */
-    onUpdate?: (value: Components.IonInputOtp['value'], event: CustomEvent) => void;
-  };
+  Args: Partial<Components.IonInputOtp> &
+    NativeArgs & {
+      /** Emitted when the input group loses focus. */
+      onIonBlur?: (
+        event: CustomEvent<HTMLIonInputOtpElementEventMap['ionBlur']> & {
+          target: HTMLIonInputOtpElement;
+        },
+      ) => void;
+      /** The `ionChange` event is fired when the user modifies the input's value. Unlike the `ionInput` event, the `ionChange` event is only fired when changes are committed, not as the user types.  The `ionChange` event fires when the `<ion-input-otp>` component loses focus after its value has changed.  This event will not emit when programmatically setting the `value` property. */
+      onIonChange?: (
+        event: CustomEvent<HTMLIonInputOtpElementEventMap['ionChange']> & {
+          target: HTMLIonInputOtpElement;
+        },
+      ) => void;
+      /** Emitted when all input boxes have been filled with valid values. */
+      onIonComplete?: (
+        event: CustomEvent<HTMLIonInputOtpElementEventMap['ionComplete']> & {
+          target: HTMLIonInputOtpElement;
+        },
+      ) => void;
+      /** Emitted when the input group has focus. */
+      onIonFocus?: (
+        event: CustomEvent<HTMLIonInputOtpElementEventMap['ionFocus']> & {
+          target: HTMLIonInputOtpElement;
+        },
+      ) => void;
+      /** The `ionInput` event is fired each time the user modifies the input's value. Unlike the `ionChange` event, the `ionInput` event is fired for each alteration to the input's value. This typically happens for each keystroke as the user types.  For elements that accept text input (`type=text`, `type=tel`, etc.), the interface is [`InputEvent`](https://developer.mozilla.org/en-US/docs/Web/API/InputEvent); for others, the interface is [`Event`](https://developer.mozilla.org/en-US/docs/Web/API/Event). If the input is cleared on edit, the type is `null`. */
+      onIonInput?: (
+        event: CustomEvent<HTMLIonInputOtpElementEventMap['ionInput']> & {
+          target: HTMLIonInputOtpElement;
+        },
+      ) => void;
+      /** Two-way binding: called with `event.detail.value` on `ionInput` events dispatched by this element. */
+      onUpdate?: (
+        value: Components.IonInputOtp['value'],
+        event: CustomEvent,
+      ) => void;
+    };
   Blocks: { default: [] };
 }
 
@@ -32,5 +56,10 @@ const MODEL = { prop: 'value', event: 'ionInput' } as const;
  * `<ion-input-otp>`
  */
 export default class IonInputOtp extends Component<IonInputOtpSignature> {
-  <template><ion-input-otp {{ionBind this.args model=MODEL}} ...attributes>{{yield}}</ion-input-otp></template>
+  <template>
+    <ion-input-otp
+      {{ionBind this.args model=MODEL}}
+      ...attributes
+    >{{yield}}</ion-input-otp>
+  </template>
 }

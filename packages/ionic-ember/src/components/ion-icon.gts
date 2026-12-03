@@ -41,9 +41,17 @@ export default class IonIcon extends Component<IonIconSignature> {
     const { icon, ios, md, mode, name: _name, ...rest } = this.args;
     const iconMode = mode ?? (getConfig()?.get('mode') as string | undefined);
     let iconToUse = icon;
-    if (ios || md) iconToUse = iconMode === 'ios' ? (ios ?? md ?? icon) : (md ?? ios ?? icon);
-    return { ...rest, ...(iconToUse !== undefined ? { icon: iconToUse } : {}), ...(mode ? { mode } : {}) };
+    if (ios || md)
+      iconToUse =
+        iconMode === 'ios' ? (ios ?? md ?? icon) : (md ?? ios ?? icon);
+    return {
+      ...rest,
+      ...(iconToUse !== undefined ? { icon: iconToUse } : {}),
+      ...(mode ? { mode } : {}),
+    };
   }
 
-  <template><ion-icon {{ionBind this.resolved}} ...attributes>{{yield}}</ion-icon></template>
+  <template>
+    <ion-icon {{ionBind this.resolved}} ...attributes>{{yield}}</ion-icon>
+  </template>
 }

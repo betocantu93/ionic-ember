@@ -9,9 +9,7 @@ defineCustomElement();
 
 export interface IonThumbnailSignature {
   Element: HTMLIonThumbnailElement;
-  Args: Partial<Components.IonThumbnail> & NativeArgs & {
-
-  };
+  Args: Partial<Components.IonThumbnail> & NativeArgs & {};
   Blocks: { default: [] };
 }
 
@@ -19,5 +17,7 @@ export interface IonThumbnailSignature {
  * `<ion-thumbnail>`
  */
 export default class IonThumbnail extends Component<IonThumbnailSignature> {
-  <template><ion-thumbnail {{ionBind this.args}} ...attributes>{{yield}}</ion-thumbnail></template>
+  <template>
+    <ion-thumbnail {{ionBind this.args}} ...attributes>{{yield}}</ion-thumbnail>
+  </template>
 }

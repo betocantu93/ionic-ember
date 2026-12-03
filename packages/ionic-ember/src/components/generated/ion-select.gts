@@ -9,20 +9,44 @@ defineCustomElement();
 
 export interface IonSelectSignature {
   Element: HTMLIonSelectElement;
-  Args: Partial<Components.IonSelect> & NativeArgs & {
-    /** Emitted when the select loses focus. */
-    onIonBlur?: (event: CustomEvent<HTMLIonSelectElementEventMap['ionBlur']> & { target: HTMLIonSelectElement }) => void;
-    /** Emitted when the selection is cancelled. */
-    onIonCancel?: (event: CustomEvent<HTMLIonSelectElementEventMap['ionCancel']> & { target: HTMLIonSelectElement }) => void;
-    /** Emitted when the value has changed.  This event will not emit when programmatically setting the `value` property. */
-    onIonChange?: (event: CustomEvent<HTMLIonSelectElementEventMap['ionChange']> & { target: HTMLIonSelectElement }) => void;
-    /** Emitted when the overlay is dismissed. */
-    onIonDismiss?: (event: CustomEvent<HTMLIonSelectElementEventMap['ionDismiss']> & { target: HTMLIonSelectElement }) => void;
-    /** Emitted when the select has focus. */
-    onIonFocus?: (event: CustomEvent<HTMLIonSelectElementEventMap['ionFocus']> & { target: HTMLIonSelectElement }) => void;
-    /** Two-way binding: called with `event.detail.value` on `ionChange` events dispatched by this element. */
-    onUpdate?: (value: Components.IonSelect['value'], event: CustomEvent) => void;
-  };
+  Args: Partial<Components.IonSelect> &
+    NativeArgs & {
+      /** Emitted when the select loses focus. */
+      onIonBlur?: (
+        event: CustomEvent<HTMLIonSelectElementEventMap['ionBlur']> & {
+          target: HTMLIonSelectElement;
+        },
+      ) => void;
+      /** Emitted when the selection is cancelled. */
+      onIonCancel?: (
+        event: CustomEvent<HTMLIonSelectElementEventMap['ionCancel']> & {
+          target: HTMLIonSelectElement;
+        },
+      ) => void;
+      /** Emitted when the value has changed.  This event will not emit when programmatically setting the `value` property. */
+      onIonChange?: (
+        event: CustomEvent<HTMLIonSelectElementEventMap['ionChange']> & {
+          target: HTMLIonSelectElement;
+        },
+      ) => void;
+      /** Emitted when the overlay is dismissed. */
+      onIonDismiss?: (
+        event: CustomEvent<HTMLIonSelectElementEventMap['ionDismiss']> & {
+          target: HTMLIonSelectElement;
+        },
+      ) => void;
+      /** Emitted when the select has focus. */
+      onIonFocus?: (
+        event: CustomEvent<HTMLIonSelectElementEventMap['ionFocus']> & {
+          target: HTMLIonSelectElement;
+        },
+      ) => void;
+      /** Two-way binding: called with `event.detail.value` on `ionChange` events dispatched by this element. */
+      onUpdate?: (
+        value: Components.IonSelect['value'],
+        event: CustomEvent,
+      ) => void;
+    };
   Blocks: { default: [] };
 }
 
@@ -34,5 +58,10 @@ const MODEL = { prop: 'value', event: 'ionChange' } as const;
  * Slots: `end`, `label`, `start`.
  */
 export default class IonSelect extends Component<IonSelectSignature> {
-  <template><ion-select {{ionBind this.args model=MODEL}} ...attributes>{{yield}}</ion-select></template>
+  <template>
+    <ion-select
+      {{ionBind this.args model=MODEL}}
+      ...attributes
+    >{{yield}}</ion-select>
+  </template>
 }

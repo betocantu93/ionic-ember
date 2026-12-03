@@ -1,4 +1,21 @@
-// Public API: IonRouterOutlet, IonRouterService, setupIonicRouter... land with M9 (DESIGN 9.3).
+// Public API (DESIGN 9.3)
+export { default as IonRouterOutlet } from './components/ion-router-outlet.gts';
+export type { IonRouterOutletSignature } from './components/ion-router-outlet.gts';
+export { default as IonRouterService } from './services/ion-router.ts';
+export type {
+  IonRouterSetupOptions,
+  OutletOptions,
+} from './services/ion-router.ts';
+export { setupIonicRouter } from './setup.ts';
+export { LookupRouteSource } from './sources/lookup.ts';
+export type { RouteSource, EmberRouteInfoLike } from './sources/source.ts';
+export { useIonRouter } from 'ionic-ember';
+export type {
+  IonRouterApi,
+  RouteInfo,
+  RouteTarget,
+  RouterOptions,
+} from 'ionic-ember';
 
 // ---------------------------------------------------------------------------------------------------------------
 // INTERNAL (router core, M8). Exported for the service/outlet work and tests; not public API yet, may change or

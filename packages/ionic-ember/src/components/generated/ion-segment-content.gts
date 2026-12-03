@@ -9,9 +9,7 @@ defineCustomElement();
 
 export interface IonSegmentContentSignature {
   Element: HTMLIonSegmentContentElement;
-  Args: Partial<Components.IonSegmentContent> & NativeArgs & {
-
-  };
+  Args: Partial<Components.IonSegmentContent> & NativeArgs & {};
   Blocks: { default: [] };
 }
 
@@ -19,5 +17,10 @@ export interface IonSegmentContentSignature {
  * `<ion-segment-content>`
  */
 export default class IonSegmentContent extends Component<IonSegmentContentSignature> {
-  <template><ion-segment-content {{ionBind this.args}} ...attributes>{{yield}}</ion-segment-content></template>
+  <template>
+    <ion-segment-content
+      {{ionBind this.args}}
+      ...attributes
+    >{{yield}}</ion-segment-content>
+  </template>
 }

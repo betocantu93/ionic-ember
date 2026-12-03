@@ -9,9 +9,7 @@ defineCustomElement();
 
 export interface IonAccordionSignature {
   Element: HTMLIonAccordionElement;
-  Args: Partial<Components.IonAccordion> & NativeArgs & {
-
-  };
+  Args: Partial<Components.IonAccordion> & NativeArgs & {};
   Blocks: { default: [] };
 }
 
@@ -21,5 +19,7 @@ export interface IonAccordionSignature {
  * Slots: `content`, `header`.
  */
 export default class IonAccordion extends Component<IonAccordionSignature> {
-  <template><ion-accordion {{ionBind this.args}} ...attributes>{{yield}}</ion-accordion></template>
+  <template>
+    <ion-accordion {{ionBind this.args}} ...attributes>{{yield}}</ion-accordion>
+  </template>
 }

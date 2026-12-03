@@ -9,9 +9,7 @@ defineCustomElement();
 
 export interface IonColSignature {
   Element: HTMLIonColElement;
-  Args: Partial<Components.IonCol> & NativeArgs & {
-
-  };
+  Args: Partial<Components.IonCol> & NativeArgs & {};
   Blocks: { default: [] };
 }
 
@@ -19,5 +17,7 @@ export interface IonColSignature {
  * `<ion-col>`
  */
 export default class IonCol extends Component<IonColSignature> {
-  <template><ion-col {{ionBind this.args}} ...attributes>{{yield}}</ion-col></template>
+  <template>
+    <ion-col {{ionBind this.args}} ...attributes>{{yield}}</ion-col>
+  </template>
 }

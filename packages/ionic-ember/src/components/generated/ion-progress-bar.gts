@@ -9,9 +9,7 @@ defineCustomElement();
 
 export interface IonProgressBarSignature {
   Element: HTMLIonProgressBarElement;
-  Args: Partial<Components.IonProgressBar> & NativeArgs & {
-
-  };
+  Args: Partial<Components.IonProgressBar> & NativeArgs & {};
   Blocks: { default: [] };
 }
 
@@ -19,5 +17,10 @@ export interface IonProgressBarSignature {
  * `<ion-progress-bar>`
  */
 export default class IonProgressBar extends Component<IonProgressBarSignature> {
-  <template><ion-progress-bar {{ionBind this.args}} ...attributes>{{yield}}</ion-progress-bar></template>
+  <template>
+    <ion-progress-bar
+      {{ionBind this.args}}
+      ...attributes
+    >{{yield}}</ion-progress-bar>
+  </template>
 }

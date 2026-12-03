@@ -16,7 +16,7 @@ export function setupRoutes(
     rootURL = '/';
   }
   TestRouter.map(map);
-  const owner = context.owner as Owner & { unregister(name: string): void };
+  const owner = context.owner as unknown as Owner & { unregister(name: string): void };
   owner.unregister('router:main');
   owner.register('router:main', TestRouter);
   for (const [name, value] of Object.entries(registrations)) {

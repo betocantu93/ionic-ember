@@ -47,8 +47,12 @@ jobs:
       - run: pnpm --filter ionic-ember test
         env: { CI: true }
       - run: pnpm --filter ionic-ember build
+      # Strategy A (route-manager-test.gts) runs where ember-source has the Route Manager API and is skipped on 7.4;
+      # VITE_EXPECT_ROUTE_MANAGER makes a skip on 7.5 a failure. Locally: scripts/test-ember-source.sh <version>.
       - run: pnpm --filter ionic-ember-router test
-        env: { CI: true }
+        env:
+          CI: true
+          VITE_EXPECT_ROUTE_MANAGER: ${{ !startsWith(matrix.ember, '~7.4') }}
 
   standalone:
     name: Standalone harness (no Ember app)

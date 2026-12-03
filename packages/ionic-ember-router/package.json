@@ -23,6 +23,10 @@
       "types": "./declarations/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./route-manager": {
+      "types": "./declarations/route-manager/index.d.ts",
+      "default": "./dist/route-manager/index.js"
+    },
     "./addon-main.js": "./addon-main.cjs",
     "./*.css": "./dist/*.css",
     "./*": {
@@ -52,6 +56,7 @@
   },
   "dependencies": {
     "@embroider/addon-shim": "^1.11.0",
+    "@embroider/macros": "^1.21.4",
     "decorator-transforms": "^2.4.0",
     "ember-modifier": "^4.3.0"
   },
@@ -67,7 +72,6 @@
     "@embroider/addon-dev": "^8.6.0",
     "@embroider/compat": "^4.1.28",
     "@embroider/core": "^4.6.10",
-    "@embroider/macros": "^1.21.4",
     "@embroider/vite": "^1.8.1",
     "@eslint/js": "^10.0.1",
     "@glimmer/component": "^2.2.1",

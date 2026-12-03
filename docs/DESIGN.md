@@ -958,6 +958,27 @@ ones. The service sets `isSwipeCommitting` and ignores `canStart` until the tran
 transition aborts (a `routeWillChange` guard calls `abort()`), the service runs a reverse, non-animated commit to
 show the leaving page again. See ROUTER-REQUIREMENTS.md R5.
 
+#### 9.7.1 Navigations whose model hooks are pending
+
+React and Vue show the next page as soon as the URL changes; Ember reports a navigation (`routeDidChange`) only
+after every model hook resolved. One run loop after `routeWillChange`, if the transition is still running,
+`#preview` starts the page transition itself, in the shallowest outlet whose view changes:
+
+- **The target view is mounted** (back, browser back/forward, a page kept on pop): animate to it now, with the
+  direction staged by our API or the pending traversal of the history adapter (`pendingTraversal()`), exactly like a
+  completed swipe: `skipTransition` is set and `routeDidChange` only does the bookkeeping. Pages already show
+  `@model` from their last visit; it updates when the hook resolves.
+- **The target view is new** (push): render a loading template as a provisional view (`ViewItem.provisional`) and
+  animate it in. The template is the loading substate Ember entered when it renders in that outlet
+  (`currentRouteName`, R13), else the first of `<route>_loading`, `<route>-loading`, `<parent>.loading` (`loading`
+  at the root) that has a template: Ember creates substate routes only with a module-based resolver, which
+  `ember-strict-application-resolver` is not. When Ember reports the navigation, the real page replaces the
+  provisional one with a `duration: 0` commit and the provisional view is removed: it never is a stack entry.
+- Replaces, root navigations and tab switches (direction `none`) are not previewed.
+
+An aborted transition (Ember reports it as an aborted `routeDidChange` back to the current route) animates back to
+the page that was left. A redirect that ends on another view undoes the swap and transitions normally.
+
 ### 9.8 History adapters
 
 ```ts
@@ -1049,8 +1070,9 @@ in the stack (R7); not in v1.
    query params). Pages should read `@model`, not controller state, for per-view data.
 2. Ember runs `deactivate`/`resetController` when a route leaves the active hierarchy even though its view stays
    mounted in the stack, and runs `model()` again on back. The kept view keeps its component state; `@model` updates.
-3. A forward navigation renders after the destination's model hooks resolve (Ember semantics; use loading
-   substates). React/Vue render immediately.
+3. A new view renders after its route's model hooks resolve (Ember semantics). The page transition does not wait
+   for them (9.7.1): back to a mounted view animates at once, and a push shows the route's loading template as the
+   entering page. Without a loading template, a push still waits for the model.
 4. Route tables are static: React's "dynamic routes" tests do not apply.
 5. Links are absolute URLs or route names; there are no relative `routerLink`s.
 6. Ember Inspector's route/outlet tree does not show views rendered by `IonRouterOutlet` as outlets.

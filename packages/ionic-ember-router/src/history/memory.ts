@@ -101,6 +101,10 @@ export class MemoryHistoryAdapter implements HistoryAdapter {
     this.#index++;
   }
 
+  pendingTraversal(): number | undefined {
+    return this.#pending?.delta;
+  }
+
   /** Forget a traversal whose transition was aborted. */
   discardPending(): void {
     this.#pending = undefined;

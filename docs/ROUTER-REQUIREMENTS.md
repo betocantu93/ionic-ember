@@ -370,7 +370,9 @@ depend on it. No sketch.
 **Ember today.** `intermediateTransitionTo` updates `currentRouteName` (`updatePaths`) but fires no
 `routeWillChange`/`routeDidChange` (`EMBER74/@ember/routing/router.js:589`).
 
-**Workaround.** Detect `currentRouteName` changing without an event.
+**Workaround.** One run loop after `routeWillChange`, read `currentRouteName`; when Ember entered no substate
+(substate routes exist only with a module-based resolver), look the loading template up by Ember's names. The
+template is rendered as a provisional view of the outlet (DESIGN 9.7.1).
 
 **Sketch.** Fire `routeDidChange` with `transition.isIntermediate === true`, or a dedicated `routeSubstateDidChange`.
 

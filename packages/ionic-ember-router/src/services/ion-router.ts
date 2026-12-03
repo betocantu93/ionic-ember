@@ -58,7 +58,12 @@ import {
 import type { HistoryAdapter } from '../history/adapter.ts';
 import { BrowserHistoryAdapter } from '../history/browser.ts';
 import { MemoryHistoryAdapter } from '../history/memory.ts';
-import { isReplace, locationType } from '../private/ember.ts';
+import {
+  isReplace,
+  locationType,
+  lookupRoute,
+  lookupRouteTemplate,
+} from '../private/ember.ts';
 import { LookupRouteSource, chainOf, ownParams } from '../sources/lookup.ts';
 import type { EmberRouteInfoLike, RouteSource } from '../sources/source.ts';
 import IonRouterOutlet from '../components/ion-router-outlet.gts';
@@ -138,7 +143,22 @@ export default class IonRouterService extends Service implements IonRouterApi {
   #views = new Map<string, ViewItem>();
   #transitionCount = 0;
   #skipTransition = false;
-  #swipe: { entering: ViewItem; leaving: ViewItem } | undefined;
+  /**
+   * Pages already swapped before Ember reported the navigation: a completed swipe back, or a preview (`#preview`)
+   * of a navigation whose model hooks were still running.
+   */
+  #swipe:
+    | {
+        entering: ViewItem;
+        leaving: ViewItem;
+        outlet?: OutletRegistration;
+        preview?: 'back' | 'forward';
+      }
+    | undefined;
+  /** The transition Ember started and has not reported yet. */
+  #pending: Transition | undefined;
+  /** A loading substate shown as the entering page of a navigation whose model hooks are running. */
+  #provisional: Provisional | undefined;
   #configured = false;
   #started = false;
   #onWillChange = (transition: Transition) => this.#routeWillChange(transition);
@@ -402,6 +422,8 @@ export default class IonRouterService extends Service implements IonRouterApi {
 
   #routeWillChange(transition: Transition): void {
     const count = ++this.#transitionCount;
+    this.#pending = transition;
+    if (this.#started) next(() => this.#preview(transition, count));
     // An aborted transition that no other transition replaces gives its staged params back (Vue:
     // `discardStagedStateFor`). A redirect starts a new transition, which bumps the count.
     transition.catch?.(() => {
@@ -410,13 +432,23 @@ export default class IonRouterService extends Service implements IonRouterApi {
         this.#staged = undefined;
         (this.history as Partial<MemoryHistoryAdapter>).discardPending?.();
         this.#cancelSwipe();
+        this.#takeBackProvisional();
       });
     });
   }
 
   #routeDidChange(transition: Transition | undefined): void {
     if (!this.#configured || this.isDestroying) return;
-    if (transition?.isAborted) return;
+    if (this.#pending === transition) this.#pending = undefined;
+    if (transition?.isAborted) {
+      // Ember reports an abort as a transition back to the current route, whose count supersedes the aborted
+      // one's in `#routeWillChange`'s catch: undo the preview here.
+      if (!this.#pending) {
+        if (this.#swipe?.preview) this.#cancelSwipe();
+        this.#takeBackProvisional();
+      }
+      return;
+    }
     const to = (transition ? transition.to : this.emberRouter.currentRoute) as
       EmberRouteInfoLike | null | undefined;
     if (!to) return;
@@ -453,6 +485,221 @@ export default class IonRouterService extends Service implements IonRouterApi {
     this.#levels = this.source.resolve(to);
     if (result.type === 'changed') this.routeInfo = result.routeInfo;
     this.#setupOutlets();
+    // A loading page its outlet did not get to show, or whose outlet the navigation left: nothing replaces it.
+    const provisional = this.#provisional;
+    if (
+      provisional &&
+      (provisional.outlet.outOfScope ||
+        provisional.outlet.activeViewId !== provisional.view.id)
+    ) {
+      this.#removeProvisional(provisional.view);
+    }
+  }
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Preview: pages move before Ember's model hooks finish (ROUTER-REQUIREMENTS.md R6, R13)
+  // -------------------------------------------------------------------------------------------------------------
+
+  /**
+   * Ember reports a navigation once every model hook resolved; React shows the next page at once. When a
+   * transition is still running one run loop after it started, start the page transition now: to a view that is
+   * mounted (back, browser back or forward, a kept page), animate to it; to a new view, show the loading substate
+   * Ember entered, when it has a route template. Once Ember reports the navigation, the real page takes over
+   * without a second animation. Replaces, root and tab navigations are not previewed.
+   */
+  #preview(transition: Transition, count: number): void {
+    if (
+      this.isDestroying ||
+      count !== this.#transitionCount ||
+      this.#pending !== transition ||
+      transition.isAborted ||
+      this.#skipTransition ||
+      this.#provisional
+    )
+      return;
+    const to = transition.to as EmberRouteInfoLike | null | undefined;
+    if (!to) return;
+    const staged = this.#staged;
+    const delta = this.history.pendingTraversal?.();
+    if (
+      delta === undefined &&
+      (staged?.routeAction === 'replace' || isReplace(transition))
+    )
+      return;
+    const direction =
+      staged?.routeDirection ??
+      (delta !== undefined && delta < 0 ? 'back' : 'forward');
+    if (direction !== 'back' && direction !== 'forward') return;
+    const chain = chainOf(to);
+    const keys = chain.map((info) => viewKey(info.name, ownParams(info)));
+    const names = chain.map((info) => info.name);
+    const inTarget = (parentKey: string | undefined) =>
+      parentKey === ROOT_PARENT ||
+      (parentKey !== undefined &&
+        (keys.includes(parentKey) ||
+          (parentKey.startsWith('name:') &&
+            names.includes(parentKey.slice(5)))));
+    const outlets = [...this.#outlets.values()]
+      .filter((o) => o.el && !o.outOfScope && inTarget(o.parentKey))
+      .sort((a, b) => this.#depthOf(a) - this.#depthOf(b));
+    const animation = staged?.routeAnimation;
+    for (const outlet of outlets) {
+      const active = outlet.activeViewId
+        ? this.#views.get(outlet.activeViewId)
+        : undefined;
+      if (!active?.ionPageElement || !isViewVisible(active.ionPageElement))
+        continue;
+      // This outlet keeps its view: the change is further down.
+      if (keys.includes(active.key)) continue;
+      const target = this.viewStacks
+        .getViewStack(outlet.id)
+        ?.find((v) => keys.includes(v.key) && v.mount && v.ionPageElement);
+      if (target) {
+        this.#previewPages(outlet, target, active, direction, animation);
+      } else if (delta === undefined) {
+        this.#previewLoading(outlet, active, names, direction, animation);
+      }
+      return;
+    }
+  }
+
+  /** Animate to a mounted view; Ember's report then only does the bookkeeping, as after a swipe back. */
+  #previewPages(
+    outlet: OutletRegistration,
+    entering: ViewItem,
+    leaving: ViewItem,
+    direction: 'back' | 'forward',
+    animation: AnimationBuilder | undefined,
+  ): void {
+    this.#skipTransition = true;
+    this.#swipe = { entering, leaving, outlet, preview: direction };
+    const outletEl = outlet.el!;
+    void this.#enqueue(outlet, () =>
+      transitionPages(
+        outletEl,
+        entering.ionPageElement!,
+        leaving.ionPageElement,
+        {
+          direction,
+          showGoBack: direction === 'back' ? canGoBack(this.state, 2) : true,
+          animationBuilder: animation ?? outlet.options.animation?.(),
+        },
+      ),
+    );
+  }
+
+  /**
+   * Show a loading template as the entering page of the outlet that renders the new view: the loading substate
+   * Ember entered (`currentRouteName`, R13) when it renders in this outlet, else the first template found with
+   * Ember's substate names for this level, `<route>_loading` (or `-loading`) then `<parent>.loading`. Ember only
+   * creates substate routes with a module-based resolver (not with ember-strict-application-resolver), so the
+   * templates are looked up here either way.
+   */
+  #previewLoading(
+    outlet: OutletRegistration,
+    previous: ViewItem,
+    chain: string[],
+    direction: 'back' | 'forward',
+    animation: AnimationBuilder | undefined,
+  ): void {
+    const parentName = routeNameOfKey(outlet.parentKey);
+    if (parentName === undefined) return;
+    const candidates: string[] = [];
+    const entered = this.emberRouter.currentRouteName;
+    if (entered && /(^|[._])loading$/.test(entered)) {
+      const dot = entered.lastIndexOf('.');
+      if ((dot === -1 ? 'application' : entered.slice(0, dot)) === parentName)
+        candidates.push(entered);
+    }
+    const level = chain[chain.indexOf(parentName) + 1];
+    if (level) candidates.push(`${level}_loading`, `${level}-loading`);
+    candidates.push(
+      parentName === 'application' ? 'loading' : `${parentName}.loading`,
+    );
+    const owner = getOwner(this) as Owner;
+    let name: string | undefined;
+    let route: ReturnType<typeof lookupRoute>;
+    let component: object | undefined;
+    for (const candidate of candidates) {
+      route = lookupRoute(owner, candidate);
+      try {
+        component = lookupRouteTemplate(owner, candidate, route);
+      } catch {
+        component = undefined;
+      }
+      if (component) {
+        name = candidate;
+        break;
+      }
+    }
+    if (!name || !component) return;
+    const view = this.viewStacks.createViewItem(
+      outlet.id,
+      {
+        name,
+        paramValues: {},
+        pathname: '',
+        component,
+        model: undefined,
+        controller: route?.controller,
+        owner,
+        isLeaf: true,
+      },
+      this.routeInfo,
+    );
+    view.provisional = true;
+    view.mount = true;
+    this.viewStacks.add(view);
+    this.#views.set(view.id, view);
+    const provisional: Provisional = { outlet, view, previous, direction };
+    this.#provisional = provisional;
+    view.registerCallback = () => {
+      view.registerCallback = undefined;
+      void this.#enqueue(outlet, async () => {
+        const previousEl = previous.ionPageElement;
+        if (
+          this.#provisional !== provisional ||
+          !view.ionPageElement ||
+          !previousEl ||
+          outlet.activeViewId !== previous.id
+        )
+          return;
+        outlet.activeViewId = view.id;
+        await transitionPages(outlet.el!, view.ionPageElement, previousEl, {
+          direction,
+          showGoBack: true,
+          animationBuilder: animation ?? outlet.options.animation?.(),
+        });
+      });
+    };
+  }
+
+  /** The navigation was aborted: animate back to the page the loading page covered. */
+  #takeBackProvisional(): void {
+    const provisional = this.#provisional;
+    if (!provisional) return;
+    const { outlet, view, previous, direction } = provisional;
+    void this.#enqueue(outlet, async () => {
+      if (this.#provisional !== provisional) return;
+      const loadingEl = view.ionPageElement;
+      const previousEl = previous.ionPageElement;
+      if (outlet.activeViewId === view.id && loadingEl && previousEl) {
+        outlet.activeViewId = previous.id;
+        await transitionPages(outlet.el!, previousEl, loadingEl, {
+          direction: direction === 'back' ? 'forward' : 'back',
+          showGoBack: canGoBack(this.state),
+        });
+      }
+      this.#removeProvisional(view);
+    });
+  }
+
+  #removeProvisional(view: ViewItem): void {
+    if (this.#provisional?.view === view) this.#provisional = undefined;
+    view.registerCallback = undefined;
+    view.reset();
+    this.viewStacks.remove(view, view.outletId);
+    this.#views.delete(view.id);
   }
 
   #resolveKeys(pathname: string): string[] | undefined {
@@ -699,11 +946,22 @@ export default class IonRouterService extends Service implements IonRouterApi {
     return id ? this.#views.get(id) : undefined;
   }
 
-  async #handlePageTransition(outlet: OutletRegistration): Promise<void> {
+  #handlePageTransition(outlet: OutletRegistration): Promise<void> {
+    return this.#enqueue(outlet, () => this.#pageTransition(outlet));
+  }
+
+  /** Runs `task` after the outlet's earlier transitions, under the test waiter. */
+  async #enqueue(
+    outlet: OutletRegistration,
+    task: () => Promise<unknown>,
+  ): Promise<void> {
     const token = waiter.beginAsync();
     try {
-      const run = outlet.queue.then(() => this.#pageTransition(outlet));
-      outlet.queue = run.catch(() => undefined);
+      const run = outlet.queue.then(task);
+      outlet.queue = run.then(
+        () => undefined,
+        () => undefined,
+      );
       await run;
       // transitionPages reveals a first page in the next frame.
       await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -761,6 +1019,44 @@ export default class IonRouterService extends Service implements IonRouterApi {
     }
 
     outlet.leftWithParent = false;
+
+    // The loading page of this navigation: the real page replaces it in place.
+    if (leaving?.provisional) {
+      const previous =
+        this.#provisional?.view === leaving
+          ? this.#provisional.previous
+          : undefined;
+      outlet.activeViewId = entering.id;
+      await transitionPages(outletEl, enteringEl, leaving.ionPageElement, {
+        direction: 'none',
+        showGoBack: !!routeInfo.pushedByRoute,
+      });
+      this.#removeProvisional(leaving);
+      if (previous && previous !== entering && previous.mount)
+        this.viewStacks.cleanupAfterTransition(
+          outlet.id,
+          entering,
+          previous,
+          routeInfo,
+          { preserveOnPop: isPreservableOnPop },
+        );
+      return;
+    }
+
+    // Pages swapped ahead of a navigation that ended elsewhere (a redirect): undo, then transition normally.
+    const swiped = this.#swipe;
+    if (this.#skipTransition && swiped && swiped.entering !== entering) {
+      this.#skipTransition = false;
+      this.#swipe = undefined;
+      const wrongEl = swiped.entering.ionPageElement;
+      if (wrongEl && swiped.entering !== leaving) hidePage(wrongEl);
+      const backEl = swiped.leaving.ionPageElement;
+      if (backEl) {
+        backEl.style.removeProperty('display');
+        showPage(backEl);
+      }
+    }
+
     let leavingEl = leaving?.ionPageElement;
     const isRoot = routeInfo.routeDirection === 'root';
     if (isRoot) {
@@ -769,7 +1065,12 @@ export default class IonRouterService extends Service implements IonRouterApi {
       leavingEl = undefined;
     }
 
-    if (leavingEl && isViewVisible(enteringEl) && !isViewVisible(leavingEl)) {
+    if (
+      !this.#skipTransition &&
+      leavingEl &&
+      isViewVisible(enteringEl) &&
+      !isViewVisible(leavingEl)
+    ) {
       outlet.activeViewId = entering.id;
       return;
     }
@@ -780,6 +1081,7 @@ export default class IonRouterService extends Service implements IonRouterApi {
         this.#unmountPageless(view);
     }
     const skipCommit = this.#skipTransition;
+    const previewed = this.#swipe?.preview !== undefined;
     this.#skipTransition = false;
     this.#swipe = undefined;
     if (!leavingEl) showPage(enteringEl);
@@ -802,7 +1104,10 @@ export default class IonRouterService extends Service implements IonRouterApi {
         entering,
         leaving,
         routeInfo,
-        { preserveOnPop: skipCommit ? undefined : isPreservableOnPop },
+        {
+          preserveOnPop:
+            skipCommit && !previewed ? undefined : isPreservableOnPop,
+        },
       );
     }
   }
@@ -886,8 +1191,21 @@ export default class IonRouterService extends Service implements IonRouterApi {
   #cancelSwipe(): void {
     if (!this.#skipTransition || !this.#swipe) return;
     this.#skipTransition = false;
-    const { entering, leaving } = this.#swipe;
+    const { entering, leaving, outlet, preview } = this.#swipe;
     this.#swipe = undefined;
+    if (outlet && preview) {
+      // A previewed navigation that Ember aborted: animate back to the page we left.
+      void this.#enqueue(outlet, async () => {
+        const back = leaving.ionPageElement;
+        const from = entering.ionPageElement;
+        if (!back || !from) return;
+        await transitionPages(outlet.el!, back, from, {
+          direction: preview === 'back' ? 'forward' : 'back',
+          showGoBack: true,
+        });
+      });
+      return;
+    }
     if (entering.ionPageElement) hidePage(entering.ionPageElement);
     if (leaving.ionPageElement) showPage(leaving.ionPageElement);
   }
@@ -901,6 +1219,22 @@ export default class IonRouterService extends Service implements IonRouterApi {
 function isPreservableOnPop(view: ViewItem): boolean {
   const { level } = view;
   return !!level.isLeaf && Object.keys(level.paramValues).length === 0;
+}
+
+interface Provisional {
+  outlet: OutletRegistration;
+  view: ViewItem;
+  /** The page the loading page covers. */
+  previous: ViewItem;
+  direction: 'back' | 'forward';
+}
+
+/** The route name of an outlet's `parentKey`. */
+function routeNameOfKey(key: string | undefined): string | undefined {
+  if (key === undefined) return undefined;
+  if (key === ROOT_PARENT) return 'application';
+  if (key.startsWith('name:')) return key.slice(5);
+  return key.slice(0, key.indexOf('|'));
 }
 
 /** Whether a rendered `ion-tab-bar` has buttons for both tabs. */

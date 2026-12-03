@@ -57,6 +57,8 @@ export class ViewItem {
   routerAnimation?: AnimationBuilder;
   /** Runs once the view's `IonPage` registers (set by `setupViewItem`). */
   registerCallback?: () => void;
+  /** A loading substate shown while the navigation's model hooks run; never a stack entry. */
+  provisional = false;
 
   constructor(init: ViewItemInit) {
     this.id = generateId('viewItem');

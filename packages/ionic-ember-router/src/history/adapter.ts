@@ -34,6 +34,8 @@ export interface HistoryAdapter {
   go(delta: number): void;
   /** Whether this adapter is backed by `window.history`. */
   readonly canUseBrowserHistory: boolean;
+  /** While a traversal's transition runs (before `read`): how many entries it moves. */
+  pendingTraversal?(): number | undefined;
 }
 
 /** Vue's history listener: a forward traversal is a push. */

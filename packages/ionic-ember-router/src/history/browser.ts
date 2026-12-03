@@ -64,6 +64,13 @@ export class BrowserHistoryAdapter implements HistoryAdapter {
     return { position, action: hint.replace ? 'replace' : 'push' };
   }
 
+  /** On popstate the browser already moved to the target entry, which carries its position. */
+  pendingTraversal(): number | undefined {
+    const stamped = readPosition(this.#history);
+    if (stamped === undefined || this.#current === undefined) return undefined;
+    return stamped === this.#current ? undefined : stamped - this.#current;
+  }
+
   go(delta: number): void {
     this.#history.go(delta);
   }

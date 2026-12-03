@@ -95,7 +95,9 @@ Everything is listed in [docs/PARITY.md](docs/PARITY.md). The main differences:
 - Routes are Ember's (`Router.map`), not components: no `IonRoute`, no `IonReactRouter` wrapper, no dynamic route
   tables, no relative `routerLink`s.
 - One route object and one controller per route name: two stacked views of the same route share `@controller`
-  (read per-view data from `@model`). Ember runs model hooks before rendering a forward navigation.
+  (read per-view data from `@model`). Ember runs model hooks before rendering a new page: give the route a loading
+  template (`item-loading.gts`, or an app-wide `loading.gts`, with an `IonPage`) and a push shows it at once, then
+  swaps in the real page. Back to a mounted page never waits for its model hook.
 - What Ember's router would need for the rest (view keep-alive, history direction, keyed route instances...) is in
   [docs/ROUTER-REQUIREMENTS.md](docs/ROUTER-REQUIREMENTS.md).
 

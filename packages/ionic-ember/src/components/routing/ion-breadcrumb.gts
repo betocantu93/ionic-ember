@@ -25,6 +25,7 @@ export default class IonBreadcrumb extends RoutingComponent<IonBreadcrumbSignatu
       ...attributes
       {{ionBind this.bound}}
       {{on "click" this.onClick}}
+      {{this.link}}
     >{{yield}}</ion-breadcrumb>
   </template>
 }

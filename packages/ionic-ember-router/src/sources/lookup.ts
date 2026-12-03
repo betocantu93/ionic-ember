@@ -37,22 +37,26 @@ export class LookupRouteSource implements RouteSource {
     const chain = chainOf(to);
     const levels: ResolvedLevel[] = [];
     const models: unknown[] = [];
+    const routePathnames = ['/'];
     chain.forEach((info, index) => {
       const params = ownParams(info);
       for (const name of info.paramNames ?? []) models.push(params[name]);
       if (info.name === 'application') return;
-      const rendered = this.renderedLevel(info);
-      if (!rendered) return;
       let pathname = '';
       try {
         pathname = this.#urlFor(info.name, [...models]);
       } catch {
         // A route whose URL needs models we cannot pass as plain values: the prefix is informational only.
       }
+      if (pathname && pathname !== routePathnames[routePathnames.length - 1])
+        routePathnames.push(pathname);
+      const rendered = this.renderedLevel(info);
+      if (!rendered) return;
       levels.push({
         name: info.name,
         paramValues: params,
         pathname,
+        routePathnames: [...routePathnames],
         ...rendered,
         isLeaf: index === chain.length - 1,
       });

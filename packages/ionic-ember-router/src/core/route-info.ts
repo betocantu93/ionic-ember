@@ -53,6 +53,11 @@ export interface ResolvedLevel {
   paramValues: Record<string, unknown>;
   /** URL prefix this level matches, e.g. `'/tabs/home'`. */
   pathname: string;
+  /**
+   * The URLs matched by this level and its ancestors, root first, one per level that adds to the URL (index and
+   * `path: ''` routes add nothing). Relative `routerLink`s rendered in this level resolve against them.
+   */
+  routePathnames?: string[];
   /** Invokable route template. */
   component: object;
   model: unknown;

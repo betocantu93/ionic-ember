@@ -25,6 +25,7 @@ export default class IonItemOption extends RoutingComponent<IonItemOptionSignatu
       ...attributes
       {{ionBind this.bound}}
       {{on "click" this.onClick}}
+      {{this.link}}
     >{{yield}}</ion-item-option>
   </template>
 }

@@ -199,7 +199,7 @@ module('Acceptance | IonRouterOutlet | routed tabs', function (hooks) {
     assert.strictEqual(currentURL(), '/other');
     assert.deepEqual(rootPageNames(visiblePages('#root')), ['other']);
     assert
-      .dom(document.querySelector('#tabs-page')?.parentElement)
+      .dom(document.querySelector('ion-tabs#tabs-page')?.parentElement)
       .hasClass('ion-page-hidden');
     assert
       .dom('#tab1')

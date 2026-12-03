@@ -364,7 +364,17 @@ export default class IonRouterService extends Service implements IonRouterApi {
 
   #setCurrentTab(tab: string): void {
     const ri = setCurrentTab(this.state, tab);
-    if (ri && ri.id === this.routeInfo.id) this.routeInfo = ri;
+    const current = this.routeInfo;
+    if (
+      !ri ||
+      ri.id !== current.id ||
+      (ri.tab === current.tab && ri.pushedByRoute === current.pushedByRoute)
+    )
+      return;
+    // Tab bars call this while rendering (from a modifier that reads routeInfo): update after render.
+    schedule('afterRender', () => {
+      if (this.routeInfo.id === ri.id) this.routeInfo = ri;
+    });
   }
 
   // -------------------------------------------------------------------------------------------------------------

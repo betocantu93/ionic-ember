@@ -52,3 +52,6 @@ export type {
 
 // Navigation without the Ember router: IonNav, tabs, back button, plain outlet, hooks
 export * from './nav-components/index.ts';
+
+// Overlays: EmberDelegate, controllers, use* functions, inline overlay components
+export * from './overlays/index.ts';

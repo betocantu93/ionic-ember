@@ -57,7 +57,12 @@ function isElementLike(component: unknown): component is string | HTMLElement {
  * `owner` is the owner the component is rendered with (its services, `getOwner(this)`); without one, a page-wide
  * minimal owner is used. A tag name or an element is handled as core does without a delegate.
  */
-export function EmberDelegate(owner?: object): FrameworkDelegate {
+export function EmberDelegate(
+  owner?: object,
+): FrameworkDelegate & { destroyAll(): void } {
+  /** Hosts this delegate rendered and has not removed yet. */
+  const hosts = new Set<HTMLElement>();
+
   const attachViewToDom = async (
     container: HTMLElement,
     component: unknown,
@@ -92,6 +97,7 @@ export function EmberDelegate(owner?: object): FrameworkDelegate {
       args: toArgs(props),
     });
     RESULTS.set(host, result);
+    hosts.add(host);
     await renderSettled();
     return host;
   };
@@ -101,13 +107,23 @@ export function EmberDelegate(owner?: object): FrameworkDelegate {
     view: HTMLElement | undefined,
   ): Promise<void> => {
     if (view) {
+      hosts.delete(view);
       destroyView(view);
       view.remove();
     }
     return Promise.resolve();
   };
 
-  return { attachViewToDom, removeViewFromDom };
+  /** Destroys every view still rendered by this delegate (its owner, e.g. an `IonNav`, is being destroyed). */
+  const destroyAll = (): void => {
+    for (const host of hosts) {
+      destroyView(host);
+      host.remove();
+    }
+    hosts.clear();
+  };
+
+  return { attachViewToDom, removeViewFromDom, destroyAll };
 }
 
 /** Destroys what `EmberDelegate` rendered into `host` (clears it). No-op for anything else. */

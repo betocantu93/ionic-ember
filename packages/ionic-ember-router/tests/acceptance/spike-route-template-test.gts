@@ -8,6 +8,8 @@ import { service } from '@ember/service';
 import type RouterService from '@ember/routing/router-service';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
+import type { TOC } from '@ember/component/template-only';
+import type { ComponentLike } from '@glint/template';
 
 /**
  * Spike U4 (DESIGN.md §0): can an outlet replacement render route templates (gts components) directly,
@@ -28,12 +30,13 @@ class ItemRoute extends Route {
   }
 }
 
-const ItemTemplate = <template><div class="item-page" data-id={{@model.id}}>{{@model.title}}</div></template>;
+const ItemTemplate: TOC<{ Args: { model: { id: string; title: string } } }> = <template><div class="item-page" data-id={{@model.id}}>{{@model.title}}</div></template>;
 const HomeTemplate = <template><div class="home-page">Home</div></template>;
 
 interface View {
   key: string;
-  component: object;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  component: ComponentLike<any>;
   model: unknown;
   controller: unknown;
 }
@@ -45,11 +48,11 @@ class Stack extends Component {
 
   constructor(owner: never, args: never) {
     super(owner, args);
-    const sync = (to: RouterService['currentRoute']) => {
+    const sync = (to: RouterService['currentRoute'] | undefined) => {
       if (!to) return;
       const o = owner as unknown as { lookup(name: string): unknown };
       const route = o.lookup(`route:${to.name}`) as { controller: unknown; templateName?: string };
-      const template = o.lookup(`template:${route.templateName ?? to.name}`) as object;
+      const template = o.lookup(`template:${route.templateName ?? to.name}`) as View['component'];
       const model = (to as unknown as { attributes: unknown }).attributes;
       const key = `${to.name}|${JSON.stringify(to.params)}`;
       if (!this.#list.find((v) => v.key === key)) {
@@ -82,7 +85,7 @@ module('Acceptance | spike | route templates rendered outside {{outlet}}', funct
   setupApplicationTest(hooks);
 
   hooks.beforeEach(function (this: TestContext) {
-    this.owner.unregister('router:main');
+    (this.owner as unknown as { unregister(name: string): void }).unregister('router:main');
     this.owner.register('router:main', SpikeRouter);
     this.owner.register('route:item', ItemRoute);
     this.owner.register('template:application', ApplicationTemplate as never);

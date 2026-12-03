@@ -1,36 +1,9 @@
 # ionic-ember
 
-[Short description of the addon.]
+Ionic Framework components for Ember (community, not affiliated with Ionic): the counterpart of `@ionic/react`.
+See the [repository README](../../README.md) for usage and [docs/PARITY.md](../../docs/PARITY.md) for what maps to
+what.
 
-## Compatibility
-
-- Ember.js v5.8 or above
-- Embroider or ember-auto-import v2
-
-## Installation
-
-```
-ember install ionic-ember
-```
-
-## Usage
-
-[Longer description of how to use the addon in apps.]
-
-> TODO: Document the package's public API.
->
-> For each public api (including components, helpers, modifiers, and other apis) include:
->
-> - The import path for a consumer (e.g. `import MyAddonsComponent from 'my-addon/components/my-addons-component'`)
-> - What it does
-> - Parameters/options
-> - Return value
-> - Example usage
-
-## Contributing
-
-See the [Contributing](CONTRIBUTING.md) guide for details.
-
-## License
-
-This project is licensed under the [MIT License](LICENSE.md).
+- Entry points: `ionic-ember` (components, overlays, navigation contract, lifecycle, setup), `ionic-ember/standalone`
+  (`mountIonic`, `createIonicOwner`), `ionic-ember/test-support` (`waitForOverlay`).
+- Peers: `ember-source` >= 7.4, `@ionic/core` ^9, `ionicons` ^8; `@glint/template` (optional, types only).

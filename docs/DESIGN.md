@@ -70,8 +70,9 @@ Not verified (each has a spike step in the plan, section 12):
 - U3. Glimmer modifier install order between a parent element and its descendants (4.6 and 9.5 avoid relying on it).
 - U4. That invoking a route template component directly, outside `{{outlet}}`, has no side effect in Ember's router
   (strategy B, 9.3).
-- U5. That a proxy around the classic route manager works for strategy A (9.9), in particular with
-  `associateRouteManagement`.
+- U5. ~~That a proxy around the classic route manager works for strategy A (9.9), in particular with
+  `associateRouteManagement`.~~ Resolved in M14: it works on 7.5.0-beta.4, with limits (docs/ROUTE-MANAGER-SPIKE.md).
+  `associateRouteManagement` records the classic manager, so `refresh` and query param actions bypass the proxy.
 - U6. Whether `transition.data` survives a redirect, and whether reading `transition.urlMethod` is stable.
 - U7. Synthetic pointer events driving Ionic's swipe gesture inside QUnit. The plan uses Playwright for swipe.
 
@@ -720,9 +721,10 @@ packages/ionic-ember-router/
 │   │   ├── source.ts                    RouteSource interface
 │   │   └── lookup.ts                    strategy B
 │   ├── route-manager/                   strategy A, separate entry point
-│   │   ├── index.ts                     IonRoute, installIonRouteManager
-│   │   └── manager.ts
+│   │   ├── index.ts                     IonRoute, installIonRouteManager, ManagerRouteSource
+│   │   └── manager.ts                   IonRouteManager, reportsFor
 │   ├── private/ember.ts                 the only module that touches private Ember API (9.11)
+│   ├── private/route-manager.ts         ...except the 7.5-only ones strategy A needs (macro-guarded)
 │   └── test-support/index.ts            browserBack, browserForward, swipeBack, lifecycleLog, visibleIonPage
 ├── tests/                               QUnit acceptance + unit (TEST-PLAN.md)
 └── demo-app/                            port of IONIC/packages/react-router/test/base pages; used by e2e/
@@ -994,34 +996,44 @@ Engines: the route owner differs from the app owner; B does not support engine r
 
 ```ts
 // ionic-ember-router/route-manager  (Ember >= 7.5)
-export class IonRoute extends Route {}                         // app routes extend this to opt in
-export function installIonRouteManager(): void;                // setRouteManager(owner => new IonRouteManager(owner), IonRoute)
+export class IonRoute<Model = unknown> extends Route<Model> {}  // app routes extend this to opt in
+export function installIonRouteManager(): boolean;              // setRouteManager(owner => new IonRouteManager(...), IonRoute); false on 7.4
+export function isRouteManagerSupported(): boolean;
+export class ManagerRouteSource extends LookupRouteSource {     // setupIonicRouter(owner, { source: new ManagerRouteSource(owner) })
+  constructor(owner: Owner, urlFor?: (name: string, models: unknown[]) => string);
+  reportFor(name: string): LevelReport | undefined;
+}
 ```
 
-`IonRouteManager` wraps the classic manager for the owner (`private/ember.ts: classicManagerFor(owner)` =
-`getRouteManager(Route)(owner)`, private import, V9) and forwards every method of `RouteManagerWithClassicInterop`
-to it, with these additions:
+`IonRouteManager` (`route-manager/manager.ts`) wraps a classic manager for the owner
+(`private/route-manager.ts`: `getRouteManager(Route)(owner)`, private import behind `@embroider/macros`, V9) and
+forwards every method to it, bound to the classic instance, with the classic bucket and capabilities unchanged. As
+built in M14 (details and Ember line references in docs/ROUTE-MANAGER-SPIKE.md):
 
-- `enter(bucket, state)`: forwards; stores the resolved context for `state.to` in a `WeakMap<RouteInfo, unknown>`.
-- `didEnter(bucket, state)`: forwards; reports `{ name, component: await getInvokable(bucket), model: context,
-  controller: bucket.controller, owner: bucket.owner }` to `ManagerRouteSource`.
-- `getRouteWrapper()`: the classic wrapper (unused: nothing invokes Ember's `{{outlet}}`/`@outlet` under an
-  `IonRouterOutlet`).
+- `willEnter`: forwards, then starts `getInvokable` (one promise per bucket, shared with Ember's outlets).
+- `didEnter`: forwards; records `{ name, component, hasTemplate, context: internalRouteInfo.context,
+  controller: bucket.controller, owner: bucket.owner, wrapper }` per full route name and root owner
+  (`reportsFor(owner)`). Updates (`enter: false`) and substates are recorded too.
+- `exit`: forwards; forgets the level.
+- `getRouteWrapper()`: forwarded. The wrapper is in the report: invoking it would give engine routes their owner
+  (`hasSubOwner`); `IonRouterOutlet` does not do that yet.
 
-`ManagerRouteSource.resolve` returns what the manager reported for levels whose route extends `IonRoute` and falls
-back to `LookupRouteSource` for the others, so apps can migrate route by route. What A adds over B today: hbs route
-templates, engine owners, and no `template:` lookup. What it does not add: keyed instances, keep-alive, direction
+`ManagerRouteSource extends LookupRouteSource` and overrides its per-level step: what the manager reported for
+levels whose route extends `IonRoute`, `LookupRouteSource` for the others, so apps can migrate route by route. What A
+adds over B today: hbs route templates, the owner of engine routes (reported, not yet used by the outlet), and no
+`template:` lookup for the invokable (template *presence* is still a lookup). What it does not add: keyed instances, keep-alive, direction
 (ROUTER-REQUIREMENTS.md). Later, the same manager is where `willExit`/`exit` could be deferred for views that stay
 in the stack (R7); not in v1.
 
-### 9.11 Private Ember API used (all in `src/private/ember.ts`)
+### 9.11 Private Ember API used (all in `src/private/ember.ts`, and `src/private/route-manager.ts` for A)
 
 | Use | Strategy | API | Fallback |
 | --- | --- | --- | --- |
 | route template lookup | B | `owner.lookup('template:name')` | none; assertion with instructions |
 | replace detection | B, A | `transition.urlMethod` | treat as push unless staged by our API |
-| classic manager access | A | `@ember/-internals/routing/route-managers/registry` `getRouteManager` | A unavailable |
-| context per RouteInfo | A | `state.internalRouteInfo.context` (classic interop arg) | value resolved by `enter` |
+| classic manager access | A | `@ember/-internals/routing/route-managers/registry` `getRouteManager` (in `src/private/route-manager.ts`, macro-guarded so the 7.4 build never imports it) | A unavailable: `installIonRouteManager()` returns `false` |
+| context per RouteInfo | A | `state.internalRouteInfo.context` (classic interop arg) | lookup source for that level |
+| template presence | A | `owner.lookup('template:' + (templateName \|\| routeName))` | none |
 
 ### 9.12 Known behavioral differences from React/Vue (router)
 

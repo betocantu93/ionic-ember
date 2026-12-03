@@ -41,9 +41,8 @@ export class LookupRouteSource implements RouteSource {
       const params = ownParams(info);
       for (const name of info.paramNames ?? []) models.push(params[name]);
       if (info.name === 'application') return;
-      const route = lookupRoute(this.#owner, info.name);
-      const component = lookupRouteTemplate(this.#owner, info.name, route);
-      if (!component) return;
+      const rendered = this.renderedLevel(info);
+      if (!rendered) return;
       let pathname = '';
       try {
         pathname = this.#urlFor(info.name, [...models]);
@@ -54,13 +53,30 @@ export class LookupRouteSource implements RouteSource {
         name: info.name,
         paramValues: params,
         pathname,
-        component,
-        model: info.attributes,
-        controller: route?.controller,
-        owner: this.#owner,
+        ...rendered,
         isLeaf: index === chain.length - 1,
       });
     });
     return levels;
+  }
+
+  /**
+   * What one level renders, or `undefined` for a level without a route template (its children render in the
+   * parent's outlet). Strategy A overrides this for levels its route manager reported.
+   */
+  protected renderedLevel(
+    info: EmberRouteInfoLike,
+  ):
+    | Pick<ResolvedLevel, 'component' | 'model' | 'controller' | 'owner'>
+    | undefined {
+    const route = lookupRoute(this.#owner, info.name);
+    const component = lookupRouteTemplate(this.#owner, info.name, route);
+    if (!component) return undefined;
+    return {
+      component,
+      model: info.attributes,
+      controller: route?.controller,
+      owner: this.#owner,
+    };
   }
 }

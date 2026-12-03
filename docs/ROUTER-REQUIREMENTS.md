@@ -3,8 +3,9 @@
 Audience: Ember framework and router maintainers; implementers of `ionic-ember-router`.
 Date: 2026-12-03. Read against `ember-source@7.4.2` (stable) and `ember-source@7.5.0-beta.4` (Route Manager,
 RFC 1169). File references: `EMBER74/` and `EMBER75/` are `dist/dev/packages/` of those packages; `IONIC/` is
-`ionic-framework` at 9.0.15. Nothing here was run; every claim about Ember comes from reading the shipped source,
-and the places where that reading is uncertain are marked.
+`ionic-framework` at 9.0.15. Except R9 and R15, which the Route Manager spike ran (ROUTE-MANAGER-SPIKE.md), nothing
+here was run; every other claim about Ember comes from reading the shipped source, and the places where that reading
+is uncertain are marked.
 
 ## Summary
 
@@ -36,6 +37,7 @@ under each requirement. The API sketches below are what would let an integration
 | R12 | Runtime route definitions | no | no | not supported |
 | R13 | Substate transitions observable | no event | no event | watches `currentRouteName` |
 | R14 | Location API: `go(delta)`, state | no | no | uses `window.history` directly |
+| R15 | Decorating the classic manager (bucket, association, template presence) | n/a | no | delegate bound to a private classic instance (A) |
 
 ## R1. Keyed route instances
 
@@ -304,7 +306,8 @@ code, and the classic manager cannot be obtained or decorated through public API
 re-exported from `@ember/routing` (`EMBER75/@ember/routing/index.js`).
 
 **Workaround.** Strategy B: lookups. Strategy A: a manager for `IonRoute extends Route` that forwards to the classic
-manager (reached through a private import) and records invokable/context.
+manager (reached through a private import) and records invokable/context. Run on 7.5.0-beta.4 in M14
+(ROUTE-MANAGER-SPIKE.md): it works, with the limits listed under R15.
 
 **Sketch.** Either export a way to compose managers:
 
@@ -383,6 +386,46 @@ interface Location {
 }
 ```
 
+## R15. Decorating the classic manager
+
+**Need.** Strategy A wants the classic behavior unchanged plus a view of what each level renders. The natural shape is
+a decorator around the classic manager.
+
+**Ember today (7.5.0-beta.4, run in the M14 spike).**
+
+- The classic manager is reachable only through the private `getRouteManager(Route)` (R9). The decorator calls that
+  factory itself, so each owner gets a second `ClassicRouteManager` next to the router's.
+- The decorator must hand the router the classic bucket unchanged: classic code tests
+  `bucket instanceof ClassicRouteBucket` (`EMBER75/@ember/-internals/routing/route-managers/classic/query-params.js`,
+  `substates.js`, `manager.js` `triggerErrorEvent`). It cannot attach its own per-route state to the bucket.
+- `ClassicRouteManager.createRoute` records itself, not the decorator, on the route
+  (`associateRouteManagement(route, this, bucket)`); `Route#refresh` and the query param actions dispatch through
+  that record (`EMBER75/@ember/routing/route.js`), so they bypass the decorator.
+- Its methods read private fields, so they must be called with the classic instance as receiver (no ES `Proxy`).
+- `getInvokable` only returns a promise, and a route without a template gets an implicit `<@outlet />` invokable
+  that cannot be told apart from a real template without a `template:` lookup.
+
+**Workaround.** `IonRouteManager` forwards every method bound to its classic instance, records invokable, context,
+controller and owner at `didEnter`, and checks template presence with a lookup (`src/route-manager/`).
+
+**Sketch.**
+
+```ts
+import { getRouteManager } from '@ember/routing';                 // R9
+interface CreateRouteArgs {
+  name: string;
+  /** New: the manager the router dispatches to for this route, recorded by associateRouteManagement. */
+  manager?: RouteManager;
+}
+interface RouteManagerWithClassicInterop<Bucket> {
+  /** New: true when the route has its own template (the invokable is not the implicit outlet). */
+  hasTemplate?(bucket: Bucket): boolean;
+}
+```
+
+and classic code that finds the route through `getRouteManagement`/the manager instead of `instanceof`, so a
+decorator may wrap the bucket.
+
 ## What the Route Manager (RFC 1169) already improves
 
 - An official seam per route class (`setRouteManager`), with prototype-chain lookup, so an addon can scope its
@@ -398,10 +441,10 @@ interface Location {
 - No history information on the navigation state: `NavigationState` is `{ from?, to }` (R3).
 - Query params exist only behind `classicInterop`, which the types say is not for managers outside the
   framework (R8).
-- The classic manager cannot be composed from public API (R9).
+- The classic manager cannot be composed from public API (R9), and a private composition has the limits in R15.
 
 ## Suggested order for an RFC
 
 R3 (history info) and R4 (meta) are small, additive and useful to every animation library. R9 (composition) is one
-export. R1 + R2 + R7 are one design problem ("retained route instances") and are the ones that would let a stack
+export; R15 makes that export usable for decorators. R1 + R2 + R7 are one design problem ("retained route instances") and are the ones that would let a stack
 router be a route manager rather than a parallel renderer. R5 and R6 build on them.

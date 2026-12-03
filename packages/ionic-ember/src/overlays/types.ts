@@ -1,5 +1,5 @@
 import type { OverlayEventDetail } from '@ionic/core/components';
-import type { TemplateOnlyComponent } from '@ember/component/template-only';
+import type { Invokable, UnwrapNamedArgs } from '@glint/template/-private/integration';
 
 /** The four callbacks every `use*` overlay function accepts in `present(options)` (same as @ionic/react). */
 export interface HookOverlayOptions {
@@ -9,25 +9,21 @@ export interface HookOverlayOptions {
   onWillPresent?: (event: CustomEvent<OverlayEventDetail>) => void;
 }
 
-type NamedArgsOfSignature<S> = S extends { Args: infer A }
-  ? A extends { Named?: object; Positional?: unknown[] }
-    ? keyof A extends 'Named' | 'Positional'
-      ? A extends { Named: infer N }
-        ? N
-        : object
-      : A
-    : A
+/** Named args of a Glint invokable (class or template-only component under Glint's type environment). */
+type NamedArgsOfInvokable<A> = A extends [...positional: infer _P, named?: infer N]
+  ? UnwrapNamedArgs<NonNullable<N>>
   : object;
 
 /**
- * The named args of a Glimmer component: the second constructor parameter of a class component, or the `Args` of a
- * template-only component's signature. Anything else accepts any args.
+ * The named args of a Glimmer component, read from its Glint invoke signature (class and template-only components
+ * alike), else from a class component's constructor. Anything else accepts any args.
  */
-export type ArgsOf<C> = C extends abstract new (owner: never, args: infer A) => unknown
-  ? A
-  : C extends TemplateOnlyComponent<infer S>
-    ? NamedArgsOfSignature<S>
-    : Record<string, unknown>;
+export type ArgsOf<C> =
+  C extends Invokable<(...args: infer A) => unknown>
+    ? NamedArgsOfInvokable<A>
+    : C extends abstract new (owner: never, args: infer A) => unknown
+      ? A
+      : Record<string, unknown>;
 
 /** Args for overlay contents: a plain object (getters stay reactive) or a thunk returning one (keys must be stable). */
 export type ArgsOrThunk<A> = A | (() => A);

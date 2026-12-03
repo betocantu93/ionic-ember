@@ -41,3 +41,23 @@ export function isVisible(el: Element | null | undefined): boolean {
   if (el.classList.contains('overlay-hidden')) return false;
   return getComputedStyle(el).display !== 'none';
 }
+
+/** First `button`/`ion-button`/`ion-item` under `root` (light DOM, then open shadow roots) whose text includes `text`. */
+export function findByText(root: ParentNode | null | undefined, text: string, selector = 'button, ion-button, ion-item'): HTMLElement {
+  if (!root) throw new Error(`findByText: no root for "${text}"`);
+  const search = (node: ParentNode): HTMLElement | undefined => {
+    for (const el of Array.from(node.querySelectorAll<HTMLElement>(selector))) {
+      if (el.textContent?.includes(text)) return el;
+    }
+    for (const el of Array.from(node.querySelectorAll('*'))) {
+      if (el.shadowRoot) {
+        const found = search(el.shadowRoot);
+        if (found) return found;
+      }
+    }
+    return undefined;
+  };
+  const found = search(root);
+  if (!found) throw new Error(`findByText: nothing matching "${selector}" with text "${text}"`);
+  return found;
+}

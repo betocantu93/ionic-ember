@@ -96,6 +96,8 @@ export class OutletRegistration {
   /** Deferred unmount of the views of an out-of-scope outlet (React's `outOfScopeUnmountTimeout`). */
   outOfScopeTimer: ReturnType<typeof later> | undefined;
   pendingTransition = false;
+  /** Transitions of this outlet run one after the other, each reading the state as it is when it starts. */
+  queue: Promise<void> = Promise.resolve();
 
   constructor(id: string, options: OutletOptions) {
     this.id = id;
@@ -656,7 +658,9 @@ export default class IonRouterService extends Service implements IonRouterApi {
   async #handlePageTransition(outlet: OutletRegistration): Promise<void> {
     const token = waiter.beginAsync();
     try {
-      await this.#pageTransition(outlet);
+      const run = outlet.queue.then(() => this.#pageTransition(outlet));
+      outlet.queue = run.catch(() => undefined);
+      await run;
       // transitionPages reveals a first page in the next frame.
       await new Promise((resolve) => requestAnimationFrame(resolve));
     } finally {
@@ -736,7 +740,11 @@ export default class IonRouterService extends Service implements IonRouterApi {
       skipCommit,
     });
 
-    if (leaving && leaving !== entering) {
+    // A navigation that started while this one animated owns the outlet now: its views must not be unmounted by
+    // this one's cleanup (browser forward right after back would unmount the page it re-enters).
+    const superseded =
+      outlet.enteringViewId !== entering.id || this.routeInfo !== routeInfo;
+    if (leaving && leaving !== entering && !superseded) {
       this.viewStacks.cleanupAfterTransition(
         outlet.id,
         entering,

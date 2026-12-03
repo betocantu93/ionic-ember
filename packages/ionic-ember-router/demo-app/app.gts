@@ -1,6 +1,18 @@
 import EmberApp from 'ember-strict-application-resolver';
 import EmberRouter from '@ember/routing/router';
 import PageTitleService from 'ember-page-title/services/page-title';
+import { setupIonicEmber } from 'ionic-ember';
+import '@ionic/core/css/ionic.bundle.css';
+import { hasPendingWaiters } from '@ember/test-waiters';
+
+// For the e2e suite: true once no page transition is running (the router registers a test waiter; dev builds only).
+(window as unknown as { __ionicEmberSettled: () => boolean }).__ionicEmberSettled = () => !hasPendingWaiters();
+
+/**
+ * Demo app for the e2e suite (`/e2e`): real browser history, iOS mode, animations on. Pages follow the URL paths of
+ * `IONIC/packages/react-router/test/base` where a scenario is shared.
+ */
+setupIonicEmber({ mode: 'ios' });
 
 class Router extends EmberRouter {
   location = 'history';
@@ -8,31 +20,23 @@ class Router extends EmberRouter {
 }
 
 export class App extends EmberApp {
-  /**
-   * Any services or anything from the addon that needs to be in the app-tree registry
-   * will need to be manually specified here.
-   *
-   * Techniques to avoid needing this:
-   * - private services
-   * - require the consuming app import and configure themselves
-   *   (which is what we're emulating here)
-   */
   modules = {
     './router': Router,
     './services/page-title': PageTitleService,
-    /**
-     * NOTE: this glob will import everything matching the glob,
-     *     and includes non-services in the services directory.
-     */
     ...import.meta.glob('./services/**/*', { eager: true }),
-    /**
-     * These imports are not magic, but we do require that all entries in the
-     * modules object match a ./[type]/[name] pattern.
-     *
-     * See: https://rfcs.emberjs.com/id/1132-default-strict-resolver
-     */
+    ...import.meta.glob('./routes/**/*', { eager: true }),
     ...import.meta.glob('./templates/**/*', { eager: true }),
   };
 }
 
-Router.map(function () {});
+Router.map(function () {
+  this.route('page2');
+  this.route('page3');
+  this.route('item', { path: '/item/:id' });
+  this.route('tabs', function () {
+    this.route('tab1');
+    this.route('tab1-child', { path: 'tab1/child' });
+    this.route('tab2');
+  });
+  this.route('other');
+});

@@ -113,6 +113,12 @@
   "peerDependencies": {
     "@ionic/core": "^9.0.0",
     "ember-source": ">=7.4.0",
-    "ionic-ember": "workspace:^"
+    "ionic-ember": "workspace:^",
+    "@glint/template": "^1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@glint/template": {
+      "optional": true
+    }
   }
 }

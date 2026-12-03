@@ -134,6 +134,13 @@ export async function transitionPages(
     return 'entered';
   }
 
+  /**
+   * The iOS back animation leaves `display: none` inline on the page it hid. React and Vue never show such a page
+   * again (it is unmounted), but a navigation that supersedes the back (browser forward during the animation) can
+   * re-enter it here.
+   */
+  if (enteringEl.style.display === 'none') enteringEl.style.removeProperty('display');
+
   let outcome: TransitionOutcome = 'skipped';
   if (!opts.skipCommit) {
     enteringEl.classList.add('ion-page-invisible');

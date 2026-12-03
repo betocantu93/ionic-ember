@@ -1,11 +1,6 @@
-import { pageTitle } from 'ember-page-title';
-
-const greeting = 'hello';
+import { IonApp } from 'ionic-ember';
+import { IonRouterOutlet } from '#src/index.ts';
 
 <template>
-  {{pageTitle "Demo App"}}
-
-  <h1>Welcome to ember!</h1>
-
-  {{greeting}}, world!
+  <IonApp><IonRouterOutlet id="root" /></IonApp>
 </template>

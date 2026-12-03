@@ -6,9 +6,18 @@ import {
   IonToggle, IonInput, IonButton, IonBadge,
 } from 'ionic-ember';
 import type Session from './session.ts';
+import { useIonModal } from 'ionic-ember';
+import DetailsModal from './details-modal.gts';
 
 export default class App extends Component<{ Args: { title: string; onDestroy: () => void } }> {
   @service declare session: Session;
+
+  modal = useIonModal(this, DetailsModal, () => ({
+    note: 'Abierto con useIonModal',
+    dismiss: () => void this.modal.dismiss(),
+  }));
+
+  openModal = () => void this.modal.present();
 
   setUser = (value: string | number | null | undefined) => (this.session.user = String(value ?? ''));
   setNotifications = (value: boolean | undefined) => (this.session.notifications = Boolean(value));
@@ -34,6 +43,7 @@ export default class App extends Component<{ Args: { title: string; onDestroy: (
               <IonBadge data-test-state slot="end">{{if this.session.notifications "on" "off"}}</IonBadge>
             </IonItem>
           </IonList>
+          <IonButton data-test-open-modal @expand="block" {{on "click" this.openModal}}>Detalles</IonButton>
           <IonButton data-test-destroy @expand="block" {{on "click" @onDestroy}}>Desmontar</IonButton>
         </IonContent>
       </IonPage>

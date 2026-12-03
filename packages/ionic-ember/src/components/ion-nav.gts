@@ -6,7 +6,7 @@ import type { ComponentProps, Components } from '@ionic/core/components';
 import { defineCustomElement } from '@ionic/core/components/ion-nav.js';
 import ionBind from '../modifiers/ion-bind.ts';
 import type { NativeArgs } from '../types.ts';
-import { NavDelegate } from './nav/nav-delegate.ts';
+import { EmberDelegate } from '../overlays/delegate.ts';
 
 defineCustomElement();
 
@@ -34,7 +34,7 @@ export interface IonNavSignature {
  *   // nav.push(DetailPage, { get item() { return state.item } })
  */
 export default class IonNav extends Component<IonNavSignature> {
-  delegate = NavDelegate(getOwner(this));
+  delegate = EmberDelegate(getOwner(this) ?? undefined);
 
   constructor(owner: Owner, args: IonNavSignature['Args']) {
     super(owner, args);

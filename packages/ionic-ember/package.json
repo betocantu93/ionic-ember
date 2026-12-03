@@ -216,11 +216,18 @@
   "peerDependencies": {
     "@ionic/core": "^9.0.0",
     "ember-source": ">=7.4.0",
-    "ionicons": "^8.0.0"
+    "ionicons": "^8.0.0",
+    "@glint/template": "^1.0.0"
   },
   "sideEffects": [
     "./dist/components/**",
     "./dist/index.js",
-    "./src/components/**"
-  ]
+    "./src/components/**",
+    "./tests/**"
+  ],
+  "peerDependenciesMeta": {
+    "@glint/template": {
+      "optional": true
+    }
+  }
 }

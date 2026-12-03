@@ -24,7 +24,8 @@ export interface IonTabsContextState {
 }
 
 export interface IonTabsSignature {
-  Element: HTMLIonTabsElement;
+  /** With an Ionic router, attributes and modifiers apply to both the page `div` and `ion-tabs`. */
+  Element: HTMLIonTabsElement | HTMLDivElement;
   Args: Partial<Components.IonTabs> &
     NativeArgs & {
       onIonTabsWillChange?: TabsChangeHandler;
@@ -54,7 +55,8 @@ class TabsContext implements IonTabsContextState {
  * context), `ion-tab` children mean basic tabs (core switches tabs itself). Neither, or both, throws React's errors.
  *
  * With an Ionic router (`navContext.hasIonicRouter()`), the tabs are wrapped in an `IonPage`, as React wraps them
- * in a `PageManager`. That choice is made before render, from the context alone.
+ * in a `PageManager`. That choice is made before render, from the context alone. As in React, the attributes land
+ * on both the page and `ion-tabs`.
  */
 export default class IonTabs extends Component<IonTabsSignature> {
   context = new TabsContext(this);
@@ -140,7 +142,7 @@ export default class IonTabs extends Component<IonTabsSignature> {
 
   <template>
     {{#if this.hasIonicRouter}}
-      <IonPage>
+      <IonPage ...attributes>
         <ion-tabs {{this.setup}} {{ionBind this.bound}} ...attributes>{{yield
             this.context
           }}</ion-tabs>

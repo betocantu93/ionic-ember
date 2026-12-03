@@ -39,7 +39,7 @@ Package column: `ie` = `ionic-ember`, `ier` = `ionic-ember-router`.
 | `IonModal`, `IonPopover`, `IonAlert`, `IonActionSheet`, `IonLoading`, `IonToast` | same | ie | 1:1 | Inline overlays: `@isOpen`, `@trigger`, `@keepContentsMounted`, `@onDidDismiss`, ... Block content for modal/popover. |
 | `IonNav` | `IonNav` | ie | 1:1 | `@root` and pushed components may be Glimmer components. |
 | `IonNavLink` | `IonNavLink` (generated) | ie | 1:1 | `@component` may be a Glimmer component (the nav's delegate renders it). |
-| `IonTabs` | `IonTabs` | ie | adapted | React accepts children or a function child receiving `IonTabsContext`. Ember yields the context: `<IonTabs as |tabs|>`. Outlet-vs-tab detection reads the DOM after render instead of React children. |
+| `IonTabs` | `IonTabs` | ie | adapted | React accepts children or a function child receiving `IonTabsContext`. Ember yields the context: `<IonTabs as |tabs|>`. Outlet-vs-tab detection reads the DOM after render instead of React children. With a router, attributes and modifiers land on both the page `div` and `ion-tabs`, as React spreads the props on both. |
 | `IonTabsContext`, `IonTabsContextState` | block param of `IonTabs` | ie | adapted | No context API in Glimmer. `{ activeTab, selectTab, hasRouterOutlet }`. `tabBarProps` is internal and not exposed. |
 | `IonTabBar` | `IonTabBar` | ie | 1:1 | Tab buttons are discovered from the DOM instead of React children. Works without `IonTabs`. |
 | `IonTabButton` | `IonTabButton` | ie | 1:1 | `@onClick` receives the `ionTabButtonClick` event, as in React. `@tab` is set as a property only: React's wrapper also writes a `tab` attribute, so `ion-tab-button[tab="x"]` selectors (used by some upstream tests) do not match; core's `#tab-button-x` id does. |

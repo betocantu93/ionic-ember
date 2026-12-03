@@ -1,0 +1,26 @@
+{
+  "name": "standalone-harness",
+  "private": true,
+  "type": "module",
+  "description": "ionic-ember without an Ember application: a plain Vite page that mounts Glimmer + Ionic with renderComponent",
+  "scripts": {
+    "build": "vite build",
+    "preview": "vite preview --port 4174 --strictPort",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.3",
+    "@babel/plugin-transform-typescript": "^8.1.3",
+    "@embroider/vite": "^1.8.1",
+    "@glimmer/component": "^2.2.1",
+    "@ionic/core": "9.0.15",
+    "@playwright/test": "1.63.0",
+    "@rollup/plugin-babel": "^7.1.0",
+    "babel-plugin-ember-template-compilation": "^4.0.1",
+    "decorator-transforms": "^2.4.0",
+    "ember-source": "^7.4.1",
+    "ionic-ember": "workspace:^",
+    "ionicons": "^8.1.1",
+    "vite": "^8.3.8"
+  }
+}

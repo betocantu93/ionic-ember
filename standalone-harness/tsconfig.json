@@ -1,0 +1,5 @@
+{
+  "extends": "@ember/app-tsconfig",
+  "include": ["src/**/*", "tests/**/*"],
+  "compilerOptions": { "types": ["ember-source/types", "vite/client", "@glint/ember-tsc/types"] }
+}

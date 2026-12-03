@@ -14,7 +14,11 @@ export class ClassGuard {
   /** Classes owned by the caller through `@class`. */
   argClasses = new Set<string>();
 
-  constructor(private el: Element) {}
+  private el: Element;
+
+  constructor(el: Element) {
+    this.el = el;
+  }
 
   applyAttribute(value: string | null): void {
     this.attributeClasses = this.merge(this.attributeClasses, value);

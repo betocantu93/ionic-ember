@@ -18,6 +18,15 @@ import type {
 } from './route-info.ts';
 import { ViewItem } from './view-item.ts';
 
+export interface CleanupOptions {
+  /**
+   * @ionic/react-router's `isViewItemPreservableOnPop`: a view that leaves by a back navigation (`pop`) stays
+   * mounted, hidden, when this returns true, so a browser forward finds it with its state. Views kept this way are
+   * unmounted by the next `push` in the outlet (the forward history they were kept for is gone). Vue unmounts them.
+   */
+  preserveOnPop?: (view: ViewItem) => boolean;
+}
+
 /** Keys (`name|params`) of the levels a pathname renders, root first; `undefined` when nothing matches. */
 export type ResolveKeys = (pathname: string) => readonly string[] | undefined;
 
@@ -44,6 +53,7 @@ export class ViewStacks {
   }
 
   clear(outletId: string): void {
+    this.#preservedViews.delete(outletId);
     if (this.#stacks.delete(outletId)) this.stacksVersion++;
   }
 
@@ -159,6 +169,28 @@ export class ViewStacks {
     }
   }
 
+  readonly #preservedViews = new Map<string, Set<ViewItem>>();
+
+  #preserved(outletId: string): Set<ViewItem> {
+    let set = this.#preservedViews.get(outletId);
+    if (!set) this.#preservedViews.set(outletId, (set = new Set()));
+    return set;
+  }
+
+  /** React's `cleanupPreservedViewsOnPush`. */
+  #unmountPreserved(
+    outletId: string,
+    entering: ViewItem,
+    leaving: ViewItem,
+  ): void {
+    const set = this.#preservedViews.get(outletId);
+    if (!set) return;
+    for (const view of [...set]) {
+      set.delete(view);
+      if (view !== entering && view !== leaving && view.mount) view.reset();
+    }
+  }
+
   /** Mounted views of an outlet, in stack order. Tracked. */
   getChildrenToRender(outletId: string): ViewItem[] {
     void this.stacksVersion;
@@ -226,9 +258,14 @@ export class ViewStacks {
       routeDirection?: RouteDirection;
       delta?: number;
     },
+    options: CleanupOptions = {},
   ): void {
     const { routeAction, routeDirection, delta } = routeInfo;
     const usingLinearNavigation = this.size() === 1;
+
+    if (routeAction === 'push') {
+      this.#unmountPreserved(outletId, enteringViewItem, leavingViewItem);
+    }
 
     if (routeAction === 'replace') {
       leavingViewItem.reset();
@@ -236,7 +273,14 @@ export class ViewStacks {
       const shouldLeavingViewBeRemoved =
         routeDirection !== 'none' && enteringViewItem !== leavingViewItem;
       if (shouldLeavingViewBeRemoved) {
-        leavingViewItem.reset();
+        if (
+          routeAction === 'pop' &&
+          options.preserveOnPop?.(leavingViewItem)
+        ) {
+          this.#preserved(outletId).add(leavingViewItem);
+        } else {
+          leavingViewItem.reset();
+        }
         /**
          * go() expects navigation to be linear. With several stacks the app is not using linear navigation, and
          * go() will not give the results developers expect.

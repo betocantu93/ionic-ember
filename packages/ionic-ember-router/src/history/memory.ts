@@ -83,8 +83,22 @@ export class MemoryHistoryAdapter implements HistoryAdapter {
   go(delta: number): void {
     const index = this.#index + delta;
     if (delta === 0 || index < 0 || index >= this.#entries.length) return;
+    if (this.#entries[index] === this.#entries[this.#index]) {
+      // Same URL: a browser fires popstate, Ember's location sees no URL change and the router does nothing.
+      this.#index = index;
+      return;
+    }
     this.#pending = { index, delta };
     this.#navigate(this.#entries[index]!, { traversal: true });
+  }
+
+  /**
+   * `history.pushState(state, '', url)` done outside the router: a new entry, no navigation. With the current URL,
+   * this is the "same-URL entry" that apps and libraries push (e.g. to intercept back).
+   */
+  pushState(url: string): void {
+    this.#entries.splice(this.#index + 1, Infinity, url);
+    this.#index++;
   }
 
   /** Forget a traversal whose transition was aborted. */

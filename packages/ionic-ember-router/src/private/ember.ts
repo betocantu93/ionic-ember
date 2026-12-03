@@ -6,14 +6,29 @@ import type Owner from '@ember/owner';
 import type Transition from '@ember/routing/transition';
 import NoneLocation from '@ember/routing/none-location';
 
+interface TransitionInternals {
+  urlMethod?: string | null;
+  isCausedByInitialTransition?: boolean;
+  isCausedByAbortingTransition?: boolean;
+  isCausedByAbortingReplaceTransition?: boolean;
+  queryParamsOnly?: boolean;
+}
+
 /**
  * Whether a transition replaced the current history entry (`replaceWith`, or `transitionTo` of query params with
- * `replace: true`). Reads router_js's `urlMethod`. Without it, everything not staged by our API is a push.
+ * `replace: true`). Reads router_js's `urlMethod` and repeats the rule of its `updateURL`: a `replaceWith` that
+ * redirects a push (`beforeModel() { this.router.replaceWith(...) }` during a link click) pushes the URL, it
+ * does not replace the page the user was on. Without these fields, everything not staged by our API is a push.
  */
 export function isReplace(transition: Transition | undefined): boolean {
+  const t = transition as unknown as TransitionInternals | undefined;
+  if (!t || !t.urlMethod) return false;
+  if (t.isCausedByInitialTransition) return true;
+  if (t.urlMethod !== 'replace') return false;
   return (
-    (transition as unknown as { urlMethod?: string | null } | undefined)
-      ?.urlMethod === 'replace'
+    !t.isCausedByAbortingTransition ||
+    !!t.queryParamsOnly ||
+    !!t.isCausedByAbortingReplaceTransition
   );
 }
 

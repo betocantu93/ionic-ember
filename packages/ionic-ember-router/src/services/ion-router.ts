@@ -12,7 +12,7 @@ import Service, { service } from '@ember/service';
 import { getOwner } from '@ember/owner';
 import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
-import { next, schedule } from '@ember/runloop';
+import { cancel, later, next, schedule } from '@ember/runloop';
 import { buildWaiter } from '@ember/test-waiters';
 import type RouterService from '@ember/routing/router-service';
 import type Transition from '@ember/routing/transition';
@@ -65,6 +65,11 @@ import IonRouterOutlet from '../components/ion-router-outlet.gts';
 
 /** `parentKey` of an outlet that renders the first level under `application`. */
 export const ROOT_PARENT = 'application';
+/**
+ * React's `VIEW_UNMOUNT_DELAY_MS`: an out-of-scope outlet unmounts its views after this long, so the parent's
+ * leaving page keeps its content during the MD back transition (200 ms).
+ */
+export const VIEW_UNMOUNT_DELAY_MS = 250;
 const MARKER_ATTR = 'data-ion-view';
 
 export interface OutletOptions {
@@ -86,6 +91,10 @@ export class OutletRegistration {
   enteringViewId: string | undefined;
   /** The outlet's parent view left; its active page got will/did-leave already. */
   leftWithParent = false;
+  /** Out of scope since the last navigation (React's `wasInScope`, inverted). */
+  outOfScope = false;
+  /** Deferred unmount of the views of an out-of-scope outlet (React's `outOfScopeUnmountTimeout`). */
+  outOfScopeTimer: ReturnType<typeof later> | undefined;
   pendingTransition = false;
 
   constructor(id: string, options: OutletOptions) {
@@ -363,7 +372,9 @@ export default class IonRouterService extends Service implements IonRouterApi {
   }
 
   #setCurrentTab(tab: string): void {
-    const ri = setCurrentTab(this.state, tab);
+    const ri = setCurrentTab(this.state, tab, (other) =>
+      sameTabBar(tab, other),
+    );
     const current = this.routeInfo;
     if (
       !ri ||
@@ -483,6 +494,8 @@ export default class IonRouterService extends Service implements IonRouterApi {
 
   unregisterOutlet(outlet: OutletRegistration): void {
     this.#outlets.delete(outlet.id);
+    if (outlet.outOfScopeTimer) cancel(outlet.outOfScopeTimer);
+    outlet.outOfScopeTimer = undefined;
     for (const view of this.viewStacks.getViewStack(outlet.id) ?? [])
       this.#views.delete(view.id);
     this.viewStacks.clear(outlet.id);
@@ -549,6 +562,12 @@ export default class IonRouterService extends Service implements IonRouterApi {
       this.#leaveWithParent(outlet);
       return;
     }
+    outlet.outOfScope = false;
+    // Back in scope before the deferred unmount ran: keep the views (React cancels its timeout).
+    if (outlet.outOfScopeTimer) {
+      cancel(outlet.outOfScopeTimer);
+      outlet.outOfScopeTimer = undefined;
+    }
     const key = viewKey(level.name, level.paramValues);
     let view = this.viewStacks.findViewItemByKey(key, outlet.id);
     if (!view) {
@@ -571,17 +590,39 @@ export default class IonRouterService extends Service implements IonRouterApi {
     }
   }
 
-  /** React's out-of-scope outlet: the parent view left, so the page shown here leaves too (once). */
+  /**
+   * React's `handleOutOfScopeOutlet`: the parent view left, so the pages of this outlet leave too. On the first
+   * navigation out of scope, visible pages get will/did-leave (core dispatches them without bubbling, so the
+   * parent's events never reach them) and every view is unmounted after `VIEW_UNMOUNT_DELAY_MS`; coming back
+   * creates them again. An `@ionPage` outlet whose parent outlet can swipe back keeps its views, so the gesture
+   * reveals a full page.
+   */
   #leaveWithParent(outlet: OutletRegistration): void {
-    if (outlet.leftWithParent) return;
-    const active = outlet.activeViewId
-      ? this.#views.get(outlet.activeViewId)
-      : undefined;
-    const el = active?.ionPageElement;
-    if (!el || !isViewVisible(el)) return;
-    outlet.leftWithParent = true;
-    lifecycle(el, 'ionViewWillLeave');
-    lifecycle(el, 'ionViewDidLeave');
+    if (outlet.outOfScope) return;
+    outlet.outOfScope = true;
+
+    const el = outlet.el as unknown as HTMLIonRouterOutletElement | undefined;
+    if (el?.classList.contains('ion-page')) {
+      const parentOutlet = el.parentElement?.closest('ion-router-outlet');
+      if (parentOutlet?.swipeGesture === true) return;
+    }
+
+    const views = [...(this.viewStacks.getViewStack(outlet.id) ?? [])];
+    for (const view of views) {
+      const page = view.ionPageElement;
+      if (page && isViewVisible(page)) {
+        outlet.leftWithParent = true;
+        lifecycle(page, 'ionViewWillLeave');
+        lifecycle(page, 'ionViewDidLeave');
+      }
+    }
+    outlet.outOfScopeTimer = later(() => {
+      outlet.outOfScopeTimer = undefined;
+      if (this.isDestroying || !this.#outlets.has(outlet.id)) return;
+      for (const view of views) view.reset();
+      outlet.activeViewId = undefined;
+      outlet.leftWithParent = false;
+    }, VIEW_UNMOUNT_DELAY_MS);
   }
 
   // -------------------------------------------------------------------------------------------------------------
@@ -701,6 +742,7 @@ export default class IonRouterService extends Service implements IonRouterApi {
         entering,
         leaving,
         routeInfo,
+        { preserveOnPop: skipCommit ? undefined : isPreservableOnPop },
       );
     }
   }
@@ -789,6 +831,28 @@ export default class IonRouterService extends Service implements IonRouterApi {
     if (entering.ionPageElement) hidePage(entering.ionPageElement);
     if (leaving.ionPageElement) showPage(leaving.ionPageElement);
   }
+}
+
+/**
+ * @ionic/react-router's `isViewItemPreservableOnPop`: a leaf route without dynamic segments. Routes with params
+ * get one view per value (keeping them piles up hidden views); routes with children hold nested outlets that must
+ * rebuild on re-entry.
+ */
+function isPreservableOnPop(view: ViewItem): boolean {
+  const { level } = view;
+  return !!level.isLeaf && Object.keys(level.paramValues).length === 0;
+}
+
+/** Whether a rendered `ion-tab-bar` has buttons for both tabs. */
+function sameTabBar(tab: string, other: string | undefined): boolean {
+  if (other === undefined || typeof document === 'undefined') return false;
+  for (const bar of Array.from(document.querySelectorAll('ion-tab-bar'))) {
+    const tabs = Array.from(bar.querySelectorAll('ion-tab-button')).map(
+      (b) => (b as HTMLIonTabButtonElement).tab,
+    );
+    if (tabs.includes(tab) && tabs.includes(other)) return true;
+  }
+  return false;
 }
 
 /** The id of the `data-ion-view` marker rendered right before a page in an outlet. */

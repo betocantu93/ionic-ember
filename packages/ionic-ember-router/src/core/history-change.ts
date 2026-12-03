@@ -507,11 +507,16 @@ export function planChangeTab(
  * back from Tab 1 to Tab 2). Kept when the pusher is in the same tab:
  * /tabs/tab1 --> /tabs/tab1/child --> /tabs/tab2 --> /tabs/tab1/child can still swipe back to /tabs/tab1.
  *
+ * `isSiblingTab` narrows "another tab" to a tab of the same tab bar. @ionic/react-router never drops the pusher,
+ * so a tabs page pushed by a page outside its tab bar (another tab group, a plain page) keeps its way back after
+ * tab switches (issue 23101, `tabs.cy.js`). Without it, any other tab or no tab counts (Vue).
+ *
  * Also updates `state.currentRouteInfo` when it is the same entry (Vue leaves its copy stale).
  */
 export function setCurrentTab(
   state: HistoryState,
   tab: string,
+  isSiblingTab?: (other: string | undefined) => boolean,
 ): RouteInfo | undefined {
   const { locationHistory } = state;
   const current = getLeavingRouteInfo(state);
@@ -525,7 +530,11 @@ export function setCurrentTab(
   }
 
   const pushedByRoute = locationHistory.findLastLocation(ri);
-  if (ri.pushedByRoute !== ri.lastPathname && pushedByRoute?.tab !== tab) {
+  if (
+    ri.pushedByRoute !== ri.lastPathname &&
+    pushedByRoute?.tab !== tab &&
+    (!isSiblingTab || isSiblingTab(pushedByRoute?.tab))
+  ) {
     ri.pushedByRoute = undefined;
     locationHistory.update(ri);
   }

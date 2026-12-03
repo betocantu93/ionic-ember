@@ -73,8 +73,8 @@ upstream file builds from a template string keeps its `${...}` placeholder. Noth
 
 | Tier | Status | Count |
 | --- | --- | --- |
-| A | adapt | 53 |
-| A | port | 275 |
+| A | done | 285 |
+| A | adapt | 43 |
 | E | port | 42 |
 | Q | adapt | 19 |
 | Q | port | 113 |
@@ -82,7 +82,7 @@ upstream file builds from a template string keeps its `${...}` placeholder. Noth
 | — | n/a | 26 |
 | — | not possible | 3 |
 
-Totals by status: adapt: 74, port: 430, n/a: 26, not possible: 3. Total cases: 533.
+Totals by status: done: 285, adapt: 64, port: 155, n/a: 26, not possible: 3. Total cases: 533.
 
 ## Part 1 — `@ionic/react` and `@ionic/react-router`
 
@@ -214,21 +214,21 @@ Same scenarios driven through `LocationHistory.add` with `position` supplied (Vu
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | Popping history › page1 > page2 › then should be at /page2 canGoBack should be true | A | port |  |
-| 2 | Popping history › page1 > page2 › when going back, should be on /page1 and canGoBack should be false | A | port |  |
-| 3 | Popping history › page1 > page2 › tab1 > tab2 > Back › then should be on tab1 and should not be able to go back | A | port |  |
-| 4 | Popping history › page1 > page2 › tab1 > tab2 > tab3 › when back once, then should be on tab2 and should be able to go back | A | port |  |
-| 5 | Popping history › page1 > page2 › tab1 > tab2 > tab3 › when going back twice, should be on tab1 and not be able to go back | A | port |  |
-| 6 | Popping history › page1 > page2 › tab1 > tab1/details/1, then tab1/details/2 › then should be at details2 and able to go back | A | port |  |
-| 7 | Popping history › page1 > page2 › tab1 > tab1/details/1, then tab1/details/2 › when going back, should be at details1 and able to go back | A | port |  |
-| 8 | Popping history › page1 > page2 › tab1 > tab1/details/1, then tab1/details/2 › when going back twice, should be at home and not able to go back | A | port |  |
-| 9 | Switching tabs › tab1 > tab2 > tab1 › then locationHistory should have 3 entries | A | port |  |
-| 10 | Switching tabs › tab1 > tab2 > tab1 › then tab1 and tab2 should have one entry | A | port |  |
-| 11 | Switching tabs › tab1 > tab2 > tab1 › tab1 > tab2 > tab3 > Back › when going back, then locationHistory should have 2 entries | A | port |  |
-| 12 | Switching tabs › tab1 > tab2 > tab1 › tab1 > tab2 > tab3 > Back › when going back, then tab1, tab2, and tab3 should have one entry | A | port |  |
-| 13 | Replacing history › tab1 > tab1/details/1, tab1/details/2, Replace to tab1/details/3 › then should be at details3 | A | port |  |
-| 14 | Replacing history › tab1 > tab1/details/1, tab1/details/2, Replace to tab1/details/3 › tab1 history should have 3 entries and they should have correct paths | A | port |  |
-| 15 | Replacing history › tab1 > tab1/details/1, tab1/details/2, Replace to tab1/details/3 › locationHistory should have 3 entries and they should have correct paths | A | port |  |
+| 1 | Popping history › page1 > page2 › then should be at /page2 canGoBack should be true | A | done |  |
+| 2 | Popping history › page1 > page2 › when going back, should be on /page1 and canGoBack should be false | A | done |  |
+| 3 | Popping history › page1 > page2 › tab1 > tab2 > Back › then should be on tab1 and should not be able to go back | A | done |  |
+| 4 | Popping history › page1 > page2 › tab1 > tab2 > tab3 › when back once, then should be on tab2 and should be able to go back | A | done |  |
+| 5 | Popping history › page1 > page2 › tab1 > tab2 > tab3 › when going back twice, should be on tab1 and not be able to go back | A | done |  |
+| 6 | Popping history › page1 > page2 › tab1 > tab1/details/1, then tab1/details/2 › then should be at details2 and able to go back | A | done |  |
+| 7 | Popping history › page1 > page2 › tab1 > tab1/details/1, then tab1/details/2 › when going back, should be at details1 and able to go back | A | done |  |
+| 8 | Popping history › page1 > page2 › tab1 > tab1/details/1, then tab1/details/2 › when going back twice, should be at home and not able to go back | A | done |  |
+| 9 | Switching tabs › tab1 > tab2 > tab1 › then locationHistory should have 3 entries | A | done |  |
+| 10 | Switching tabs › tab1 > tab2 > tab1 › then tab1 and tab2 should have one entry | A | done |  |
+| 11 | Switching tabs › tab1 > tab2 > tab1 › tab1 > tab2 > tab3 > Back › when going back, then locationHistory should have 2 entries | A | done |  |
+| 12 | Switching tabs › tab1 > tab2 > tab1 › tab1 > tab2 > tab3 > Back › when going back, then tab1, tab2, and tab3 should have one entry | A | done |  |
+| 13 | Replacing history › tab1 > tab1/details/1, tab1/details/2, Replace to tab1/details/3 › then should be at details3 | A | done |  |
+| 14 | Replacing history › tab1 > tab1/details/1, tab1/details/2, Replace to tab1/details/3 › tab1 history should have 3 entries and they should have correct paths | A | done |  |
+| 15 | Replacing history › tab1 > tab1/details/1, tab1/details/2, Replace to tab1/details/3 › locationHistory should have 3 entries and they should have correct paths | A | done |  |
 
 ### `react/src/utils/__tests__/debug.spec.ts`
 
@@ -299,11 +299,11 @@ Target: `packages/ionic-ember-router/tests/acceptance/tabs-direct-navigation-tes
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should select the correct tab when navigating directly to home route | A | port |  |
-| 2 | should select the correct tab when navigating directly to radio route | A | port |  |
-| 3 | should select the correct tab when navigating directly to library route | A | port |  |
-| 4 | should select the correct tab when navigating directly to search route | A | port |  |
-| 5 | should update tab selection when navigating between tabs | A | port |  |
+| 1 | should select the correct tab when navigating directly to home route | A | done |  |
+| 2 | should select the correct tab when navigating directly to radio route | A | done |  |
+| 3 | should select the correct tab when navigating directly to library route | A | done |  |
+| 4 | should select the correct tab when navigating directly to search route | A | done |  |
+| 5 | should update tab selection when navigating between tabs | A | done |  |
 
 ### `react/test/base/tests/e2e/specs/navigation/IonNav.cy.ts`
 
@@ -418,9 +418,9 @@ Target: `packages/ionic-ember-router/tests/acceptance/modal-sheet-child-route-te
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should render parent content and child modal | A | port |  |
-| 2 | should allow interacting with parent content while modal is open in child route | A | port |  |
-| 3 | should allow multiple interactions with parent content while modal is open | A | port |  |
+| 1 | should render parent content and child modal | A | done |  |
+| 2 | should allow interacting with parent content while modal is open in child route | A | done |  |
+| 3 | should allow multiple interactions with parent content while modal is open | A | done |  |
 
 ### `react/test/base/tests/e2e/specs/overlay-components/IonActionSheet.cy.ts`
 
@@ -521,7 +521,7 @@ Target: `packages/ionic-ember-router/tests/acceptance/smoke-test.gts` · default
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | renders without crashing | A | port |  |
+| 1 | renders without crashing | A | done |  |
 
 ### `react-router/test/base/src/utils/__tests__/dev.spec.ts`
 
@@ -585,9 +585,9 @@ Routes cannot be added at runtime in Ember.
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | /dynamic-routes/home loads directly | A | port |  |
+| 1 | /dynamic-routes/home loads directly | A | done |  |
 | 2 | /dynamic-routes, when adding a dynamic route, we should be able to navigate to it | — | not possible | Static route table (ROUTER-REQUIREMENTS R12). |
-| 3 | /dynamic-routes, when trying to navigate to a route that has not been added, it should fail | A | adapt | Unknown URL hits the app's `*path` route or Ember's UnrecognizedURLError. |
+| 3 | /dynamic-routes, when trying to navigate to a route that has not been added, it should fail | A | done | No runtime routes: the link to a route that was never added lands on the `*path` fallback. |
 
 ### `react-router/test/base/tests/e2e/specs/dynamic-tabs.cy.js`
 
@@ -609,16 +609,16 @@ Matching priority is route-recognizer's; the tests keep their value for view reu
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should show the index page on initial visit | A | port |  |
-| 2 | should navigate to slug and back to index via routerLink | A | port |  |
-| 3 | should navigate to slug and back to index via browser back | A | port |  |
-| 4 | should handle round-trip: index -> slug -> index -> slug -> index | A | port |  |
-| 5 | should handle browser back through multiple navigations | A | port |  |
-| 6 | should handle direct deep link to slug then navigate to index | A | port |  |
-| 7 | should navigate to wildcard page for multi-segment path and back to index | A | port |  |
-| 8 | should navigate slug -> index -> wildcard -> index round-trip | A | port |  |
-| 9 | should handle browser back from wildcard to index | A | port |  |
-| 10 | should show wildcard page on direct deep-link to multi-segment path | A | port |  |
+| 1 | should show the index page on initial visit | A | done |  |
+| 2 | should navigate to slug and back to index via routerLink | A | done |  |
+| 3 | should navigate to slug and back to index via browser back | A | done |  |
+| 4 | should handle round-trip: index -> slug -> index -> slug -> index | A | done |  |
+| 5 | should handle browser back through multiple navigations | A | done |  |
+| 6 | should handle direct deep link to slug then navigate to index | A | done |  |
+| 7 | should navigate to wildcard page for multi-segment path and back to index | A | done |  |
+| 8 | should navigate slug -> index -> wildcard -> index round-trip | A | done |  |
+| 9 | should handle browser back from wildcard to index | A | done |  |
+| 10 | should show wildcard page on direct deep-link to multi-segment path | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/index-route-reuse.cy.js`
 
@@ -724,19 +724,19 @@ Target: `packages/ionic-ember-router/tests/acceptance/nested-params-test.gts` ·
 
 Target: `packages/ionic-ember-router/tests/acceptance/nested-tabs-relative-links-test.gts` · default tier A · default status port
 
-No relative links in Ember.
+React Router's `<Link to>` → `<IonRouterLink @routerLink>`, which resolves a relative link the same way: against the route it is rendered in.
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should navigate to tab1 by default | A | port |  |
-| 2 | should have correct href for relative link | A | adapt | Use `@route="tabs.tab1.page-a"`; assert the resolved `href`. |
-| 3 | should navigate to Page A via relative link | A | adapt | Use `@route="tabs.tab1.page-a"`; assert the resolved `href`. |
-| 4 | should navigate to Page A via absolute link | A | port |  |
-| 5 | should navigate to Page B via relative link | A | adapt | Use `@route="tabs.tab1.page-a"`; assert the resolved `href`. |
-| 6 | should navigate to Page A and back | A | port |  |
-| 7 | should directly visit Page A via URL | A | port |  |
-| 8 | should navigate from home page to nested tabs | A | port |  |
-| 9 | should switch tabs and maintain correct relative link resolution | A | adapt | Use `@route="tabs.tab1.page-a"`; assert the resolved `href`. |
+| 1 | should navigate to tab1 by default | A | done |  |
+| 2 | should have correct href for relative link | A | done |  |
+| 3 | should navigate to Page A via relative link | A | done |  |
+| 4 | should navigate to Page A via absolute link | A | done |  |
+| 5 | should navigate to Page B via relative link | A | done |  |
+| 6 | should navigate to Page A and back | A | done |  |
+| 7 | should directly visit Page A via URL | A | done |  |
+| 8 | should navigate from home page to nested tabs | A | done |  |
+| 9 | should switch tabs and maintain correct relative link resolution | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/nonlinear-forward.cy.js`
 
@@ -813,14 +813,14 @@ Target: `packages/ionic-ember-router/tests/acceptance/relative-paths-test.gts` �
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should navigate to the relative paths home page | A | adapt | Route defined as nested route in `Router.map`. |
-| 2 | should navigate to Page A (defined with absolute path) | A | port |  |
-| 3 | should navigate to Page B (defined with relative path - no leading slash) | A | adapt | Route defined as nested route in `Router.map`. |
-| 4 | should navigate directly to Page B via URL | A | port |  |
-| 5 | should navigate to Page B and back | A | port |  |
-| 6 | should render catch-all * route for unknown paths via navigation | A | port | `*path` route. |
-| 7 | should render catch-all * route for unknown paths via direct URL | A | port | `*path` route. |
-| 8 | should navigate to catch-all and back to home | A | port | `*path` route. |
+| 1 | should navigate to the relative paths home page | A | done | Route defined as nested route in `Router.map`. |
+| 2 | should navigate to Page A (defined with absolute path) | A | done |  |
+| 3 | should navigate to Page B (defined with relative path - no leading slash) | A | done | Route defined as nested route in `Router.map`. |
+| 4 | should navigate directly to Page B via URL | A | done |  |
+| 5 | should navigate to Page B and back | A | done |  |
+| 6 | should render catch-all * route for unknown paths via navigation | A | done | `*path` route. |
+| 7 | should render catch-all * route for unknown paths via direct URL | A | done | `*path` route. |
+| 8 | should navigate to catch-all and back to home | A | done | `*path` route. |
 
 ### `react-router/test/base/tests/e2e/specs/replace-actions.cy.js`
 
@@ -835,16 +835,18 @@ Target: `packages/ionic-ember-router/tests/acceptance/replace-actions-test.gts` 
 
 Target: `packages/ionic-ember-router/tests/acceptance/root-splat-tabs-test.gts` · default tier A · default status port
 
+React Router's `<Link to>` → `<IonRouterLink @routerLink>` (see nested-tabs-relative-links).
+
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should navigate to tab1 by default when visiting /root-splat-tabs | A | port |  |
-| 2 | should load tab1 when directly visiting /root-splat-tabs/tab1 | A | port |  |
-| 3 | should load Page A when directly visiting /root-splat-tabs/tab1/page-a | A | port |  |
-| 4 | should navigate to Page A via relative link | A | adapt | `@route` instead of relative URL. |
-| 5 | should navigate to Page A via absolute link | A | port |  |
-| 6 | should have correct href for relative link | A | adapt | `@route` instead of relative URL. |
-| 7 | should navigate between tabs correctly | A | port |  |
-| 8 | should navigate to Page A and back to Tab 1 | A | port |  |
+| 1 | should navigate to tab1 by default when visiting /root-splat-tabs | A | done |  |
+| 2 | should load tab1 when directly visiting /root-splat-tabs/tab1 | A | done |  |
+| 3 | should load Page A when directly visiting /root-splat-tabs/tab1/page-a | A | done |  |
+| 4 | should navigate to Page A via relative link | A | done |  |
+| 5 | should navigate to Page A via absolute link | A | done |  |
+| 6 | should have correct href for relative link | A | done |  |
+| 7 | should navigate between tabs correctly | A | done |  |
+| 8 | should navigate to Page A and back to Tab 1 | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/route-context-shape.cy.js`
 
@@ -944,8 +946,8 @@ Target: `packages/ionic-ember-router/tests/acceptance/tab-context-test.gts` · d
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | /tab-context > Go to tab2 > should be on tab2 | A | port |  |
-| 2 | /tab-context/tab1 > Go to tab1 > should be on tab1 | A | port |  |
+| 1 | /tab-context > Go to tab2 > should be on tab2 | A | done |  |
+| 2 | /tab-context/tab1 > Go to tab1 > should be on tab1 | A | done |  |
 
 ### `react-router/test/base/tests/e2e/specs/tab-history-isolation.cy.js`
 
@@ -1055,8 +1057,8 @@ Target: `packages/ionic-ember-router/tests/acceptance/direction-none-lifecycle-t
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should fire enter and leave events on a routerDirection="none" navigation | A | port |  |
-| 2 | should fire the same events for a forward navigation | A | port |  |
+| 1 | should fire enter and leave events on a routerDirection="none" navigation | A | done |  |
+| 2 | should fire the same events for a forward navigation | A | done |  |
 
 ### `react-router/test/base/tests/e2e/playwright/disabled-button.spec.ts`
 
@@ -1064,10 +1066,10 @@ Target: `packages/ionic-ember-router/tests/acceptance/disabled-button-test.gts` 
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | disabled={false} should not render a disabled attribute | A | port |  |
-| 2 | disabled={true} should render a disabled, non-interactive button | A | port |  |
-| 3 | aria-expanded={false} should be preserved (meaningful, not a boolean attribute) | A | port |  |
-| 4 | toggling disabled false -> true should disable the button | A | port |  |
+| 1 | disabled={false} should not render a disabled attribute | A | done |  |
+| 2 | disabled={true} should render a disabled, non-interactive button | A | done |  |
+| 3 | aria-expanded={false} should be preserved (meaningful, not a boolean attribute) | A | done |  |
+| 4 | toggling disabled false -> true should disable the button | A | done |  |
 
 ### `react-router/test/base/tests/e2e/playwright/hidden-view-renders.spec.ts`
 
@@ -1087,8 +1089,8 @@ Target: `packages/ionic-ember-router/tests/acceptance/index-sibling-test.gts` ·
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | keeps the home page mounted behind a pushed sibling | A | port |  |
-| 2 | restores the same home page with its state on back | A | port |  |
+| 1 | keeps the home page mounted behind a pushed sibling | A | done |  |
+| 2 | restores the same home page with its state on back | A | done |  |
 
 ### `react-router/test/base/tests/e2e/playwright/ionpage-swipe-back.spec.ts`
 
@@ -1105,7 +1107,7 @@ Target: `packages/ionic-ember-router/tests/acceptance/navigate-root-test.gts` ·
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | clears navigation stack and unmounts previous views | A | port |  |
+| 1 | clears navigation stack and unmounts previous views | A | done |  |
 
 ### `react-router/test/base/tests/e2e/playwright/nested-outlet-animation.spec.ts`
 
@@ -1126,7 +1128,7 @@ Target: `packages/ionic-ember-router/tests/acceptance/nested-outlet2-revisit-tes
 | --- | --- | --- | --- | --- |
 | 1 | back button should appear on second forward navigation (no animations) | E | port | needs real animation timing; file: `e2e/specs/nested-outlet2-revisit.spec.ts` |
 | 2 | back button should appear on second forward navigation (with animations) | E | port | needs real animation timing; file: `e2e/specs/nested-outlet2-revisit.spec.ts` |
-| 3 | should load list page on second forward navigation from welcome | A | port |  |
+| 3 | should load list page on second forward navigation from welcome | A | done |  |
 
 ### `react-router/test/base/tests/e2e/playwright/nested-params.spec.ts`
 
@@ -1143,7 +1145,7 @@ Target: `packages/ionic-ember-router/tests/acceptance/outlet-unmount-before-read
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should not throw when an ionPage outlet unmounts before it is ready | A | port |  |
+| 1 | should not throw when an ionPage outlet unmounts before it is ready | A | done |  |
 
 ### `react-router/test/base/tests/e2e/playwright/overlays.spec.ts`
 
@@ -1163,9 +1165,9 @@ Target: `packages/ionic-ember-router/tests/acceptance/param-swipe-back-test.gts`
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | Repro A: browser back through param routes with non-param in between | A | port |  |
+| 1 | Repro A: browser back through param routes with non-param in between | A | done |  |
 | 2 | Repro A: swipe back through param routes with non-param in between | E | port | pointer gesture; file: `e2e/specs/param-swipe-back.spec.ts` |
-| 3 | Repro B: browser back after replace + parameterized details route | A | port |  |
+| 3 | Repro B: browser back after replace + parameterized details route | A | done |  |
 | 4 | Repro B: swipe back after replace + parameterized details route | E | port | pointer gesture; file: `e2e/specs/param-swipe-back.spec.ts` |
 
 ### `react-router/test/base/tests/e2e/playwright/props-update.spec.ts`
@@ -1193,11 +1195,11 @@ Target: `packages/ionic-ember-router/tests/acceptance/replace-history-test.gts` 
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | replace should not create duplicate history entries with browser back | A | port |  |
-| 2 | ionic back button after replace should not create duplicate history entries | A | port |  |
-| 3 | browser forward should work after going back from replaced page | A | port |  |
-| 4 | ionRouter.push with replace should not create duplicate history entries | A | port |  |
-| 5 | revisiting a navigate-replace redirect after back should keep target page mounted | A | port |  |
+| 1 | replace should not create duplicate history entries with browser back | A | done |  |
+| 2 | ionic back button after replace should not create duplicate history entries | A | done |  |
+| 3 | browser forward should work after going back from replaced page | A | done |  |
+| 4 | ionRouter.push with replace should not create duplicate history entries | A | done |  |
+| 5 | revisiting a navigate-replace redirect after back should keep target page mounted | A | done |  |
 | 6 | replace should not create duplicate history entries with animations | E | port | needs real animation timing; file: `e2e/specs/replace-history.spec.ts` |
 
 ### `react-router/test/base/tests/e2e/playwright/replace-params.spec.ts`
@@ -1206,9 +1208,9 @@ Target: `packages/ionic-ember-router/tests/acceptance/replace-params-test.gts` �
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | replaced views with params should be unmounted and fresh on revisit | A | port |  |
-| 2 | should keep the old view mounted and show a fresh one when the old params are still in history | A | port |  |
-| 3 | simple replace chain should clean up replaced views | A | port |  |
+| 1 | replaced views with params should be unmounted and fresh on revisit | A | done |  |
+| 2 | should keep the old view mounted and show a fresh one when the old params are still in history | A | done |  |
+| 3 | simple replace chain should clean up replaced views | A | done |  |
 
 ### `react-router/test/base/tests/e2e/playwright/replace-sibling.spec.ts`
 
@@ -1216,12 +1218,12 @@ Target: `packages/ionic-ember-router/tests/acceptance/replace-sibling-test.gts` 
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should keep the page that pushed the replaced page mounted | A | port |  |
-| 2 | should keep every sibling in the back history mounted, not just the previous page | A | port |  |
-| 3 | should keep a parameterized sibling mounted while later params replace each other | A | port |  |
-| 4 | should keep the page behind a redirect mounted while it is in the back history | A | port |  |
-| 5 | should hide the page behind a two-hop redirect and keep it mounted | A | port |  |
-| 6 | should unmount the page behind a redirect once it is out of the back history | A | port |  |
+| 1 | should keep the page that pushed the replaced page mounted | A | done |  |
+| 2 | should keep every sibling in the back history mounted, not just the previous page | A | done |  |
+| 3 | should keep a parameterized sibling mounted while later params replace each other | A | done |  |
+| 4 | should keep the page behind a redirect mounted while it is in the back history | A | done |  |
+| 5 | should hide the page behind a two-hop redirect and keep it mounted | A | done |  |
+| 6 | should unmount the page behind a redirect once it is out of the back history | A | done |  |
 | 7 | should swipe back to the page behind a replaced page | E | port | pointer gesture; file: `e2e/specs/replace-sibling.spec.ts` |
 
 ### `react-router/test/base/tests/e2e/playwright/replace-to-existing.spec.ts`
@@ -1230,7 +1232,7 @@ Target: `packages/ionic-ember-router/tests/acceptance/replace-to-existing-test.g
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | replace navigate to a page already in location history should succeed | A | port |  |
+| 1 | replace navigate to a page already in location history should succeed | A | done |  |
 
 ### `react-router/test/base/tests/e2e/playwright/root-splat-sibling.spec.ts`
 
@@ -1238,11 +1240,11 @@ Target: `packages/ionic-ember-router/tests/acceptance/root-splat-sibling-test.gt
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | keeps the root splat tabs mounted behind a pushed sibling | A | port |  |
-| 2 | reveals the same tabs page with its state on back | A | port |  |
+| 1 | keeps the root splat tabs mounted behind a pushed sibling | A | done |  |
+| 2 | reveals the same tabs page with its state on back | A | done |  |
 | 3 | reveals the tabs page while swiping back | E | port | pointer gesture; file: `e2e/specs/root-splat-sibling.spec.ts` |
-| 4 | keeps a bare "*" container mounted and restores it on back | A | port |  |
-| 5 | leaves the revealed container routable through its tab bar | A | port |  |
+| 4 | keeps a bare "*" container mounted and restores it on back | A | done | Ember has one spelling of the container (a `path: ''` parent route); runs the same flow. |
+| 5 | leaves the revealed container routable through its tab bar | A | done |  |
 
 ### `react-router/test/base/tests/e2e/playwright/router-link-modifier-click.spec.ts`
 
@@ -1252,10 +1254,10 @@ Synthetic `click` with `metaKey`/`ctrlKey`/`shiftKey`.
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | normal click should trigger SPA navigation | A | port |  |
-| 2 | meta+click should not trigger SPA navigation on the current page | A | port |  |
-| 3 | ctrl+click should not trigger SPA navigation on the current page | A | port |  |
-| 4 | shift+click should not trigger SPA navigation on the current page | A | port |  |
+| 1 | normal click should trigger SPA navigation | A | done |  |
+| 2 | meta+click should not trigger SPA navigation on the current page | A | done |  |
+| 3 | ctrl+click should not trigger SPA navigation on the current page | A | done |  |
+| 4 | shift+click should not trigger SPA navigation on the current page | A | done |  |
 
 ### `react-router/test/base/tests/e2e/playwright/routing.spec.ts`
 
@@ -1304,8 +1306,8 @@ Target: `packages/ionic-ember-router/tests/acceptance/splat-sibling-test.gts` ·
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | keeps the splat page mounted behind a pushed sibling | A | port |  |
-| 2 | restores the same splat page with its state on back | A | port |  |
+| 1 | keeps the splat page mounted behind a pushed sibling | A | done |  |
+| 2 | restores the same splat page with its state on back | A | done |  |
 | 3 | reveals the splat page while swiping back | E | port | pointer gesture; file: `e2e/specs/splat-sibling.spec.ts` |
 
 ### `react-router/test/base/tests/e2e/playwright/stale-register.spec.ts`
@@ -1314,7 +1316,7 @@ Target: `packages/ionic-ember-router/tests/acceptance/stale-register-test.gts` �
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should show the join page after each logout | A | port |  |
+| 1 | should show the join page after each logout | A | done |  |
 
 ### `react-router/test/base/tests/e2e/playwright/suspense-outlet.spec.ts`
 
@@ -1358,12 +1360,12 @@ Target: `packages/ionic-ember-router/tests/acceptance/tab-lifecycle-test.gts` ·
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | ionViewDidLeave should fire on active tab child page when navigating away from tabs | A | port |  |
-| 2 | ionViewDidLeave should fire on active tab child page when navigating from non-default tab | A | port |  |
-| 3 | ionViewDidEnter should fire on tab child page when navigating back to tabs | A | port |  |
-| 4 | should fire enter and leave events when switching tabs | A | port |  |
-| 5 | should fire enter and leave events when switching back to a visited tab | A | port |  |
-| 6 | should not duplicate the tab page in the DOM while returning to the tabs | A | port |  |
+| 1 | ionViewDidLeave should fire on active tab child page when navigating away from tabs | A | done |  |
+| 2 | ionViewDidLeave should fire on active tab child page when navigating from non-default tab | A | done |  |
+| 3 | ionViewDidEnter should fire on tab child page when navigating back to tabs | A | done |  |
+| 4 | should fire enter and leave events when switching tabs | A | done |  |
+| 5 | should fire enter and leave events when switching back to a visited tab | A | done |  |
+| 6 | should not duplicate the tab page in the DOM while returning to the tabs | A | done |  |
 
 ### `react-router/test/base/tests/e2e/playwright/tabs.spec.ts`
 

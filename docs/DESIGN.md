@@ -1052,7 +1052,11 @@ in the stack (R7); not in v1.
 3. A forward navigation renders after the destination's model hooks resolve (Ember semantics; use loading
    substates). React/Vue render immediately.
 4. Route tables are static: React's "dynamic routes" tests do not apply.
-5. Links are absolute URLs or route names; there are no relative `routerLink`s.
+5. A relative `routerLink` (`page-a`, `../list`) resolves as React Router 6's `<Link>` does, against the URLs matched
+   by the route it is rendered in (the view whose DOM holds the element) and its parents; a leading `..` goes up a
+   route level. Index and `path: ''` routes add no level. A `*path` route counts its whole matched URL, as React
+   Router does with `v7_relativeSplatPath`. A link outside any view resolves from `/`, and its `href` is set once the
+   element is in the DOM.
 6. Ember Inspector's route/outlet tree does not show views rendered by `IonRouterOutlet` as outlets.
 
 ## 10. Tooling and versions

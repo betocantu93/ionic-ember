@@ -33,6 +33,11 @@ export interface NavContextState {
   ): void;
   /** Ember addition: route name + models + query → URL. */
   resolveHref(target: RouteTarget): string;
+  /**
+   * Ember addition: a relative `routerLink` (`page-a`, `../list`) → URL, resolved against the route `from` is
+   * rendered in, as React Router's `<Link>` does. Without it, relative links are left to the browser.
+   */
+  resolveRelative?(to: string, from: Element): string;
   /** Called by `IonPage` once its element is in the DOM. `null` when no routed outlet manages pages. */
   registerIonPage(page: HTMLElement): PageRegistration | null;
   /** Whether `page` is a page managed by a routed outlet (decides `ion-page-invisible` before first paint). */

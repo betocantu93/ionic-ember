@@ -25,6 +25,7 @@ export default class IonCard extends RoutingComponent<IonCardSignature> {
       ...attributes
       {{ionBind this.bound}}
       {{on "click" this.onClick}}
+      {{this.link}}
     >{{yield}}</ion-card>
   </template>
 }

@@ -25,6 +25,7 @@ export default class IonRouterLink extends RoutingComponent<IonRouterLinkSignatu
       ...attributes
       {{ionBind this.bound}}
       {{on "click" this.onClick}}
+      {{this.link}}
     >{{yield}}</ion-router-link>
   </template>
 }

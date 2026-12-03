@@ -48,6 +48,7 @@ import {
 } from '../core/route-info.ts';
 import { ViewStacks } from '../core/view-stacks.ts';
 import { ViewItem, viewKey } from '../core/view-item.ts';
+import { resolveTo } from '../core/resolve-to.ts';
 import {
   hidePage,
   isViewVisible,
@@ -293,6 +294,7 @@ export default class IonRouterService extends Service implements IonRouterApi {
       resetTab: (tab, originalHref) =>
         service.#run(planResetTab(service.state, tab, originalHref)),
       resolveHref: (target) => service.#hrefFor(target),
+      resolveRelative: (to, from) => service.#resolveRelative(to, from),
       registerIonPage: (page) => service.registerIonPage(page),
       isInOutlet: (page) => markerFor(page) !== undefined,
       router: service,
@@ -311,6 +313,16 @@ export default class IonRouterService extends Service implements IonRouterApi {
     if (target.query) args.push({ queryParams: target.query });
     const url = this.emberRouter.urlFor(target.route, ...(args as []));
     return this.#toAppUrl(url);
+  }
+
+  /** React Router's `<Link to>`: `to` resolves against the URLs matched by the route `from` is rendered in. */
+  #resolveRelative(to: string, from: Element): string {
+    const pathnames = this.#viewContaining(from)?.level.routePathnames ?? ['/'];
+    return resolveTo(
+      to,
+      pathnames.map((p) => this.#toAppUrl(p)),
+      this.routeInfo.pathname,
+    );
   }
 
   #toAppUrl(url: string): string {

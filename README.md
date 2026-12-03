@@ -93,7 +93,8 @@ URL-based stack navigation needs the Ember router. See [`standalone-harness`](st
 Everything is listed in [docs/PARITY.md](docs/PARITY.md). The main differences:
 
 - Routes are Ember's (`Router.map`), not components: no `IonRoute`, no `IonReactRouter` wrapper, no dynamic route
-  tables, no relative `routerLink`s.
+  tables. A relative `routerLink` (`page-a`, `../list`) resolves like React Router's `<Link>`, against the route it
+  is rendered in.
 - One route object and one controller per route name: two stacked views of the same route share `@controller`
   (read per-view data from `@model`). Ember runs model hooks before rendering a forward navigation.
 - What Ember's router would need for the rest (view keep-alive, history direction, keyed route instances...) is in

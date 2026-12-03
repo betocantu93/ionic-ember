@@ -34,7 +34,7 @@ Package column: `ie` = `ionic-ember`, `ier` = `ionic-ember-router`.
 | `IonApp` | `IonApp` | ie | 1:1 | No overlay manager needed. |
 | `IonPage` | `IonPage` | ie | 1:1 | Lifecycle args added (`@onIonViewWillEnter`, ...). |
 | `IonIcon` | `IonIcon` | ie | 1:1 | Same `ios`/`md` selection and the same `name` warning. |
-| `IonButton`, `IonCard`, `IonFabButton`, `IonItem`, `IonItemOption`, `IonRouterLink`, `IonBreadcrumb` | same | ie | 1:1 | `@routerLink`, `@routerDirection`, `@routerOptions`, `@routerAnimation`. Ember addition: `@route`, `@model(s)`, `@query`. |
+| `IonButton`, `IonCard`, `IonFabButton`, `IonItem`, `IonItemOption`, `IonRouterLink`, `IonBreadcrumb` | same | ie | 1:1 | `@routerLink`, `@routerDirection`, `@routerOptions`, `@routerAnimation`. Ember addition: `@route`, `@model(s)`, `@query`. A relative `@routerLink` resolves against the route it is rendered in, like React Router's `<Link>` (DESIGN 9.12). |
 | `HrefProps<T>` | `HrefArgs` | ie | adapted | Type name follows Ember's "args". |
 | `IonModal`, `IonPopover`, `IonAlert`, `IonActionSheet`, `IonLoading`, `IonToast` | same | ie | 1:1 | Inline overlays: `@isOpen`, `@trigger`, `@keepContentsMounted`, `@onDidDismiss`, ... Block content for modal/popover. |
 | `IonNav` | `IonNav` | ie | 1:1 | `@root` and pushed components may be Glimmer components. |

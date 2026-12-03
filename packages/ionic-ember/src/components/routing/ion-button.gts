@@ -25,6 +25,7 @@ export default class IonButton extends RoutingComponent<IonButtonSignature> {
       ...attributes
       {{ionBind this.bound}}
       {{on "click" this.onClick}}
+      {{this.link}}
     >{{yield}}</ion-button>
   </template>
 }

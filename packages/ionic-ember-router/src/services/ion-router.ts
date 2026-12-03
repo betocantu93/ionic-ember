@@ -733,6 +733,10 @@ export default class IonRouterService extends Service implements IonRouterApi {
       routeInfo,
       outlet.id,
     );
+    // A view that was never shown is not leaving, even when the last URL matched it: Ember 7.5 renders during a
+    // redirect from an index route, so the first page registers after the replace that left its intermediate URL.
+    if (leaving === entering && outlet.activeViewId !== entering.id)
+      leaving = undefined;
 
     if (entering === leaving) {
       if (outlet.leftWithParent && entering.ionPageElement) {

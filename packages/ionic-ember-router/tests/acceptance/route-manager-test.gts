@@ -546,16 +546,18 @@ moduleA(
       assert.dom('#page2').hasClass('can-go-back');
     });
 
-    test('IonBackButton goes back and unmounts the leaving page', async function (assert) {
+    test('IonBackButton goes back and keeps the leaving page hidden until the next push', async function (assert) {
       await visit('/');
       await click('#to-page2');
       log.length = 0;
       await click('#back');
       assert.strictEqual(currentURL(), '/');
+      // @ionic/react-router keeps a leaf page without params mounted on pop, for browser forward.
       assert.deepEqual(
         pages().map((p) => p.id),
-        ['home'],
+        ['home', 'page2'],
       );
+      assert.dom('#page2').hasClass('ion-page-hidden');
       assert.deepEqual(log.slice().sort(), [
         'home:ionViewDidEnter',
         'home:ionViewWillEnter',
@@ -583,12 +585,15 @@ moduleA(
       assert.strictEqual(currentURL(), '/page2');
       assert.deepEqual(
         pages().map((p) => p.id),
-        ['home', 'page2'],
+        ['home', 'page2', 'page3'],
+        'page3 stays mounted (hidden) for browser forward',
       );
       assert.deepEqual(
         visiblePages().map((p) => p.id),
         ['page2'],
       );
+      await click('#to-page3');
+      assert.dom('#page3').exists({ count: 1 }, 'the kept page is reused');
     });
 
     test('push / replace / goBack through the service', async function (assert) {
@@ -768,9 +773,11 @@ moduleA(
       await click('#child-back');
       assert.strictEqual(currentURL(), '/tabs/tab1');
       assert.deepEqual(
-        pages('#tabs-outlet').map((p) => p.id),
+        visiblePages('#tabs-outlet').map((p) => p.id),
         ['tab1'],
       );
+      // Kept hidden for browser forward (@ionic/react-router), until the next push.
+      assert.dom('#tab1-child').hasClass('ion-page-hidden');
     });
 
     test('leaving the tabs keeps them alive; back shows the same tab', async function (assert) {
@@ -778,12 +785,20 @@ moduleA(
       log.length = 0;
       await click('#to-other');
       assert.deepEqual(rootPageNames(visiblePages('#root')), ['other']);
-      assert.dom('#tab1').exists('the tab page stays mounted');
+      assert
+        .dom('#tab1')
+        .doesNotExist(
+          'the out-of-scope tab outlet unmounts its pages (React: handleOutOfScopeOutlet)',
+        );
       assert.deepEqual(log, ['tab1:ionViewWillLeave']);
       log.length = 0;
       await click('#other-back');
       assert.strictEqual(currentURL(), '/tabs/tab1');
       assert.deepEqual(rootPageNames(visiblePages('#root')), ['tabs-page']);
+      assert.deepEqual(
+        visiblePages('#tabs-outlet').map((p) => p.id),
+        ['tab1'],
+      );
       assert.deepEqual(log, ['tab1:ionViewWillEnter']);
     });
   },

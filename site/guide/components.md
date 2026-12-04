@@ -95,7 +95,7 @@ import { IonIcon } from 'ionic-ember';
 import { heart, logoIonic } from 'ionicons/icons';
 
 <template>
-  <IonIcon @icon={{heart}} color="danger" />
+  <IonIcon @icon={{heart}} @color="danger" />
   <IonIcon @ios={{logoIonic}} @md={{heart}} />
 </template>
 ```

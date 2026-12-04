@@ -7,6 +7,8 @@ export {
 } from './setup.ts';
 export * from './core-reexports.ts';
 export type { NativeArgs } from './types.ts';
+export { createDebugLogger } from './utils/debug.ts';
+export type { DebugLogger } from './utils/debug.ts';
 
 // Element binding
 export { default as ionBind } from './modifiers/ion-bind.ts';

@@ -45,3 +45,47 @@ ion-content.grouped {
   border-radius: 12px;
   background: var(--ion-background-color-step-50, #f2f2f7);
 }
+
+/* Overlays tab */
+.overlays-intro p {
+  margin: 4px 4px 12px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.overlay-log-last {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 16px;
+  min-height: 44px;
+  justify-content: center;
+  font-size: 14px;
+  overflow: hidden;
+}
+
+.overlay-log-last .demo-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.color-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ion-color-base);
+}
+
+.popover-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 96px;
+  margin: 10px 0 4px;
+  border: 1px dashed var(--ion-color-medium);
+  border-radius: 10px;
+  color: var(--ion-color-medium);
+  cursor: pointer;
+  user-select: none;
+}

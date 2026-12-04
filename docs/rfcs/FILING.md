@@ -1,7 +1,8 @@
 # Filing plan
 
-What to post where, in order, with the text ready to paste. Thread state checked 2026-12-04. Nothing here has been
-posted. Each post goes out under the author's own account: read the thread first, then edit the text to your voice.
+What to post where, in order, with the text ready to paste. Thread state checked 2026-12-04; items marked **done** or
+**posted** have gone out, the rest have not. Each post goes out under the author's own account: read the thread first,
+then edit the text to your voice.
 
 Ember's process, as its READMEs say: feature requests go to emberjs/rfcs, not ember.js issues. A new RFC is a PR adding
 `text/0000-<slug>.md` from the repo's `0000-template.md`, renamed to the PR number once opened. It needs a
@@ -16,7 +17,7 @@ other discussions". Read the whole thread before posting there; the comment belo
 | # | Where | What | Requirements | Depends on |
 | --- | --- | --- | --- | --- |
 | 1 | ember-strict-application-resolver | **done**: PR [#20](https://github.com/ember-cli/ember-strict-application-resolver/pull/20) fixes CI on Ember 7; comment on #19 | R13 | — |
-| 2 | emberjs/rfcs#1230 | comment: decorating the classic manager | R9, R15 | — |
+| 2 | emberjs/rfcs#1230 | **posted**: decorating the classic manager; reply to NullVoxPopuli ready | R9, R15 | — |
 | 3 | emberjs/rfcs#1183 | comment: `transition.rendered`, as router-rework input | R6 | — |
 | 4 | emberjs/rfcs#1200 | comment: the router as a context provider | R10 | read the thread |
 | 5 | Discord `#dev-rfc` | share RFC 02, ask for a champion and where the router rework is discussed | R3, R14, R4 | — |
@@ -35,7 +36,7 @@ ember-source 7 no longer ships, so every Ember 7 scenario failed, `main` include
 [#20](https://github.com/ember-cli/ember-strict-application-resolver/pull/20) bumps it to v4: every try scenario
 passes (3.28 to 7.6.0-alpha.3), and #19 rebased on it passes too. #19 got a comment linking #20 and the repro.
 
-## 2. emberjs/rfcs#1230
+## 2. emberjs/rfcs#1230 (posted)
 
 <https://github.com/emberjs/rfcs/pull/1230>. Ready for review since 2026-09-09, no comments, review requested from
 ef4. The amendment adds `getRouteWrapper` and a `classicInterop` capability that it says no other manager should
@@ -73,6 +74,24 @@ implicit-outlet points stay in [03](03-route-manager-feedback.md) in case they a
 >
 > Details of what we built: https://github.com/betocantu93/ionic-ember/blob/main/docs/rfcs/03-route-manager-feedback.md
 
+### Reply to NullVoxPopuli
+
+NullVoxPopuli asked why we extend the classic route manager rather than write a custom one, which "usually gives
+better performance", pointing to [mainmatter/route-manager-app](https://github.com/mainmatter/route-manager-app). In
+that demo, routes opt into the custom manager through a base class (`BaseRoute` calls `setRouteManager`), rewrite
+`model` as `model({ parent, signal })` and reimplement the loading substate in the manager; its
+`manager-interop-test.ts` interleaves classic and custom levels in one tree. A custom manager still gets one bucket per
+route name, so it does not give keyed instances either. What the decorator needs is to observe, not to manage, so the
+reply asks for that:
+
+> Thanks! Custom managers make sense for new routes, and we'd like to support them too. The reason we wrap the classic one: ionic-ember is a navigation layer (native-style stacks and tabs) that sits on top of whatever routes an app already has. Existing apps have classic routes with controllers, query params and loading/error substates, and we can't ask them to rewrite those or change base classes to adopt the navigator.
+>
+> Your demo actually shows why we need to work with both: routes opt into a manager through their base class, and classic and custom levels interleave in the same tree.
+>
+> What we need isn't to manage routes, only to observe them: what each level renders (its invokable and context) and when it enters and exits, whatever manager it uses. Wrapping the manager is just the only way to see that today. If the amendment (or a follow-up) gave a public way to observe that, for example a router-level hook, we'd drop the wrapper and work with custom managers for free.
+>
+> Would that be a better direction than supporting decorators?
+
 ## 3. emberjs/rfcs#1183
 
 <https://github.com/emberjs/rfcs/pull/1183>. S-Exploring; the RFC meeting wants the use case solved as part of the
@@ -80,30 +99,30 @@ router rework (2026-06-29), and the case for shipping `waitFor` now has been mad
 arguments: the substates repro's `tests/transition-promise.spec.js` shows the RFC's own example failing for routes
 with an async model, on 7.4.2 and 7.5.0-beta.4.
 
-> A data point for the router rework: **the example in this RFC does not capture the new page when the destination route has an async model.**
+> A data point for the router rework: **this RFC's example misses the new page when the destination route has an async model.**
 >
-> The example ends the view transition's update callback on `await transition.promise`, as the signal that the new page is in place. It is not: when `transition.promise` settles (and at `routeDidChange`), the destination is not in the DOM yet; it is there by the next animation frame. What that does to a view transition, on 7.4.2 and 7.5.0-beta.4, each page with its own `view-transition-name`:
+> The example ends the view transition's update callback on `await transition.promise`. But when that promise settles, the destination is not in the DOM yet (it is by the next frame), so the browser captures the new state too early. Measured with a real view transition, each page with its own `view-transition-name`, 10 runs per row, on 7.4.2 and 7.5.0-beta.4:
 >
-> | Destination | Callback ends on | New page captured |
+> | Destination route | Callback ends on | New page captured |
 > | --- | --- | --- |
-> | route with an async model | `await transition.promise` | 0 of 10 runs |
-> | route without a model | `await transition.promise` | 10 of 10 |
-> | either | `transition.promise`, then the destination's element is in the DOM | 10 of 10 |
->
-> `waitFor` is not in Ember, so the test starts the transition inside the callback; what decides the captured state, where the callback ends, is the same as in the example. The same happens with and without a loading substate.
+> | async model | `await transition.promise` | 0/10 |
+> | no model | `await transition.promise` | 10/10 |
+> | async model | `await transition.promise`, then wait for its element | 10/10 |
 >
 > Repro (Playwright): https://github.com/betocantu93/ionic-ember/blob/main/repros/substates-strict-resolver/tests/transition-promise.spec.js
 >
-> So whatever the rework settles on for pausing before the change, integrations also need the other half: a signal that the destination's DOM is in place. For example:
+> So besides pausing *before* the change, integrations need a signal for *after* it: the destination's DOM is in place. For example:
 >
 >     interface Transition {
 >       /** Resolves after the render that follows routeDidChange. */
 >       readonly rendered: Promise<void>;
 >     }
 >
-> That would fix the example above, and cover focus management and scroll restoration after navigation. We hit both halves building a native-style stack navigator on Ember (ionic-ember), where the old page stays rendered while the new one animates in.
+> That would fix the example, and also cover focus management and scroll restoration. We hit both halves building a native-style stack navigator on Ember (ionic-ember).
 >
 > Where is the router rework being discussed? Happy to bring this there.
+>
+> Note: `waitFor` is not in Ember, so the test starts the transition inside the callback; the callback ends exactly as in the example. Same results with and without a loading substate.
 
 ## 4. emberjs/rfcs#1200
 

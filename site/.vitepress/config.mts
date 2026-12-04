@@ -62,6 +62,7 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Drafts for Ember', link: '/upstream/' },
+          { text: 'Filing plan', link: '/upstream/filing' },
           { text: 'Substates and the strict resolver', link: '/upstream/substates-resolver-issue' },
           { text: 'Repro: substates', link: '/upstream/substates-repro' },
           { text: 'History-aware navigation', link: '/upstream/history-aware-navigation' },

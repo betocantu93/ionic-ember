@@ -15,6 +15,7 @@ for (const file of readdirSync(join(root, 'docs', 'rfcs'))) {
   if (/^\d\d-.*\.md$/.test(file)) pages.set(`docs/rfcs/${file}`, file.replace(/^\d\d-/, '').replace(/\.md$/, ''));
 }
 pages.set('repros/substates-strict-resolver/README.md', 'substates-repro');
+pages.set('docs/rfcs/FILING.md', 'filing');
 const pageOf = (path) => pages.get(path) ?? pages.get(posix.join(path, 'README.md'));
 
 function rewrite(text, from) {

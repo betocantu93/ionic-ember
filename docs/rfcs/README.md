@@ -32,6 +32,9 @@ ember-cli/ember-strict-application-resolver). What changed after that search:
 
 ## Before filing
 
+What to post where, in order, with the text: [FILING.md](FILING.md).
+
+
 - Re-run the repro on the canary of the day you post (last run: 7.4.2, 7.5.0-beta.4, canary 34efea21, 2026-12-04).
 - Re-check the threads linked in each draft; they move.
 - Read the current text of #1230, #1183 and #1200 again; the comments in 3 refer to 7.5.0-beta.4's implementation.

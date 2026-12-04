@@ -99,12 +99,12 @@ Run against generated `IonInput`/`IonCheckbox`; props arrive as `@args`.
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should not leave a disabled="false" attribute when disabled={false} | Q | port |  |
-| 2 | should preserve aria-* attributes set to false | Q | port |  |
-| 3 | should keep the disabled attribute when disabled={true} | Q | port |  |
-| 4 | should drop the attribute when toggling disabled true -> false | Q | port |  |
-| 5 | should not render an attribute for an unset optional prop | Q | port |  |
-| 6 | should remove the attribute when the prop goes back to undefined | Q | port |  |
+| 1 | should not leave a disabled="false" attribute when disabled={false} | Q | done | On `IonBackButton` (React builds it with `createReactComponent`) and generated `IonInput`, as `@disabled` and as `disabled=`. |
+| 2 | should preserve aria-* attributes set to false | Q | adapt | `aria-expanded="false"`: Glimmer drops any attribute bound to `{{false}}`. `ion-input` moves aria-* to its native input; asserted there. |
+| 3 | should keep the disabled attribute when disabled={true} | Q | done | `IonBackButton` and `IonInput`, `@disabled` and `disabled=`; core reflects `disabled`. |
+| 4 | should drop the attribute when toggling disabled true -> false | Q | done | `IonBackButton` and `IonInput`, `@disabled` and `disabled=`. |
+| 5 | should not render an attribute for an unset optional prop | Q | done | `@id` and `id=` on `IonBackButton` and `IonInput`. |
+| 6 | should remove the attribute when the prop goes back to undefined | Q | done | `@id` and `id=` on `IonBackButton` and `IonInput`. |
 
 ### `react/src/components/__tests__/utils.spec.ts`
 
@@ -116,15 +116,15 @@ Target: `packages/ionic-ember/tests/unit/ion-bind-test.ts` · default tier Q · 
 | --- | --- | --- | --- | --- |
 | 1 | should identify standard events as covered by React | — | n/a | React synthetic-event detection; `ionBind` adds a listener for every `@on*` arg. |
 | 2 | should identify custom events as not covered by React | — | n/a | React synthetic-event detection; `ionBind` adds a listener for every `@on*` arg. |
-| 3 | should add event on sync and readd on additional syncs | Q | port |  |
-| 4 | should pass props to a dom node | Q | port |  |
-| 5 | should not write an attribute for a reflected prop passed as undefined | Q | port |  |
-| 6 | should not write an attribute for a reflected prop passed as null | Q | port |  |
-| 7 | should remove the attribute when a reflected prop becomes undefined | Q | port |  |
-| 8 | should remove both attribute spellings of a camel cased reflected prop | Q | port |  |
-| 9 | should not leave a stringified value for a nullish enumerated prop | Q | port |  |
-| 10 | should still assign a component prop set to null | Q | port |  |
-| 11 | should not remove the attribute of a component prop set to null | Q | port |  |
+| 3 | should add event on sync and readd on additional syncs | Q | adapt | `ionBind` keeps one listener per event and swaps the handler: a second sync neither removes nor adds; the latest handler runs once. |
+| 4 | should pass props to a dom node | Q | adapt | No `children`/`style`/`ref` args in Ember; with no synthetic events `@onClick` gets its own listener, so listeners are `click` and `ionClick`. |
+| 5 | should not write an attribute for a reflected prop passed as undefined | Q | done | `IonBind#modify` called directly, once per `attachProps` call. |
+| 6 | should not write an attribute for a reflected prop passed as null | Q | done | `IonBind#modify` called directly, once per `attachProps` call. |
+| 7 | should remove the attribute when a reflected prop becomes undefined | Q | done | `IonBind#modify` called directly, once per `attachProps` call. |
+| 8 | should remove both attribute spellings of a camel cased reflected prop | Q | done | `IonBind#modify` called directly, once per `attachProps` call. |
+| 9 | should not leave a stringified value for a nullish enumerated prop | Q | done | `IonBind#modify` called directly, once per `attachProps` call. |
+| 10 | should still assign a component prop set to null | Q | done | `IonBind#modify` called directly, once per `attachProps` call. |
+| 11 | should not remove the attribute of a component prop set to null | Q | adapt | `ionBind` writes no attribute for a string arg (DESIGN 4.1): the attribute is set up front, and must survive `null`. |
 | 12 | attachProps boolean attributes › should strip a stray disabled="false" attribute when the prop is false | Q | adapt | We never write boolean attributes from args; assert no attribute is written and that `...attributes` values are untouched. |
 | 13 | attachProps boolean attributes › should preserve aria-* attributes set to false | Q | adapt | We never write boolean attributes from args; assert no attribute is written and that `...attributes` values are untouched. |
 | 14 | attachProps boolean attributes › should preserve data-* attributes set to false | Q | adapt | We never write boolean attributes from args; assert no attribute is written and that `...attributes` values are untouched. |
@@ -139,12 +139,12 @@ Target: `packages/ionic-ember/tests/integration/overlays/inline-overlay-teardown
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
 | 1 | redirects cachedOriginalParent for a portaled overlay but not a nested one | Q | adapt | Assert the overlay returns under its anchor after dismiss (we do not portal, so no redirect is needed). |
-| 2 | removes a relocated overlay on unmount even when it never opened | Q | port |  |
-| 3 | removes a normally-portaled overlay on unmount (no relocation) | Q | port |  |
-| 4 | removes an open, relocated overlay on unmount | Q | port |  |
+| 2 | removes a relocated overlay on unmount even when it never opened | Q | done |  |
+| 3 | removes a normally-portaled overlay on unmount (no relocation) | Q | done |  |
+| 4 | removes an open, relocated overlay on unmount | Q | done | Presented for real (core relocates it) instead of a synthetic `willPresent` and a manual teleport. |
 | 5 | does not orphan a relocated overlay across a StrictMode mount/unmount cycle | — | n/a | React StrictMode double mount. |
-| 6 | removes a relocated nested overlay on unmount even when it never opened | Q | port |  |
-| 7 | removes an open, relocated nested overlay on unmount | Q | port |  |
+| 6 | removes a relocated nested overlay on unmount even when it never opened | Q | done |  |
+| 7 | removes an open, relocated nested overlay on unmount | Q | done | Presented for real (core relocates it) instead of a synthetic `willPresent` and a manual teleport. |
 | 8 | leaves a relocated nested overlay alone while a Suspense boundary hides it | — | n/a | React Suspense/Activity hidden subtrees; Glimmer has no hidden-but-mounted state. The destroy-while-open cases above cover the Ember analog. |
 | 9 | keeps a hidden overlay wired up to the app for the rest of that open | — | n/a | React Suspense/Activity hidden subtrees; Glimmer has no hidden-but-mounted state. The destroy-while-open cases above cover the Ember analog. |
 | 10 | keeps a portaled overlay wired up to the app across a hide | — | n/a | React Suspense/Activity hidden subtrees; Glimmer has no hidden-but-mounted state. The destroy-while-open cases above cover the Ember analog. |
@@ -158,7 +158,7 @@ Target: `packages/ionic-ember/tests/integration/overlays/inline-overlay-teardown
 | 18 | moves the wrapper back under the host when a dismiss lands while hidden | — | n/a | React Suspense/Activity hidden subtrees; Glimmer has no hidden-but-mounted state. The destroy-while-open cases above cover the Ember analog. |
 | 19 | redirects cachedOriginalParent once across repeated hide/reveal cycles | — | adapt | Assert the overlay returns under its anchor after dismiss (we do not portal, so no redirect is needed). |
 | 20 | leaves the cachedOriginalParent redirect to the reveal when the host is ready while hidden | — | adapt | Assert the overlay returns under its anchor after dismiss (we do not portal, so no redirect is needed). |
-| 21 | leaves a wrapper that is already a direct child in place | Q | port |  |
+| 21 | leaves a wrapper that is already a direct child in place | Q | adapt | No Suspense hide in Glimmer: `didDismiss` lands on the mounted wrapper, which stays before core's nodes. |
 | 22 | releases the destroy watch on a reveal | — | n/a | React Suspense/Activity hidden subtrees; Glimmer has no hidden-but-mounted state. The destroy-while-open cases above cover the Ember analog. |
 | 23 | leaves no destroy watch behind after a StrictMode mount/unmount cycle | — | n/a | React Suspense/Activity hidden subtrees; Glimmer has no hidden-but-mounted state. The destroy-while-open cases above cover the Ember analog. |
 | 24 | cleans up when an ancestor of the marker is destroyed while hidden | — | n/a | React Suspense/Activity hidden subtrees; Glimmer has no hidden-but-mounted state. The destroy-while-open cases above cover the Ember analog. |
@@ -174,14 +174,14 @@ Target: `packages/ionic-ember/tests/integration/routing-component-test.gts` · d
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should not leave a disabled="false" attribute when disabled={false} | Q | port |  |
-| 2 | should preserve aria-* attributes set to false (meaningful, not boolean attributes) | Q | port |  |
-| 3 | should preserve enumerated attributes set to false (e.g. draggable) | Q | port |  |
-| 4 | should preserve camelCased enumerated attributes set to false (e.g. spellCheck) | Q | port |  |
-| 5 | should keep the disabled attribute when disabled={true} | Q | port |  |
-| 6 | should disable the element when toggling disabled false -> true | Q | port |  |
-| 7 | should drop the attribute when toggling disabled true -> false | Q | port |  |
-| 8 | should not re-add disabled="false" after an unrelated re-render | Q | port |  |
+| 1 | should not leave a disabled="false" attribute when disabled={false} | Q | done | `@disabled` and `disabled=` on `IonButton`. |
+| 2 | should preserve aria-* attributes set to false (meaningful, not boolean attributes) | Q | adapt | `aria-expanded="false"`: Glimmer drops any attribute bound to `{{false}}`. `ion-button` moves aria-* to its inner `<button>`; asserted there. |
+| 3 | should preserve enumerated attributes set to false (e.g. draggable) | Q | done | `draggable={{false}}` through `...attributes`. |
+| 4 | should preserve camelCased enumerated attributes set to false (e.g. spellCheck) | Q | adapt | `spellcheck={{false}}`; asserts `spellcheck`, the real attribute (React's `spell-check` is its dash-casing of `spellCheck`). |
+| 5 | should keep the disabled attribute when disabled={true} | Q | done | `@disabled` and `disabled=` on `IonButton`. |
+| 6 | should disable the element when toggling disabled false -> true | Q | done | `@disabled` and `disabled=` on `IonButton`. |
+| 7 | should drop the attribute when toggling disabled true -> false | Q | done | `@disabled` and `disabled=` on `IonButton`. |
+| 8 | should not re-add disabled="false" after an unrelated re-render | Q | done | `@disabled` and `disabled=` on `IonButton`. |
 
 ### `react/src/hooks/__tests__/overlay-hook-types.spec.tsx`
 
@@ -241,16 +241,16 @@ Target: `packages/ionic-ember/tests/unit/debug-test.ts` · default tier Q · def
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | gating › should stay silent before Ionic has initialized | Q | port |  |
-| 2 | gating › should stay silent at the default log level | Q | port |  |
-| 3 | gating › should stay silent at log levels below DEBUG | Q | port |  |
-| 4 | gating › should log at the DEBUG log level | Q | port |  |
-| 5 | gating › should accept a log level in any casing, since query parameters are raw strings | Q | port |  |
-| 6 | gating › should track the log level changing after the logger is created | Q | port |  |
-| 7 | output › should not build a payload while disabled | Q | port |  |
-| 8 | output › should log a namespaced event with its serialized payload | Q | port |  |
-| 9 | output › should log events that carry no payload | Q | port |  |
-| 10 | output › should keep logging when a payload cannot be serialized | Q | port |  |
+| 1 | gating › should stay silent before Ionic has initialized | Q | done |  |
+| 2 | gating › should stay silent at the default log level | Q | done |  |
+| 3 | gating › should stay silent at log levels below DEBUG | Q | done |  |
+| 4 | gating › should log at the DEBUG log level | Q | done |  |
+| 5 | gating › should accept a log level in any casing, since query parameters are raw strings | Q | done |  |
+| 6 | gating › should track the log level changing after the logger is created | Q | done |  |
+| 7 | output › should not build a payload while disabled | Q | done |  |
+| 8 | output › should log a namespaced event with its serialized payload | Q | done |  |
+| 9 | output › should log events that carry no payload | Q | done |  |
+| 10 | output › should keep logging when a payload cannot be serialized | Q | done |  |
 
 ### `react/test/base/src/App.test.tsx`
 
@@ -260,7 +260,7 @@ Render the demo-app root inside `IonApp`.
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | renders without crashing | Q | port |  |
+| 1 | renders without crashing | Q | done |  |
 
 ### `react/test/base/src/OutputTarget.test.tsx`
 
@@ -278,9 +278,9 @@ Target: `packages/ionic-ember/tests/integration/ion-icon-test.gts` · default ti
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should use ios svg | Q | port |  |
-| 2 | should use md svg | Q | port |  |
-| 3 | should use fallback md svg | Q | port |  |
+| 1 | should use ios svg | Q | done | `?ionic:mode=` → core config `mode` set for the test. |
+| 2 | should use md svg | Q | done | `?ionic:mode=` → core config `mode` set for the test. |
+| 3 | should use fallback md svg | Q | done | `?ionic:mode=` → core config `mode` set for the test. |
 
 ### `react/test/base/tests/e2e/specs/components/inputs.cy.ts`
 
@@ -290,13 +290,13 @@ Target: `packages/ionic-ember/tests/integration/inputs-test.gts` · default tier
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | basic functionality › should have default value | Q | port |  |
-| 2 | basic functionality › should set/reset values | Q | port |  |
-| 3 | basic functionality › should reflect props when component has a default value | Q | port |  |
-| 4 | updating text input refs › typing into input should update ref | Q | port |  |
-| 5 | updating text input refs › typing into input-otp should update ref | Q | port |  |
-| 6 | updating text input refs › typing into searchbar should update ref | Q | port |  |
-| 7 | updating text input refs › typing into textarea should update ref | Q | port |  |
+| 1 | basic functionality › should have default value | Q | done |  |
+| 2 | basic functionality › should set/reset values | Q | done |  |
+| 3 | basic functionality › should reflect props when component has a default value | Q | done |  |
+| 4 | updating text input refs › typing into input should update ref | Q | done |  |
+| 5 | updating text input refs › typing into input-otp should update ref | Q | done |  |
+| 6 | updating text input refs › typing into searchbar should update ref | Q | done |  |
+| 7 | updating text input refs › typing into textarea should update ref | Q | done |  |
 
 ### `react/test/base/tests/e2e/specs/components/tabs-direct-navigation.cy.ts`
 

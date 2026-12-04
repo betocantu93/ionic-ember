@@ -15,26 +15,70 @@ async function svgOf(root: ParentNode): Promise<SVGElement> {
   return el.shadowRoot!.querySelector('svg')!;
 }
 
-module('Integration | IonIcon | Icons', function (hooks) {
+interface MutableConfig {
+  get(key: string): unknown;
+  set(key: string, value: unknown): void;
+}
+
+/** Core's global config (`window.Ionic.config`), which `?ionic:mode=` sets in the upstream app. */
+function config(): MutableConfig {
+  return (window as unknown as { Ionic: { config: MutableConfig } }).Ionic
+    .config;
+}
+
+module('ion-icon | Icons', function (hooks) {
   setupRenderingTest(hooks);
 
+  let mode: unknown;
+  hooks.beforeEach(function () {
+    mode = config().get('mode');
+  });
+  hooks.afterEach(function () {
+    config().set('mode', mode);
+  });
+
   test('should use ios svg', async function (this: RenderingTestContext, assert) {
-    await render(<template><IonIcon id="customSvg" @mode="ios" @ios={{iosSvg}} @md={{mdSvg}} /></template>);
+    config().set('mode', 'ios'); // /icons?ionic:mode=ios
+    await render(
+      <template>
+        <IonIcon id="customSvg" @ios={{iosSvg}} @md={{mdSvg}} />
+      </template>,
+    );
     const el = await svgOf(this.element);
     assert.dom(el).hasClass('ios').hasClass('apple');
   });
 
   test('should use md svg', async function (this: RenderingTestContext, assert) {
-    await render(<template><IonIcon id="customSvg" @mode="md" @ios={{iosSvg}} @md={{mdSvg}} /></template>);
+    config().set('mode', 'md'); // /icons?ionic:mode=md
+    await render(
+      <template>
+        <IonIcon id="customSvg" @ios={{iosSvg}} @md={{mdSvg}} />
+      </template>,
+    );
     const el = await svgOf(this.element);
     assert.dom(el).hasClass('md').hasClass('android');
   });
 
   test('should use fallback md svg', async function (this: RenderingTestContext, assert) {
-    // test-helper configures mode: 'md'; no @mode given.
-    await render(<template><IonIcon id="customSvg" @ios={{iosSvg}} @md={{mdSvg}} /></template>);
+    config().set('mode', undefined); // /icons: no mode configured
+    await render(
+      <template>
+        <IonIcon id="customSvg" @ios={{iosSvg}} @md={{mdSvg}} />
+      </template>,
+    );
     const el = await svgOf(this.element);
     assert.dom(el).hasClass('md').hasClass('android');
+  });
+
+  test('@mode overrides the global mode', async function (this: RenderingTestContext, assert) {
+    config().set('mode', 'md');
+    await render(
+      <template>
+        <IonIcon id="customSvg" @mode="ios" @ios={{iosSvg}} @md={{mdSvg}} />
+      </template>,
+    );
+    const ios = await svgOf(this.element);
+    assert.dom(ios).hasClass('ios');
   });
 
   test('@name warns that icons are imported from ionicons/icons', async function (assert) {

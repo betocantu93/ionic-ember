@@ -28,23 +28,54 @@ function fakeNav(calls: unknown[][]): NavContextState {
   };
 }
 
+/**
+ * @ionic/react's `createRoutingComponent` writes JSX props both as attributes and as properties. Here a prop is either
+ * an `@arg` (assigned as a property by `ionBind`; core reflects `disabled`) or an attribute through `...attributes`,
+ * so the `disabled` cases run both spellings on a real `IonButton`. Native attributes (`draggable`, `spellcheck`) are
+ * written the Ember way, through `...attributes`.
+ */
 module(
-  'Integration | routing components | createRoutingComponent boolean attributes',
+  'routing-component | createRoutingComponent boolean attributes',
   function (hooks) {
     setupRenderingTest(hooks);
 
-    test('should not leave a disabled="false" attribute when disabled={false}', async function (this: RenderingTestContext, assert) {
+    async function renderButtons(this: RenderingTestContext, s: State) {
       await render(
         <template>
-          <IonButton @disabled={{false}}>B</IonButton>
+          <IonButton
+            id="arg"
+            @disabled={{s.disabled}}
+            data-label={{s.label}}
+          >B</IonButton>
+          <IonButton
+            id="attr"
+            disabled={{s.disabled}}
+            data-label={{s.label}}
+          >B</IonButton>
         </template>,
       );
-      const el = await hydrated(this.element.querySelector('ion-button'));
-      assert.false(el.hasAttribute('disabled'));
-      assert.false(el.disabled);
+      const els = Array.from(
+        this.element.querySelectorAll<HTMLIonButtonElement>('ion-button'),
+      );
+      for (const el of els) {
+        await hydrated(el);
+        await ionReady(el);
+      }
+      return els;
+    }
+
+    test('should not leave a disabled="false" attribute when disabled={false}', async function (this: RenderingTestContext, assert) {
+      const s = new State();
+      const els = await renderButtons.call(this, s);
+
+      for (const el of els) {
+        assert.false(el.hasAttribute('disabled'), el.id);
+        assert.false(el.disabled, el.id);
+      }
     });
 
     test('should preserve aria-* attributes set to false (meaningful, not boolean attributes)', async function (this: RenderingTestContext, assert) {
+      // Glimmer drops an attribute bound to `{{false}}` on any element, so the false value is the string "false".
       // ion-button moves aria-* from the host to its inner <button>; the value must arrive there unchanged.
       await render(
         <template>
@@ -53,83 +84,95 @@ module(
       );
       const el = await hydrated(this.element.querySelector('ion-button'));
       const inner = el.shadowRoot!.querySelector('button')!;
+
+      // aria-expanded="false" means "collapsed", distinct from the attribute being absent.
       assert.strictEqual(inner.getAttribute('aria-expanded'), 'false');
     });
 
     test('should preserve enumerated attributes set to false (e.g. draggable)', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <IonButton draggable="false">B</IonButton>
+          <IonButton draggable={{false}}>B</IonButton>
         </template>,
       );
+
       const el = await hydrated(this.element.querySelector('ion-button'));
+
+      // draggable="false" explicitly disables dragging, distinct from absence.
       assert.strictEqual(el.getAttribute('draggable'), 'false');
     });
 
     test('should preserve camelCased enumerated attributes set to false (e.g. spellCheck)', async function (this: RenderingTestContext, assert) {
+      // The DOM property is `spellcheck` and reflects to `spellcheck`; React's `spell-check` is its wrapper
+      // dash-casing the JSX name `spellCheck`. spellcheck="false" is meaningful and must survive.
       await render(
         <template>
-          <IonButton spellcheck="false">B</IonButton>
+          <IonButton spellcheck={{false}}>B</IonButton>
         </template>,
       );
+
       const el = await hydrated(this.element.querySelector('ion-button'));
+
       assert.strictEqual(el.getAttribute('spellcheck'), 'false');
     });
 
     test('should keep the disabled attribute when disabled={true}', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <IonButton @disabled={{true}}>B</IonButton>
-        </template>,
-      );
-      const el = await hydrated(this.element.querySelector('ion-button'));
-      assert.true(el.disabled);
-      assert.true(el.hasAttribute('disabled'), 'Stencil reflects disabled');
+      const s = new State();
+      s.disabled = true;
+      const els = await renderButtons.call(this, s);
+
+      for (const el of els) {
+        assert.true(el.disabled, el.id);
+        assert.true(el.hasAttribute('disabled'), el.id);
+      }
     });
 
     test('should disable the element when toggling disabled false -> true', async function (this: RenderingTestContext, assert) {
       const s = new State();
-      await render(
-        <template>
-          <IonButton @disabled={{s.disabled}}>B</IonButton>
-        </template>,
-      );
-      const el = await hydrated(this.element.querySelector('ion-button'));
+      const els = await renderButtons.call(this, s);
+      for (const el of els) assert.false(el.hasAttribute('disabled'), el.id);
+
       s.disabled = true;
       await rerender();
-      assert.true(el.disabled);
+      for (const el of els) await ionReady(el); // Stencil reflects the attribute on its next render
+
+      for (const el of els) {
+        assert.true(el.disabled, el.id);
+        assert.true(el.hasAttribute('disabled'), el.id);
+      }
     });
 
     test('should drop the attribute when toggling disabled true -> false', async function (this: RenderingTestContext, assert) {
       const s = new State();
       s.disabled = true;
-      await render(
-        <template>
-          <IonButton @disabled={{s.disabled}}>B</IonButton>
-        </template>,
-      );
-      const el = await hydrated(this.element.querySelector('ion-button'));
+      const els = await renderButtons.call(this, s);
+
       s.disabled = false;
       await rerender();
-      await ionReady(el); // Stencil reflects the attribute on its next render
-      assert.false(el.disabled);
-      assert.false(el.hasAttribute('disabled'));
+      for (const el of els) await ionReady(el);
+
+      for (const el of els) {
+        assert.false(el.disabled, el.id);
+        assert.false(el.hasAttribute('disabled'), el.id);
+      }
     });
 
     test('should not re-add disabled="false" after an unrelated re-render', async function (this: RenderingTestContext, assert) {
       const s = new State();
-      await render(
-        <template>
-          <IonButton
-            @disabled={{s.disabled}}
-            data-label={{s.label}}
-          >B</IonButton>
-        </template>,
-      );
-      const el = await hydrated(this.element.querySelector('ion-button'));
+      const els = await renderButtons.call(this, s);
+
       s.label = 'b';
       await rerender();
-      assert.false(el.hasAttribute('disabled'));
+      for (const el of els) await ionReady(el);
+
+      for (const el of els) {
+        assert.strictEqual(
+          el.getAttribute('data-label'),
+          'b',
+          'it re-rendered',
+        );
+        assert.false(el.hasAttribute('disabled'), el.id);
+      }
     });
   },
 );

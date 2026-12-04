@@ -2,6 +2,8 @@ packages:
   - packages/*
   - standalone-harness
   - e2e
+  - demo
+  - site
 
 allowBuilds:
   esbuild: false

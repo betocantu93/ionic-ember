@@ -1,0 +1,47 @@
+.demo-section {
+  padding: 0 16px;
+}
+
+.demo-section > h2 {
+  margin: 24px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ion-color-medium);
+}
+
+.demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.demo-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  color: var(--ion-color-medium);
+}
+
+/* iOS settings look: inset lists on a grouped background. */
+ion-content.grouped {
+  --background: var(--ion-background-color-step-50, #f2f2f7);
+}
+
+.ripple-box {
+  position: relative;
+  overflow: hidden;
+  padding: 24px;
+  border-radius: 12px;
+  background: var(--ion-background-color-step-100, #e6e6e6);
+  text-align: center;
+  user-select: none;
+}
+
+.fab-box {
+  position: relative;
+  height: 200px;
+  border-radius: 12px;
+  background: var(--ion-background-color-step-50, #f2f2f7);
+}

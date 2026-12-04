@@ -55,6 +55,7 @@
     "test": "vite build --mode=development --out-dir dist-tests && testem --file testem.cjs ci --port 0"
   },
   "dependencies": {
+    "@ember/test-waiters": "^4.1.2",
     "@embroider/addon-shim": "^1.11.0",
     "@embroider/macros": "^1.21.4",
     "decorator-transforms": "^2.4.0",
@@ -68,7 +69,6 @@
     "@ember/app-tsconfig": "^2.1.0",
     "@ember/library-tsconfig": "^3.0.0",
     "@ember/test-helpers": "^5.8.0",
-    "@ember/test-waiters": "^4.1.2",
     "@embroider/addon-dev": "^8.6.0",
     "@embroider/compat": "^4.1.28",
     "@embroider/core": "^4.6.10",

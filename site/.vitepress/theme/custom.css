@@ -47,10 +47,10 @@
   background: var(--vp-c-bg);
 }
 
-/* Beside the text on wide screens, under it on phones. */
-@media (min-width: 1280px) {
-  .demo-frame.float {
-    float: right;
-    margin: 0 0 24px 32px;
+/* On a phone, a thinner bezel: the page is already phone-sized. */
+@media (max-width: 640px) {
+  .demo-frame__device {
+    border-width: 4px;
+    border-radius: 24px;
   }
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * The demo app (`/demo`, built from the repository's `demo/` package) in a phone-sized frame, opened at `path`
+ * The demo app (`/app/`, built from the repository's `demo/` package) in a phone-sized frame, opened at `path`
  * (a hash route such as `/components/buttons`). It follows the site's light/dark theme; the iOS/Material switch
  * reloads it in the other mode.
  */
@@ -19,7 +19,7 @@ const src = computed(() => {
     "ionic:mode": mode.value,
     dark: isDark.value ? "1" : "0",
   });
-  return `${withBase("/demo/")}?${query}#${props.path}`;
+  return `${withBase("/app/")}?${query}#${props.path}`;
 });
 </script>
 

@@ -2,10 +2,14 @@
 aside: false
 ---
 
+<script setup>
+import { withBase } from 'vitepress';
+</script>
+
 # Live demo
 
 An Ember app built with ionic-ember, in iOS or Material mode. It is the same app that every page of these docs
-embeds. [Open it full screen](./demo/) and try it on your phone too.
+embeds. <a :href="withBase('/app/')" target="_blank">Open it full screen</a> and try it on your phone too.
 
 <DemoFrame path="/components" :height="780" />
 

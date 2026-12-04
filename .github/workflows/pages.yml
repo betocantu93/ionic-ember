@@ -1,6 +1,6 @@
 name: Docs site
 
-# Builds site/ (VitePress) with the demo app (demo/) at /<repo>/demo/ and publishes both to GitHub Pages.
+# Builds site/ (VitePress) with the demo app (demo/) at /<repo>/app/ and publishes both to GitHub Pages.
 # One-time setup: Settings → Pages → Build and deployment → Source: GitHub Actions.
 
 on:

@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Docs site (VitePress) with the demo app embedded; published to GitHub Pages",
   "scripts": {
-    "demo": "DEMO_BASE=${SITE_BASE:-/}demo/ pnpm --filter demo exec vite build --outDir ../site/public/demo --emptyOutDir",
+    "demo": "DEMO_BASE=${SITE_BASE:-/}app/ pnpm --filter demo exec vite build --outDir ../site/public/app --emptyOutDir",
     "dev": "vitepress dev",
     "build": "pnpm run demo && vitepress build",
     "preview": "vitepress preview"

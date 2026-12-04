@@ -1,3 +1,5 @@
 public/app
 .vitepress/cache
 .vitepress/dist
+# Generated from docs/rfcs by scripts/upstream.mjs
+upstream/

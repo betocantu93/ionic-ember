@@ -36,6 +36,7 @@ export default defineConfig({
       { text: 'Guide', link: '/guide/getting-started' },
       { text: 'Components', link: '/components/buttons' },
       { text: 'Demo', link: '/demo' },
+      { text: 'Ember upstream', link: '/upstream/' },
     ],
     sidebar: [
       {
@@ -53,6 +54,19 @@ export default defineConfig({
             text: 'Differences from React and Vue',
             link: '/guide/differences',
           },
+        ],
+      },
+      {
+        // Generated from docs/rfcs and the substates repro by site/scripts/upstream.mjs.
+        text: 'Ember upstream',
+        collapsed: true,
+        items: [
+          { text: 'Drafts for Ember', link: '/upstream/' },
+          { text: 'Substates and the strict resolver', link: '/upstream/substates-resolver-issue' },
+          { text: 'Repro: substates', link: '/upstream/substates-repro' },
+          { text: 'History-aware navigation', link: '/upstream/history-aware-navigation' },
+          { text: 'Route Manager feedback', link: '/upstream/route-manager-feedback' },
+          { text: 'Retained route instances', link: '/upstream/retained-route-instances' },
         ],
       },
       {

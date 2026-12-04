@@ -49,3 +49,24 @@ Medians, ms, main (`0dbb420`) vs. the resolver change. Both on ember-source 7.4.
 
 No difference beyond noise. What the change did bring is coverage: with Ember's substates on, 5 loading tests
 failed, which found a bug (an `isIntermediate` `routeWillChange` was taken for a new navigation), now fixed.
+
+### Ember reporting history (`transition.navigation`), prototype (2026-12-04)
+
+Medians, ms, main (`e2387e9`) vs. branch `exp/upstream-history-api`, which polyfills RFC draft 02 into ember-source
+at runtime and drops ionic-ember-router's own history adapters. Both on ember-source 7.4.2.
+
+| Scenario | main | Ember history | |
+| --- | --- | --- | --- |
+| boot (deep link) | 404 | 386 | -4% |
+| push | 55.4 | 57.0 | +3% |
+| push (other param) | 58.6 | 63.0 | +8% |
+| back | 44.5 | 45.1 | +1% |
+| back to root | 41.6 | 44.8 | +8% |
+| tab switch | 35.6 | 38.5 | +8% |
+| tab switch back | 34.0 | 34.3 | +1% |
+| JS gzip | 380.0 KB | 380.9 KB | |
+
+No difference beyond noise; the bundle grows by the polyfill, which upstream would live in Ember. The gain is code:
+196 lines of history adapters and 330 lines of their tests out of the router, for a 67-line adapter. The absolute
+numbers differ from the table above because the container's load differs between sessions; only columns of one
+table compare.

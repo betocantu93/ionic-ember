@@ -153,8 +153,29 @@ API docs for `navigation`, `meta`, and the new service and location methods.
   `NoneLocation`. The design above can read from it where available.
 - **Only document `urlMethod`.** Fixes push vs. replace, not traversal or delta.
 
+## Prototype
+
+Branch [`exp/upstream-history-api`](https://github.com/betocantu93/ionic-ember/tree/exp/upstream-history-api)
+patches ember-source at runtime with sections 1 to 3 (`src/upstream/history-aware-navigation.ts`, 354 lines) and
+moves ionic-ember-router onto it. The router's suite (408 tests, 7.4.2 and 7.5.0-beta.4), the e2e suite on real
+browser history (62) and the demo on hash location (12) pass unchanged. What it taught:
+
+- **`navigation.type` cannot be read off `urlMethod`.** router_js `_updateURL` pushes for a `replaceWith` that aborts
+  a push (a redirect in `beforeModel`), and replaces for anything caused by the initial transition. The type has to
+  follow the same rule, or a listener records a replace where the browser has a new entry. Ember computing it in one
+  place is the point of this RFC.
+- **An aborted traversal leaves the URL and `router.currentURL` behind.** `abort()` reports a new transition back to
+  `from`, but the location already moved, and if a loading substate was entered `currentURL` already names the
+  target. The prototype gives that abort transition the aborted transition's `navigation`, and `NoneLocation` moves
+  its index back. New unresolved question below.
+- **The integration gets smaller, not faster.** ionic-ember-router drops its two history adapters (196 lines, which
+  kept a second copy of the history next to Ember's) and their 330 lines of unit tests, for a 67-line adapter that
+  reads `transition.navigation`. Navigation timings do not change ([benchmarks](https://github.com/betocantu93/ionic-ember/blob/main/docs/BENCH.md)).
+
 ## Unresolved questions
 
 - `HashLocation`: are hash-only entries reliable enough for an index, or should it report `traverse` without delta?
 - Should `canGoBack` count entries from before the app booted (same origin, different document)?
 - Is `meta` inherited by a transition that *aborts* this one from outside a hook (a second click)? Proposed: no.
+- When a traversal's transition is aborted, should Ember move the URL back (`location.go(-delta)`)? Today the
+  browser keeps the new URL while the app stays on the old route.

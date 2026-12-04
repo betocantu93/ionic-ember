@@ -45,3 +45,126 @@ ion-content.grouped {
   border-radius: 12px;
   background: var(--ion-background-color-step-50, #f2f2f7);
 }
+
+/* Layout, progress, scrolling, toolbars, menu and nav demos. */
+.demo-note {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.demo-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.demo-grid ion-col {
+  padding: 10px 4px;
+  border: 1px solid var(--ion-background-color, #fff);
+  border-radius: 6px;
+  background: rgba(var(--ion-color-primary-rgb, 0, 84, 233), 0.2);
+  font-size: 13px;
+  text-align: center;
+}
+
+.demo-grid ion-col:nth-child(even) {
+  background: rgba(var(--ion-color-tertiary-rgb, 99, 73, 255), 0.24);
+}
+
+.demo-grid .demo-tall {
+  padding: 24px 0;
+}
+
+.demo-img {
+  max-width: 320px;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.demo-img img {
+  display: block;
+  width: 100%;
+}
+
+.demo-icons ion-icon {
+  font-size: 28px;
+}
+
+.demo-spinners {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 16px 8px;
+  margin-bottom: 16px;
+}
+
+.demo-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.demo-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+  font-weight: 600;
+}
+
+.demo-scroll-box-wrap {
+  position: relative;
+  height: 180px;
+  margin: 0 16px 8px;
+  overflow: hidden;
+  border: 1px solid var(--ion-color-step-150, #d7d8da);
+  border-radius: 12px;
+}
+
+.demo-scroll-stripes p {
+  margin: 0;
+  padding: 10px 16px;
+}
+
+.demo-scroll-stripes p:nth-child(odd) {
+  background: var(--ion-background-color-step-50, #f2f2f7);
+}
+
+.demo-screen {
+  position: relative;
+  height: 300px;
+  overflow: hidden;
+  border: 1px solid var(--ion-color-step-150, #d7d8da);
+  border-radius: 12px;
+}
+
+.demo-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ion-color-base);
+}
+
+/* A menu covers its positioned parent: the frame is a small app screen, full width so its edges are the screen's. */
+.demo-menu-frame {
+  position: relative;
+  height: 420px;
+  overflow: hidden;
+  border-top: 1px solid var(--ion-color-step-150, #d7d8da);
+  border-bottom: 1px solid var(--ion-color-step-150, #d7d8da);
+}
+
+.demo-menu-frame--short {
+  height: 320px;
+}
+
+.demo-menu-actions {
+  margin-top: 16px;
+}
+
+.demo-log-entry {
+  --min-height: 28px;
+}

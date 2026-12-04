@@ -3,6 +3,19 @@
 Requirements R3, R14 and R4 of [ROUTER-REQUIREMENTS.md](../ROUTER-REQUIREMENTS.md). Claims about Ember are read from
 ember-source 7.4.2 and 7.5.0-beta.4; none of the proposed API exists.
 
+## Prior art (searched 2026-12-04)
+
+Nothing open or past in emberjs/rfcs or emberjs/ember.js asks for navigation type, history position or
+`back`/`forward` on the router service. Related, not overlapping:
+
+- [RFC 819, Public router service](https://github.com/emberjs/rfcs/pull/819) (open since 2022; sample
+  implementation [ember.js#21821](https://github.com/emberjs/ember.js/pull/21821), 2026-12-03). It is about the router
+  service's surface; `back`/`go` could be raised there if it moves.
+- [RFC 398, RouteInfo Metadata](https://github.com/emberjs/rfcs/pull/398) (merged 2018): metadata per *route*
+  (`buildRouteInfoMetadata`), not per navigation, so it does not cover `meta` here.
+- [RFC 1183, `Transition.waitFor`](https://github.com/emberjs/rfcs/pull/1183) (open): its View Transitions example
+  is where direction matters most; worth a mention as motivation.
+
 ## Summary
 
 Tell every transition how it moves through the browser's history (push, replace, traverse by N, reload, initial),

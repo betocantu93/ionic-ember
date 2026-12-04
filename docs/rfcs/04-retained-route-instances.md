@@ -5,6 +5,14 @@ Requirements R1, R2 and R7 of [ROUTER-REQUIREMENTS.md](../ROUTER-REQUIREMENTS.md
 read from ember-source 7.4.2 and 7.5.0-beta.4. This is a design discussion opener, not a ready RFC: it states the
 problem and one shape for a solution, and lists what is unresolved.
 
+## Prior art (searched 2026-12-04)
+
+Nothing in emberjs/rfcs or emberjs/ember.js asks for keyed or retained route instances, keep-alive outlets or
+suspend/resume. Closest: the old [Substate routing RFC](https://github.com/emberjs/rfcs/pull/40) and
+[Routable Components](https://github.com/emberjs/rfcs/pull/38) (both closed, 2015), and the open question, noted in
+[RFC 1267](https://github.com/emberjs/rfcs/pull/1267), of whether a *router* manager should exist next to route
+managers. Retention is a router-level decision, so this draft fits that discussion better than a route-manager hook.
+
 ## Summary
 
 Let a route manager keep a route level alive and rendered after the router has left it, and let it keep more than

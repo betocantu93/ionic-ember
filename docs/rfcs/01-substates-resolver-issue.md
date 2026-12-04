@@ -1,52 +1,49 @@
-# Issue: loading and error substates are disabled unless the resolver is module-based
+# Substates with `ember-strict-application-resolver`: comment on its PR #19
 
-**Repro:** [`repros/substates-strict-resolver`](../../repros/substates-strict-resolver/) (one app, three resolvers,
+**Repro:** [`repros/substates-strict-resolver`](../../repros/substates-strict-resolver/) (one app, four resolvers,
 Playwright test).
 
-## Title
+## Prior art (searched 2026-12-04)
 
-Loading/error substates never run with `ember-strict-application-resolver` (gated on `moduleBasedResolver`)
+- **Ember already fixed it in core.** ember-source ships its own `StrictResolver` (`@ember/engine/lib/strict-resolver`)
+  since 7.2.0, and it is the default `Resolver` of `Engine`/`Application`. It sets `moduleBasedResolver = true` with a
+  comment saying why. The flag and a scenario test landed in
+  [emberjs/ember.js#21322](https://github.com/emberjs/ember.js/pull/21322) (merged 2026-04-19). So
+  `class App extends Application { modules = { ... } }`, with no resolver package, has substates.
+- **The addon still lacks it.** [ember-cli/ember-strict-application-resolver#18](https://github.com/ember-cli/ember-strict-application-resolver/issues/18)
+  (open since 2026-04-12) reports it; [#19](https://github.com/ember-cli/ember-strict-application-resolver/pull/19)
+  (open, label `enhancement`, no reviews) adds the flag and tests. Its CI fails on the test apps' AMD bundles; the
+  maintainer's last word (2026-07-15) is that "the test-apps need updated". Another user posted the same workaround
+  as our `strict-flagged` variant and asked what blocks the fix; no answer.
+- **Router events for substates were discussed.** In [emberjs/ember.js#19449](https://github.com/emberjs/ember.js/issues/19449)
+  (2021, closed) rwjblue said intermediate transitions should not emit `routeDidChange`, which is "only for 'final'
+  route destinations", and the fix there made `currentRoute` follow intermediate transitions instead.
 
-## Body
+So there is nothing to file against ember.js for the resolver gate, and asking for `routeDidChange` on substates would
+go against a stated design decision.
 
-With `ember-strict-application-resolver`, the resolver RFC 1132 apps use, `foo-loading` and `foo-error` templates are
-ignored: nothing renders while `foo`'s model is pending, and a rejected model becomes an uncaught error instead of
-rendering `foo-error`. With `ember-resolver` and the same modules both render.
+## What to post
 
-**Cause.** `EmberRouter#_buildDSL` passes `enableLoadingSubstates: this._hasModuleBasedResolver()`, which reads
-`application.__registry__.resolver.moduleBasedResolver`. `ember-resolver` sets that flag; the strict resolver does
-not. Without it the DSL never creates `foo_loading` / `foo_error` (nor `loading` / `error`, nor the ones `mount`
-adds), so the templates exist but their routes do not. Same code in 7.4.2 and 7.5.0-beta.4.
+On [ember-strict-application-resolver#19](https://github.com/ember-cli/ember-strict-application-resolver/pull/19):
 
-**Proof that the flag is the cause.** The repro's third variant is the strict resolver with
-`moduleBasedResolver = true` added and nothing else; substates work.
+> +1, with a repro: one app, four resolvers, Playwright: <link to the repro once it is a standalone repo>.
+> Substates are missing with this addon and present with ember-resolver, with this addon plus
+> `moduleBasedResolver = true`, and with ember-source's built-in `StrictResolver` (default since 7.2, which sets the
+> flag, emberjs/ember.js#21322). Same on 7.4.2, 7.5.0-beta.4 and canary (2026-12-03).
+>
+> Happy to help get the test apps off the AMD bundles if that's what blocks this. And since ember-source now has
+> its own strict resolver, should the README point apps on 7.2+ to `Application` + `modules` directly?
 
-**Expected.** Substates work with any resolver. Entering one already checks that a template or route of that name
-exists (`routeHasBeenDefined`), and every resolver can answer that.
+Offer the test-app fix only if we are ready to send that PR.
 
-**Suggested fix.** Remove the gate (always `enableLoadingSubstates: true`). If that is too broad for a patch release,
-`ember-strict-application-resolver` can set `moduleBasedResolver = true` today, and the gate can go in a minor with a
-note.
+## Optional, for ember.js: the error-substate event
 
-**Versions.** Same result on ember-source 7.4.2, 7.5.0-beta.4 and canary `7.6.0-alpha.1.canary+34efea21` (build of
-2026-12-03), with ember-strict-application-resolver 0.1.1, ember-resolver 13.2.0, @embroider/vite 1.8, Vite 8.
+Still true with the built-in resolver (the repro's `builtin` variant): when `broken`'s model rejects and `broken_error`
+renders, `routeDidChange` fires with `transition.to.name === 'broken'`, the route that failed, while
+`router.currentRouteName` is `broken_error` (`transitionDidError`: rollback, then `routeDidChange`). Entering a
+loading substate fires `routeWillChange` with `isIntermediate === true`, after the substate is set up, and nothing
+else. Both match #19449's design, but neither is documented.
 
-## Second part, optional: what the router service shows of a substate
-
-Recorded by the same test, with substates enabled (same on all three versions):
-
-1. Entering `slow_loading` fires `routeWillChange` with `transition.isIntermediate === true`, after the substate's
-   `setupContexts` (router_js `getTransitionByIntent`). No `routeDidChange` follows for it.
-2. When a model rejects into `broken_error`, `routeDidChange` fires with `transition.to.name === 'broken'`, the route
-   that failed, while `router.currentRouteName` is `broken_error` (`transitionDidError`: rollback, then
-   `routeDidChange`).
-
-Code that tracks "what is on screen" (analytics, focus management, page titles, view transitions, a stack outlet)
-has to know these two rules, and neither is documented. A small, additive improvement:
-
-- document `routeWillChange` + `isIntermediate` as "a substate was entered", or fire `routeDidChange` for it too, with
-  `isIntermediate === true`;
-- on the error path, expose the substate that landed (`transition.to` describing `broken_error`, or a separate
-  `transition.landedOn`), or document that `currentRouteName` is the source of truth there.
-
-File the first part alone if maintainers prefer; the second can be a follow-up.
+If filed, ask for documentation, not new events: "how to tell which substate is on screen" (`currentRouteName` /
+`currentRoute`, and `routeWillChange` + `isIntermediate`), and whether `transition.to` on the error path should
+describe the error substate.

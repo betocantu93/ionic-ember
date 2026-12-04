@@ -10,6 +10,8 @@ import Resolver from 'ember-resolver';
  * - `classic`: ember-resolver with the same modules, as the app blueprint uses it. Substates work.
  * - `strict-flagged`: the strict resolver with `moduleBasedResolver = true` added. Substates work, so that flag is the
  *   whole difference.
+ * - `builtin`: no resolver at all: `@ember/application` with `modules`, which uses Ember's own StrictResolver
+ *   (`@ember/engine/lib/strict-resolver`, since ember-source 7.2). It sets the flag; substates work.
  */
 const variant = new URLSearchParams(location.search).get('resolver') ?? 'strict';
 
@@ -44,12 +46,18 @@ const prefixed = Object.fromEntries(
   Object.entries(modules).map(([key, value]) => [`repro/${key.slice(2).replace(/\.\w+$/, '')}`, value]),
 );
 
+class BuiltinApp extends Application {
+  modules = modules;
+}
+
 class ClassicApp extends Application {
   modulePrefix = 'repro';
   Resolver = Resolver.withModules(prefixed);
 }
 
-const App = { strict: StrictAppPlain, classic: ClassicApp, 'strict-flagged': StrictAppFlagged }[variant];
+const App = { strict: StrictAppPlain, classic: ClassicApp, 'strict-flagged': StrictAppFlagged, builtin: BuiltinApp }[
+  variant
+];
 if (!App) throw new Error(`unknown resolver variant: ${variant}`);
 
 window.__variant = variant;

@@ -35,7 +35,7 @@ under each requirement. The API sketches below are what would let an integration
 | R10 | Outlet context for components | dynamic scope (private) | `@outlet` arg only | DOM lookup |
 | R11 | Parallel history stacks (tabs) | no | no | `LocationHistory.tabHistory` |
 | R12 | Runtime route definitions | no | no | not supported |
-| R13 | Substates enabled for every resolver, and observable | `routeWillChange` only; needs a module-based resolver | same | watches `currentRouteName` |
+| R13 | Substates enabled for every resolver, and observable | `routeWillChange` only; off with the strict resolver addon | same | watches `currentRouteName` |
 | R14 | Location API: `go(delta)`, state | no | no | uses `window.history` directly |
 | R15 | Decorating the classic manager (bucket, association, template presence) | n/a | no | delegate bound to a private classic instance (A) |
 
@@ -369,9 +369,10 @@ depend on it. No sketch.
 
 **Ember today.** Run in [`repros/substates-strict-resolver`](../repros/substates-strict-resolver/) (7.4.2):
 
-- Substate routes exist only with a module-based resolver: `_buildDSL` passes
-  `enableLoadingSubstates: this._hasModuleBasedResolver()`. With `ember-strict-application-resolver` there are no
-  `foo_loading` / `foo_error` routes, so the templates never render. Same result run on 7.5.0-beta.4 and canary
+- Substate routes exist only when the resolver sets `moduleBasedResolver`: `_buildDSL` passes
+  `enableLoadingSubstates: this._hasModuleBasedResolver()`. Ember's built-in `StrictResolver` (default since 7.2) and
+  `ember-resolver` set it; the `ember-strict-application-resolver` addon does not (its PR #19 is open), so with the
+  addon there are no `foo_loading` / `foo_error` routes and the templates never render. Same result run on 7.5.0-beta.4 and canary
   (2026-12-03 build).
 - Entering a substate fires `routeWillChange` with `transition.isIntermediate === true`, after the substate's
   `setupContexts` (router_js `getTransitionByIntent`), and no `routeDidChange`. `currentRouteName` is the substate.
@@ -382,8 +383,9 @@ depend on it. No sketch.
 (strict resolver), look the loading template up by Ember's names. The template is rendered as a provisional view of
 the outlet (DESIGN 9.7.1). The `isIntermediate` `routeWillChange` could replace the run-loop wait; not changed yet.
 
-**Sketch.** Drop the resolver gate. Document `routeWillChange` + `isIntermediate` as "substate entered", or fire
-`routeDidChange` for it too; on the error path, say which substate landed. Draft:
+**Sketch.** Get the addon fixed (or move apps to the built-in resolver). Document `routeWillChange` +
+`isIntermediate` as "substate entered"; `routeDidChange` for substates was declined by design
+(emberjs/ember.js#19449). On the error path, say which substate landed. Draft:
 [rfcs/01](rfcs/01-substates-resolver-issue.md).
 
 ## R14. Location API

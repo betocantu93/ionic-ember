@@ -4,17 +4,22 @@ Drafts of what could go upstream to Ember, from [ROUTER-REQUIREMENTS.md](../ROUT
 written to stand without Ionic: it asks for a hook any router integration, animation library or app would use, not
 for a native stack router. Nothing here has been filed.
 
-| Order | Draft | Kind | Requirements |
+| Order | Draft | Where it goes | Requirements |
 | --- | --- | --- | --- |
-| 1 | [Substates need a module-based resolver](01-substates-resolver-issue.md) | issue, with a [repro](../../repros/substates-strict-resolver/) | R13 |
-| 2 | [History-aware navigation](02-history-aware-navigation.md) | RFC | R3, R14, R4 |
-| 3 | [Route Manager: composition, view-aware transitions, route info for components](03-route-manager-feedback.md) | comments on RFC 1169 | R9, R15, R6, R10 |
+| 1 | [Substates with the strict resolver addon](01-substates-resolver-issue.md) | comment on ember-strict-application-resolver#19, with the [repro](../../repros/substates-strict-resolver/) | R13 |
+| 2 | [History-aware navigation](02-history-aware-navigation.md) | new RFC | R3, R14, R4 |
+| 3 | [Route Manager composition, view-aware transitions, route info for components](03-route-manager-feedback.md) | comments on RFCs #1230, #1183, #1200 | R9, R15, R6, R10 |
 | 4 | [Retained route instances](04-retained-route-instances.md) | RFC, exploratory | R1, R2, R7 |
 
-The order goes from cheapest and least arguable to largest. 1 is a bug with a one-line fix. 2 is additive and has
-direct precedent (Vue Router's `delta`, React Router's `navigationType`, the Navigation API). 3 is feedback while
-RFC 1169 is still open, which is the cheap moment for it. 4 is a design discussion, best opened once 2 and 3 have
-landed or been refused.
+Each draft opens with what already exists upstream (searched 2026-12-04 in emberjs/ember.js, emberjs/rfcs and
+ember-cli/ember-strict-application-resolver). What changed after that search:
+
+- 1 is already fixed in ember-source: its built-in `StrictResolver` (default since 7.2) enables substates. Only the
+  addon lacks the flag, and its PR is stuck on CI. And asking for `routeDidChange` on substates would contradict a
+  stated design decision (#19449), so that part became a documentation question.
+- 3 lands on open RFCs instead of a new thread: RFC 1169 merged in May; `Transition.waitFor` (RFC 1183) covers half
+  of R6; `createContext` (RFC 1200) is the natural home for R10.
+- 2 and 4 have no prior art.
 
 ## Not asked for
 
@@ -27,6 +32,6 @@ landed or been refused.
 
 ## Before filing
 
-- Re-run the repro on the canary of the day you file (last run: 7.4.2, 7.5.0-beta.4, canary 34efea21, 2026-12-04).
-- Search the issue tracker and the RFCs repo for each topic; link any prior discussion.
-- Read the current text of RFC 1169 again; the comments in 3 refer to 7.5.0-beta.4's implementation.
+- Re-run the repro on the canary of the day you post (last run: 7.4.2, 7.5.0-beta.4, canary 34efea21, 2026-12-04).
+- Re-check the threads linked in each draft; they move.
+- Read the current text of #1230, #1183 and #1200 again; the comments in 3 refer to 7.5.0-beta.4's implementation.

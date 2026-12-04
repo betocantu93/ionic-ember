@@ -10,6 +10,7 @@ const variants = [
   { resolver: 'strict', substates: false },
   { resolver: 'classic', substates: true },
   { resolver: 'strict-flagged', substates: true },
+  { resolver: 'builtin', substates: true },
 ];
 
 const events = (page) => page.evaluate(() => window.__routerEvents.map(({ event, to, isIntermediate }) => ({ event, to, isIntermediate })));

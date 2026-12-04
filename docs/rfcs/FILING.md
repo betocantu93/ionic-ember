@@ -77,14 +77,22 @@ implicit-outlet points stay in [03](03-route-manager-feedback.md) in case they a
 
 <https://github.com/emberjs/rfcs/pull/1183>. S-Exploring; the RFC meeting wants the use case solved as part of the
 router rework (2026-06-29), and the case for shipping `waitFor` now has been made, so this brings data instead of
-arguments. Its example treats `await transition.promise` as "the new page is in place"; the substates repro's
-`tests/transition-promise.spec.js` shows it is not, on 7.4.2 and 7.5.0-beta.4.
+arguments: the substates repro's `tests/transition-promise.spec.js` shows the RFC's own example failing for routes
+with an async model, on 7.4.2 and 7.5.0-beta.4.
 
-> A data point for the router rework, on this RFC's example: **`transition.promise` resolves before the destination is rendered.**
+> A data point for the router rework: **the example in this RFC does not capture the new page when the destination route has an async model.**
 >
-> The example ends the view transition's update callback with `await transition.promise`, as the signal that the new page is in place. Measured on 7.4.2 and 7.5.0-beta.4, for a route with an async model and for one with none: when `transition.promise` settles, and also at `routeDidChange`, the destination's element is not in the DOM yet. It is there by the next animation frame.
+> The example ends the view transition's update callback on `await transition.promise`, as the signal that the new page is in place. It is not: when `transition.promise` settles (and at `routeDidChange`), the destination is not in the DOM yet; it is there by the next animation frame. What that does to a view transition, on 7.4.2 and 7.5.0-beta.4, each page with its own `view-transition-name`:
 >
-> Repro (Playwright, two tests): https://github.com/betocantu93/ionic-ember/blob/main/repros/substates-strict-resolver/tests/transition-promise.spec.js
+> | Destination | Callback ends on | New page captured |
+> | --- | --- | --- |
+> | route with an async model | `await transition.promise` | 0 of 10 runs |
+> | route without a model | `await transition.promise` | 10 of 10 |
+> | either | `transition.promise`, then the destination's element is in the DOM | 10 of 10 |
+>
+> `waitFor` is not in Ember, so the test starts the transition inside the callback; what decides the captured state, where the callback ends, is the same as in the example. The same happens with and without a loading substate.
+>
+> Repro (Playwright): https://github.com/betocantu93/ionic-ember/blob/main/repros/substates-strict-resolver/tests/transition-promise.spec.js
 >
 > So whatever the rework settles on for pausing before the change, integrations also need the other half: a signal that the destination's DOM is in place. For example:
 >
@@ -93,7 +101,7 @@ arguments. Its example treats `await transition.promise` as "the new page is in 
 >       readonly rendered: Promise<void>;
 >     }
 >
-> That would cover the update callback here, plus focus management and scroll restoration after navigation. We hit both halves building a native-style stack navigator on Ember (ionic-ember), where the old page stays rendered while the new one animates in.
+> That would fix the example above, and cover focus management and scroll restoration after navigation. We hit both halves building a native-style stack navigator on Ember (ionic-ember), where the old page stays rendered while the new one animates in.
 >
 > Where is the router rework being discussed? Happy to bring this there.
 

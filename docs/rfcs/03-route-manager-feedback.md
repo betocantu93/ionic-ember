@@ -17,8 +17,8 @@ Check them against the RFC's current text before posting.
   transition after `routeWillChange` and before `beforeModel`, for `document.startViewTransition`. That is the
   *before* half of part 2. **Part 2 becomes a comment on #1183**: support it, and ask for the *after* half
   (`transition.rendered`), since its example ends the view transition's update callback on `transition.promise`,
-  which settles before the new DOM is in place: measured on 7.4.2 and 7.5.0-beta.4 by the substates repro's
-  `tests/transition-promise.spec.js`.
+  which settles before the new DOM is in place; with an async model the view transition never captures the new
+  page. Measured on 7.4.2 and 7.5.0-beta.4 by the substates repro's `tests/transition-promise.spec.js`.
 - **Context: [RFC 1200, `createContext`](https://github.com/emberjs/rfcs/pull/1200)** (open, 2026-06-10;
   implementation [ember.js#21450](https://github.com/emberjs/ember.js/pull/21450)), superseding RFC 975 and 1154. It
   does not mention routes or outlets. **Part 3 becomes a comment on #1200**: the router as a first provider (route

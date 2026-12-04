@@ -88,11 +88,22 @@ transition's update callback on `await transition.promise`, as "the new page is 
 promise settles, and at `routeDidChange`, the destination's element is not in the DOM yet, with an async model or
 none. It is there by the next animation frame.
 
+Through a real view transition (each page with its own `view-transition-name`), that means:
+
+| Destination | Callback ends on | New page captured (10 runs each) |
+| --- | --- | --- |
+| route with an async model | `await transition.promise` | 0/10 |
+| route without a model | `await transition.promise` | 10/10 |
+| either | `transition.promise`, then the destination's element is in the DOM | 10/10 |
+
+Same with and without a loading substate (`builtin` and `strict` variants). `waitFor` is not in Ember, so the test
+starts the transition inside the callback; where the callback ends, which decides the captured state, is the same.
+
 ## Versions
 
 
-Same result, all 8 substates tests passing (2026-12-04), on the versions below. The 2 `transition.promise` tests
-pass on 7.4.2 and 7.5.0-beta.4; they were not run on canary.
+Same result, all 8 substates tests passing (2026-12-04), on the versions below. The 5 `transition.promise` tests
+pass on 7.4.2 and 7.5.0-beta.4 (3 repeats each); they were not run on canary.
 
 | ember-source | From |
 | --- | --- |

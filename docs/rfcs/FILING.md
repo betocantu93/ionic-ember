@@ -19,7 +19,7 @@ other discussions". Read the whole thread before posting there; the comment belo
 | 1 | ember-strict-application-resolver | **done**: PR [#20](https://github.com/ember-cli/ember-strict-application-resolver/pull/20) fixes CI on Ember 7; comment on #19 | R13 | — |
 | 2 | emberjs/rfcs#1230 | **posted**: decorating the classic manager; reply to NullVoxPopuli ready | R9, R15 | — |
 | 3 | emberjs/rfcs#1183 | comment: `transition.rendered`, as router-rework input | R6 | — |
-| 4 | emberjs/rfcs#1200 | comment: the router as a context provider | R10 | read the thread |
+| 4 | emberjs/rfcs#1200 | comment: the router as a context provider (thread read) | R10 | — |
 | 5 | Discord `#dev-rfc` | share RFC 02, ask for a champion and where the router rework is discussed | R3, R14, R4 | — |
 | 6 | emberjs/rfcs | PR: RFC history-aware navigation | R3, R14, R4 | a champion from 5 |
 | 7 | emberjs/rfcs | issue: pre-RFC, retained route instances | R1, R2, R7 | answer from 5 |

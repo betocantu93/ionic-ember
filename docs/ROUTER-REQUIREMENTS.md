@@ -380,8 +380,10 @@ depend on it. No sketch.
   is `foo_error` (`transitionDidError`).
 
 **Workaround.** One run loop after `routeWillChange`, read `currentRouteName`; when Ember entered no substate
-(strict resolver), look the loading template up by Ember's names. The template is rendered as a provisional view of
-the outlet (DESIGN 9.7.1). The `isIntermediate` `routeWillChange` could replace the run-loop wait; not changed yet.
+(strict resolver addon), look the loading template up by Ember's names. The `isIntermediate` `routeWillChange` is
+ignored: before the test apps moved to Ember's built-in resolver, nothing exercised it, and it was taken for a new
+navigation (back to a mounted page waited for the model; a cancelled push came back). The template is rendered as a provisional view of
+the outlet (DESIGN 9.7.1).
 
 **Sketch.** Get the addon fixed (or move apps to the built-in resolver). Document `routeWillChange` +
 `isIntermediate` as "substate entered"; `routeDidChange` for substates was declined by design

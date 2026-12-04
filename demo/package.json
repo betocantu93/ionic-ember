@@ -9,7 +9,8 @@
     "lint:types": "ember-tsc --noEmit",
     "test": "playwright test",
     "format": "prettier . --cache --write",
-    "lint:format": "prettier . --cache --check"
+    "lint:format": "prettier . --cache --check",
+    "bench": "node bench/run.mjs"
   },
   "devDependencies": {
     "@babel/core": "^8.1.3",
@@ -28,7 +29,6 @@
     "babel-plugin-ember-template-compilation": "^4.0.1",
     "decorator-transforms": "^2.4.0",
     "ember-source": "^7.4.1",
-    "ember-strict-application-resolver": "^0.1.1",
     "ionic-ember": "workspace:^",
     "ionic-ember-router": "workspace:^",
     "ionicons": "^8.1.1",

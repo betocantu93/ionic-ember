@@ -8,7 +8,7 @@
  * under a route at `/` instead: the URLs and the outlets are the same.
  */
 import './setup.ts';
-import EmberApp from 'ember-strict-application-resolver';
+import EmberApp from '@ember/application';
 import EmberRouter from '@ember/routing/router';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';

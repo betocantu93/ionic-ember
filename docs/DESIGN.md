@@ -92,7 +92,7 @@ Not verified (each has a spike step in the plan, section 12):
 
 pnpm workspace. Each package is a v2 addon generated with
 `npx ember-cli@7.4.0 addon <name> --blueprint @ember/addon-blueprint --typescript --pnpm`. Tests run inside each
-addon (`tests/`, Vite dev build, testem, `ember-strict-application-resolver` test app, `demo-app/`). There is no
+addon (`tests/`, Vite dev build, testem, a test app on Ember's built-in strict resolver (`Application` + `modules`), `demo-app/`). There is no
 separate `test-app` package: the coordinator's spike showed the in-addon layout works headless, and it keeps each
 package's tests next to its code. The two things an in-addon QUnit run cannot cover (real browser history, pointer
 gestures, pages without Ember) live in `e2e/` and `standalone-harness/`.
@@ -973,13 +973,19 @@ after every model hook resolved. One run loop after `routeWillChange`, if the tr
 - **The target view is new** (push): render a loading template as a provisional view (`ViewItem.provisional`) and
   animate it in. The template is the loading substate Ember entered when it renders in that outlet
   (`currentRouteName`, R13), else the first of `<route>_loading`, `<route>-loading`, `<parent>.loading` (`loading`
-  at the root) that has a template: Ember creates substate routes only with a module-based resolver, which
-  `ember-strict-application-resolver` is not. When Ember reports the navigation, the real page replaces the
+  at the root) that has a template: Ember creates substate routes only when the resolver sets
+  `moduleBasedResolver` (Ember's built-in resolver and ember-resolver do; ember-strict-application-resolver 0.1.1
+  does not). Entering a substate fires a `routeWillChange` with `isIntermediate`; it is ignored, since the real
+  transition is still pending. The loading tests run both ways. When Ember reports the navigation, the real page replaces the
   provisional one with a `duration: 0` commit and the provisional view is removed: it never is a stack entry.
 - Replaces, root navigations and tab switches (direction `none`) are not previewed.
 
 An aborted transition (Ember reports it as an aborted `routeDidChange` back to the current route) animates back to
 the page that was left. A redirect that ends on another view undoes the swap and transitions normally.
+
+**Known gap: error substates.** When a model rejects and Ember enters `<route>_error`, Ember reports `routeDidChange`
+with `to` = the route that failed while `currentRouteName` is the error substate (see `repros/substates-strict-resolver`).
+The router does not render the error template: the previous page stays on screen. Not yet handled.
 
 ### 9.8 History adapters
 
@@ -1095,7 +1101,7 @@ in the stack (R7); not in v1.
 | ionicons | `^8.1.1` | same as core's dependency |
 | @glimmer/component | `^2.2.1` | |
 | @ember/test-helpers, ember-qunit | `^5.8.1`, `^9.2.1` | |
-| ember-strict-application-resolver | `^0.1.1` | test and demo apps |
+| (resolver) | Ember's built-in `StrictResolver` (`Application` + `modules`, ember-source ≥ 7.2) | test and demo apps; no resolver package |
 | @playwright/test | `^1.65` with `executablePath` → `/opt/pw-browsers/chromium-1243/chrome-linux64/chrome` | no browser download |
 | TypeScript | what the blueprint pins (6.x) | `@ionic/react` needs ≥ 5.4 for `NoInfer`; we use `NoInfer` in `useIonModal` |
 

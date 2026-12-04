@@ -457,6 +457,9 @@ export default class IonRouterService extends Service implements IonRouterApi {
   // -------------------------------------------------------------------------------------------------------------
 
   #routeWillChange(transition: Transition): void {
+    // Entering a loading/error substate: Ember fires routeWillChange with `isIntermediate` (after the substate is set
+    // up) and no routeDidChange. It is not a navigation; the real transition is still pending (R13).
+    if ((transition as { isIntermediate?: boolean }).isIntermediate) return;
     const count = ++this.#transitionCount;
     this.#pending = transition;
     if (this.#started) next(() => this.#preview(transition, count));
@@ -630,8 +633,8 @@ export default class IonRouterService extends Service implements IonRouterApi {
    * Show a loading template as the entering page of the outlet that renders the new view: the loading substate
    * Ember entered (`currentRouteName`, R13) when it renders in this outlet, else the first template found with
    * Ember's substate names for this level, `<route>_loading` (or `-loading`) then `<parent>.loading`. Ember only
-   * creates substate routes with a module-based resolver (not with ember-strict-application-resolver), so the
-   * templates are looked up here either way.
+   * creates substate routes when the resolver sets `moduleBasedResolver` (not ember-strict-application-resolver
+   * 0.1.1), so the templates are looked up here either way.
    */
   #previewLoading(
     outlet: OutletRegistration,

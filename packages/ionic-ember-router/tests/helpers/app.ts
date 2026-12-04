@@ -5,18 +5,30 @@ import type IonRouterService from '#src/services/ion-router.ts';
 
 type MapFn = Parameters<typeof EmberRouter.map>[0];
 
-/** Registers a router with `location: 'none'`, the given map, and route templates / classes by name. */
+/**
+ * Registers a router with `location: 'none'`, the given map, and route templates / classes by name.
+ *
+ * `emberSubstates: false` makes Ember build no `<route>_loading` / `_error` routes, as with a resolver that does not
+ * set `moduleBasedResolver` (ember-strict-application-resolver 0.1.1). It overrides the private
+ * `EmberRouter#_hasModuleBasedResolver`, which `_buildDSL` reads; test-only.
+ */
 export function setupRoutes(
   context: TestContext,
   map: MapFn,
   registrations: Record<string, unknown>,
+  { emberSubstates }: { emberSubstates?: boolean } = {},
 ): void {
   class TestRouter extends EmberRouter {
     location = 'none';
     rootURL = '/';
+    _hasModuleBasedResolver(): boolean {
+      return emberSubstates ?? true;
+    }
   }
   TestRouter.map(map);
-  const owner = context.owner as unknown as Owner & { unregister(name: string): void };
+  const owner = context.owner as unknown as Owner & {
+    unregister(name: string): void;
+  };
   owner.unregister('router:main');
   owner.register('router:main', TestRouter);
   for (const [name, value] of Object.entries(registrations)) {

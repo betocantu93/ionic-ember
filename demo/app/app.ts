@@ -1,4 +1,4 @@
-import EmberApp from 'ember-strict-application-resolver';
+import EmberApp from '@ember/application';
 import EmberRouter from '@ember/routing/router';
 import './setup.ts';
 

@@ -73,6 +73,22 @@ ion-content.grouped {
 .color-swatch {
   width: 20px;
   height: 20px;
+  border-radius: 50%;
+  background: var(--ion-color-base);
+}
+
+.popover-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 96px;
+  margin: 10px 0 4px;
+  border: 1px dashed var(--ion-color-medium);
+  border-radius: 10px;
+  color: var(--ion-color-medium);
+  cursor: pointer;
+  user-select: none;
+}
 
 /* Layout, progress, scrolling, toolbars, menu and nav demos. */
 .demo-note {
@@ -176,18 +192,6 @@ ion-content.grouped {
   background: var(--ion-color-base);
 }
 
-.popover-box {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 96px;
-  margin: 10px 0 4px;
-  border: 1px dashed var(--ion-color-medium);
-  border-radius: 10px;
-  color: var(--ion-color-medium);
-  cursor: pointer;
-  user-select: none;
-
 /* A menu covers its positioned parent: the frame is a small app screen, full width so its edges are the screen's. */
 .demo-menu-frame {
   position: relative;
@@ -207,6 +211,7 @@ ion-content.grouped {
 
 .demo-log-entry {
   --min-height: 28px;
+}
 
 /* Text inputs, selection, date, lists and cards demos. */
 .demo-stack {
@@ -262,7 +267,7 @@ ion-label h2.unread {
 }
 
 ion-label h2.unread::before {
-  content: '';
+  content: "";
   display: inline-block;
   width: 8px;
   height: 8px;

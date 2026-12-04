@@ -51,8 +51,7 @@ export default class ProgressDemo extends Component {
   constructor(owner: Owner, args: object) {
     super(owner, args);
     const timer = setInterval(() => {
-      this.progress =
-        this.progress >= 1 ? 0 : +(this.progress + 0.02).toFixed(2);
+      this.progress = this.progress >= 1 ? 0 : +(this.progress + 0.02).toFixed(2);
     }, 100);
     registerDestructor(this, () => {
       clearInterval(timer);
@@ -87,21 +86,13 @@ export default class ProgressDemo extends Component {
         ({{this.percent}}%)</span>
 
       <h2>Buffer</h2>
-      <IonProgressBar
-        @value={{this.progress}}
-        @buffer={{this.buffer}}
-        color="secondary"
-      />
+      <IonProgressBar @value={{this.progress}} @buffer={{this.buffer}} color="secondary" />
       <span class="demo-value">buffer: value + 0.2</span>
 
       <h2>Indeterminate</h2>
       <div class="demo-stack">
         <IonProgressBar type="indeterminate" />
-        <IonProgressBar
-          type="indeterminate"
-          @reversed={{true}}
-          color="success"
-        />
+        <IonProgressBar type="indeterminate" @reversed={{true}} color="success" />
         <IonProgressBar type="indeterminate" color="warning" />
       </div>
 
@@ -123,10 +114,7 @@ export default class ProgressDemo extends Component {
       </div>
     </div>
     <IonItem lines="none">
-      <IonToggle
-        @checked={{this.spinnersPaused}}
-        @onUpdate={{this.setPaused}}
-      >Pause spinners</IonToggle>
+      <IonToggle @checked={{this.spinnersPaused}} @onUpdate={{this.setPaused}}>Pause spinners</IonToggle>
     </IonItem>
 
     <div class="demo-section">
@@ -138,11 +126,7 @@ export default class ProgressDemo extends Component {
           @disabled={{this.loading}}
           @onClick={{this.reload}}
         >Reload</IonButton>
-        <span class="demo-value" id="skeleton-state">{{if
-            this.loading
-            "loading…"
-            "loaded"
-          }}</span>
+        <span class="demo-value" id="skeleton-state">{{if this.loading "loading…" "loaded"}}</span>
       </div>
     </div>
     <IonList id="skeleton-list">
@@ -173,8 +157,8 @@ export default class ProgressDemo extends Component {
       {{/if}}
     </IonList>
     <div class="demo-section">
-      <IonText color="medium"><p class="demo-note">Skeletons keep the shape of
-          the content while it loads, so nothing jumps when it arrives.</p></IonText>
+      <IonText color="medium"><p class="demo-note">Skeletons keep the shape of the content while it loads, so nothing
+          jumps when it arrives.</p></IonText>
     </div>
   </template>
 }

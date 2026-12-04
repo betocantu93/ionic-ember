@@ -44,11 +44,7 @@ const NavRoot: TOC<NavRootSignature> = <template>
   >
     <IonList>
       {{#each PLANETS as |planet|}}
-        <IonNavLink
-          @routerDirection="forward"
-          @component={{NavDetail}}
-          @componentProps={{hash planet=planet log=@log}}
-        >
+        <IonNavLink @routerDirection="forward" @component={{NavDetail}} @componentProps={{hash planet=planet log=@log}}>
           <IonItem @button={{true}} @detail={{true}}>
             <IonLabel>{{planet.name}}</IonLabel>
           </IonItem>
@@ -58,9 +54,7 @@ const NavRoot: TOC<NavRootSignature> = <template>
     <IonList>
       <IonListHeader><IonLabel>Lifecycle</IonLabel></IonListHeader>
       {{#each @log.entries as |entry|}}
-        <IonItem lines="none" class="demo-log-entry"><IonLabel
-            class="demo-value"
-          >{{entry}}</IonLabel></IonItem>
+        <IonItem lines="none" class="demo-log-entry"><IonLabel class="demo-value">{{entry}}</IonLabel></IonItem>
       {{/each}}
     </IonList>
   </IonContent>

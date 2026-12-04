@@ -23,18 +23,11 @@ setModifierManager(
   () => ({
     capabilities: capabilities('3.22'),
     createModifier: (): State => ({}),
-    installModifier(
-      state: State,
-      element: Element,
-      args: { positional: unknown[] },
-    ) {
+    installModifier(state: State, element: Element, args: { positional: unknown[] }) {
       state.callback = args.positional[0] as Callback;
-      state.observer = new IntersectionObserver(
-        ([entry]) => state.callback?.(entry!.isIntersecting),
-        {
-          threshold: 0.5,
-        },
-      );
+      state.observer = new IntersectionObserver(([entry]) => state.callback?.(entry!.isIntersecting), {
+        threshold: 0.5,
+      });
       state.observer.observe(element);
     },
     updateModifier(state: State, args: { positional: unknown[] }) {

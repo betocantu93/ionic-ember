@@ -61,18 +61,9 @@ export default class NavDetail extends Component<NavDetailSignature> {
       <p>{{@planet.note}}</p>
       <IonNote>{{@planet.moons}} moons</IonNote>
       {{#if this.next}}
-        <IonButton
-          expand="block"
-          class="nav-push-next"
-          @onClick={{this.pushNext}}
-        >Push {{this.next.name}}</IonButton>
+        <IonButton expand="block" class="nav-push-next" @onClick={{this.pushNext}}>Push {{this.next.name}}</IonButton>
       {{/if}}
-      <IonButton
-        expand="block"
-        fill="outline"
-        class="nav-pop-root"
-        @onClick={{this.popToRoot}}
-      >Pop to root</IonButton>
+      <IonButton expand="block" fill="outline" class="nav-pop-root" @onClick={{this.popToRoot}}>Pop to root</IonButton>
     </IonContent>
   </template>
 }

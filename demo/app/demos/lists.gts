@@ -21,15 +21,7 @@ import {
   IonReorder,
 } from 'ionic-ember';
 import type { ReorderEndEventDetail } from 'ionic-ember';
-import {
-  wifi,
-  bluetooth,
-  notifications,
-  archive,
-  trash,
-  mailUnread,
-  mailOpen,
-} from 'ionicons/icons';
+import { wifi, bluetooth, notifications, archive, trash, mailUnread, mailOpen } from 'ionicons/icons';
 
 /** A round avatar with initials, as an inline SVG (no network images in the demo). */
 export function initials(text: string, hue: number): string {
@@ -102,13 +94,7 @@ function freshMessages(): Message[] {
   }));
 }
 
-const TASKS = [
-  'Write the spec',
-  'Review the pull request',
-  'Update the changelog',
-  'Tag the release',
-  'Announce it',
-];
+const TASKS = ['Write the spec', 'Review the pull request', 'Update the changelog', 'Tag the release', 'Announce it'];
 
 const CONTACTS = [
   { letter: 'A', names: ['Ada Lovelace', 'Alan Turing'] },
@@ -145,8 +131,7 @@ export default class ListsDemo extends Component {
   tap = () => this.taps++;
   setNotify = (checked: boolean) => (this.notify = checked);
 
-  remove = (message: Message) =>
-    (this.messages = this.messages.filter((m) => m !== message));
+  remove = (message: Message) => (this.messages = this.messages.filter((m) => m !== message));
 
   archive = (message: Message) => {
     this.remove(message);
@@ -160,12 +145,8 @@ export default class ListsDemo extends Component {
 
   /** A sliding item's buttons don't close it: close it, then update the data. */
   toggleUnread = (message: Message, event: Event) => {
-    void (event.currentTarget as HTMLElement)
-      .closest('ion-item-sliding')
-      ?.close();
-    this.messages = this.messages.map((m) =>
-      m === message ? { ...m, unread: !m.unread } : m,
-    );
+    void (event.currentTarget as HTMLElement).closest('ion-item-sliding')?.close();
+    this.messages = this.messages.map((m) => (m === message ? { ...m, unread: !m.unread } : m));
   };
 
   resetMessages = () => {
@@ -193,48 +174,21 @@ export default class ListsDemo extends Component {
     <div class="demo-section"><h2>Inset list, notes, detail</h2></div>
     <div class="demo-grouped">
       <IonList @inset={{true}}>
-        <IonItem
-          @button={{true}}
-          @detail={{true}}
-          @onClick={{this.tap}}
-          id="wifi-item"
-        >
-          <IonIcon
-            slot="start"
-            @icon={{wifi}}
-            @color="primary"
-            aria-hidden="true"
-          />
+        <IonItem @button={{true}} @detail={{true}} @onClick={{this.tap}} id="wifi-item">
+          <IonIcon slot="start" @icon={{wifi}} @color="primary" aria-hidden="true" />
           <IonLabel>Wi-Fi</IonLabel>
           <IonNote slot="end">Home</IonNote>
         </IonItem>
         <IonItem @button={{true}} @detail={{true}} @onClick={{this.tap}}>
-          <IonIcon
-            slot="start"
-            @icon={{bluetooth}}
-            @color="primary"
-            aria-hidden="true"
-          />
+          <IonIcon slot="start" @icon={{bluetooth}} @color="primary" aria-hidden="true" />
           <IonLabel>Bluetooth</IonLabel>
           <IonNote slot="end">On</IonNote>
         </IonItem>
         <IonItem>
-          <IonIcon
-            slot="start"
-            @icon={{notifications}}
-            @color="danger"
-            aria-hidden="true"
-          />
-          <IonToggle
-            @checked={{this.notify}}
-            @onUpdate={{this.setNotify}}
-          >Notifications</IonToggle>
+          <IonIcon slot="start" @icon={{notifications}} @color="danger" aria-hidden="true" />
+          <IonToggle @checked={{this.notify}} @onUpdate={{this.setNotify}}>Notifications</IonToggle>
         </IonItem>
-        <IonItem
-          @routerLink="/components/selection"
-          @detail={{true}}
-          lines="none"
-        >
+        <IonItem @routerLink="/components/selection" @detail={{true}} lines="none">
           <IonLabel>routerLink item</IonLabel>
         </IonItem>
       </IonList>
@@ -255,23 +209,13 @@ export default class ListsDemo extends Component {
       {{#each this.messages key="id" as |message|}}
         <IonItemSliding data-message={{message.id}}>
           <IonItemOptions side="start">
-            <IonItemOption
-              color="primary"
-              @onClick={{fn this.toggleUnread message}}
-            >
-              <IonIcon
-                slot="top"
-                @icon={{if message.unread mailOpen mailUnread}}
-                aria-hidden="true"
-              />
+            <IonItemOption color="primary" @onClick={{fn this.toggleUnread message}}>
+              <IonIcon slot="top" @icon={{if message.unread mailOpen mailUnread}} aria-hidden="true" />
               {{if message.unread "Read" "Unread"}}
             </IonItemOption>
           </IonItemOptions>
           <IonItem @button={{true}} @detail={{false}}>
-            <IonAvatar slot="start"><img
-                alt=""
-                src={{message.avatar}}
-              /></IonAvatar>
+            <IonAvatar slot="start"><img alt="" src={{message.avatar}} /></IonAvatar>
             <IonLabel>
               <h2 class={{if message.unread "unread"}}>{{message.from}}</h2>
               <h3>{{message.subject}}</h3>
@@ -283,11 +227,7 @@ export default class ListsDemo extends Component {
             <IonItemOption color="medium" @onClick={{fn this.archive message}}>
               <IonIcon slot="top" @icon={{archive}} aria-hidden="true" />Archive
             </IonItemOption>
-            <IonItemOption
-              color="danger"
-              @expandable={{true}}
-              @onClick={{fn this.delete message}}
-            >
+            <IonItemOption color="danger" @expandable={{true}} @onClick={{fn this.delete message}}>
               <IonIcon slot="top" @icon={{trash}} aria-hidden="true" />Delete
             </IonItemOption>
           </IonItemOptions>
@@ -311,16 +251,9 @@ export default class ListsDemo extends Component {
     <IonList id="tasks">
       <IonListHeader>
         <IonLabel>Release checklist</IonLabel>
-        <IonButton @onClick={{this.toggleReorder}}>{{if
-            this.reordering
-            "Done"
-            "Edit"
-          }}</IonButton>
+        <IonButton @onClick={{this.toggleReorder}}>{{if this.reordering "Done" "Edit"}}</IonButton>
       </IonListHeader>
-      <IonReorderGroup
-        @disabled={{if this.reordering false true}}
-        @onIonReorderEnd={{this.reorder}}
-      >
+      <IonReorderGroup @disabled={{if this.reordering false true}} @onIonReorderEnd={{this.reorder}}>
         {{#each this.tasks as |task|}}
           <IonItem data-task={{task}}>
             <IonLabel>{{task}}</IonLabel>
@@ -337,8 +270,7 @@ export default class ListsDemo extends Component {
     <IonList>
       {{#each this.contacts as |group|}}
         <IonItemGroup>
-          <IonItemDivider @sticky={{true}}><IonLabel
-            >{{group.letter}}</IonLabel></IonItemDivider>
+          <IonItemDivider @sticky={{true}}><IonLabel>{{group.letter}}</IonLabel></IonItemDivider>
           {{#each group.names as |name|}}
             <IonItem><IonLabel>{{name}}</IonLabel></IonItem>
           {{/each}}
@@ -350,10 +282,7 @@ export default class ListsDemo extends Component {
     <IonList lines="full">
       {{#each this.photos as |album|}}
         <IonItem @button={{true}}>
-          <IonThumbnail slot="start"><img
-              alt=""
-              src={{album.thumb}}
-            /></IonThumbnail>
+          <IonThumbnail slot="start"><img alt="" src={{album.thumb}} /></IonThumbnail>
           <IonLabel>
             <h2>{{album.title}}</h2>
             <p>{{album.meta}}</p>

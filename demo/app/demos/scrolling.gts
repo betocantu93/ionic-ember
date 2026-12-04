@@ -15,11 +15,7 @@ import {
   IonText,
   generateId,
 } from 'ionic-ember';
-import type {
-  RefresherCustomEvent,
-  InfiniteScrollCustomEvent,
-  ScrollCustomEvent,
-} from 'ionic-ember';
+import type { RefresherCustomEvent, InfiniteScrollCustomEvent, ScrollCustomEvent } from 'ionic-ember';
 
 const LIMIT = 60;
 const PAGE = 15;
@@ -81,14 +77,11 @@ export default class ScrollingDemo extends Component {
   };
 
   onScrollStart = () => (this.scrolling = true);
-  onScroll = (event: ScrollCustomEvent) =>
-    (this.scrollTop = Math.round(event.detail.scrollTop));
+  onScroll = (event: ScrollCustomEvent) => (this.scrollTop = Math.round(event.detail.scrollTop));
   onScrollEnd = () => (this.scrolling = false);
 
   scrollBoxToTop = () => {
-    const box = document.getElementById(
-      this.boxId,
-    ) as HTMLIonContentElement | null;
+    const box = document.getElementById(this.boxId) as HTMLIonContentElement | null;
     void box?.scrollToTop(500);
   };
 
@@ -100,10 +93,7 @@ export default class ScrollingDemo extends Component {
 
   <template>
     <IonRefresher slot="fixed" @onIonRefresh={{this.refresh}}>
-      <IonRefresherContent
-        @pullingText="Pull to add a row"
-        @refreshingText="Loading…"
-      />
+      <IonRefresherContent @pullingText="Pull to add a row" @refreshingText="Loading…" />
     </IonRefresher>
 
     <div class="demo-section">
@@ -139,8 +129,7 @@ export default class ScrollingDemo extends Component {
       </div>
 
       <h2>IonRefresher and IonInfiniteScroll</h2>
-      <IonText color="medium"><p class="demo-note">Pull the page down to add a
-          row on top. Scroll to the end to load
+      <IonText color="medium"><p class="demo-note">Pull the page down to add a row on top. Scroll to the end to load
           {{PAGE}}
           more, up to
           {{LIMIT}}.</p></IonText>
@@ -159,27 +148,15 @@ export default class ScrollingDemo extends Component {
       {{/each}}
     </IonList>
 
-    <IonInfiniteScroll
-      @threshold="100px"
-      @disabled={{this.done}}
-      @onIonInfinite={{this.loadMore}}
-    >
-      <IonInfiniteScrollContent
-        @loadingSpinner="bubbles"
-        @loadingText="Loading more rows…"
-      />
+    <IonInfiniteScroll @threshold="100px" @disabled={{this.done}} @onIonInfinite={{this.loadMore}}>
+      <IonInfiniteScrollContent @loadingSpinner="bubbles" @loadingText="Loading more rows…" />
     </IonInfiniteScroll>
 
     {{#if this.done}}
       <div class="demo-section">
-        <p class="demo-value" id="scroll-end">No more rows: the infinite scroll
-          is disabled.</p>
-        <IonButton
-          expand="block"
-          fill="outline"
-          id="scroll-page-top"
-          @onClick={{this.scrollPageToTop}}
-        >Back to top (getScrollElement)</IonButton>
+        <p class="demo-value" id="scroll-end">No more rows: the infinite scroll is disabled.</p>
+        <IonButton expand="block" fill="outline" id="scroll-page-top" @onClick={{this.scrollPageToTop}}>Back to top
+          (getScrollElement)</IonButton>
       </div>
     {{/if}}
   </template>

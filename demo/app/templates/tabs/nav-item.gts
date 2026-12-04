@@ -4,8 +4,19 @@ import { service } from '@ember/service';
 import { on } from '@ember/modifier';
 import type { IonRouterService } from 'ionic-ember-router';
 import {
-  IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent, IonButton, IonList, IonItem,
-  IonLabel, IonNote, IonListHeader,
+  IonPage,
+  IonHeader,
+  IonToolbar,
+  IonButtons,
+  IonBackButton,
+  IonTitle,
+  IonContent,
+  IonButton,
+  IonList,
+  IonItem,
+  IonLabel,
+  IonNote,
+  IonListHeader,
 } from 'ionic-ember';
 
 const next = (id: string) => String(Number(id) + 1);
@@ -44,15 +55,18 @@ export default class NavItem extends Component<Signature> {
       @onIonViewDidLeave={{this.didLeave}}
     >
       <IonHeader><IonToolbar>
-        <IonButtons slot="start"><IonBackButton @defaultHref="/navigation" /></IonButtons>
-        <IonTitle>Item {{@model.id}}</IonTitle>
-      </IonToolbar></IonHeader>
+          <IonButtons slot="start"><IonBackButton @defaultHref="/navigation" /></IonButtons>
+          <IonTitle>Item {{@model.id}}</IonTitle>
+        </IonToolbar></IonHeader>
       <IonContent class="ion-padding">
-        <p>Each page of this stack is a view of the same route with its own <code>@model</code>. Swipe from the left
-          edge (iOS) to go back.</p>
-        <IonButton class="next" @routerLink="/navigation/item/{{next @model.id}}">Push item {{next @model.id}}</IonButton>
+        <p>Each page of this stack is a view of the same route with its own
+          <code>@model</code>. Swipe from the left edge (iOS) to go back.</p>
+        <IonButton class="next" @routerLink="/navigation/item/{{next @model.id}}">Push item
+          {{next @model.id}}</IonButton>
         <IonButton fill="outline" @routerLink="/navigation/item/{{next @model.id}}" @routerDirection="back">
-          Item {{next @model.id}} with a back animation
+          Item
+          {{next @model.id}}
+          with a back animation
         </IonButton>
         <IonButton fill="clear" {{on "click" this.goBack}}>goBack()</IonButton>
         <p class="demo-value">canGoBack(): {{if this.canGoBack "true" "false"}}</p>

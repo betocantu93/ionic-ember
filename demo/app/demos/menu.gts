@@ -24,13 +24,7 @@ import {
   generateId,
 } from 'ionic-ember';
 import type { MenuCustomEvent } from 'ionic-ember';
-import {
-  archiveOutline,
-  mailOutline,
-  paperPlaneOutline,
-  trashOutline,
-  optionsOutline,
-} from 'ionicons/icons';
+import { archiveOutline, mailOutline, paperPlaneOutline, trashOutline, optionsOutline } from 'ionicons/icons';
 import inView from './menu/in-view.ts';
 
 type MenuType = 'overlay' | 'reveal' | 'push';
@@ -62,8 +56,7 @@ export default class MenuDemo extends Component {
   @tracked alwaysShowPane = false;
   @tracked paneVisible = false;
 
-  setType = (value: string | number | undefined) =>
-    (this.menuType = value as MenuType);
+  setType = (value: string | number | undefined) => (this.menuType = value as MenuType);
   setFrameVisible = (visible: boolean) => (this.frameVisible = visible);
   setAlwaysShowPane = (value: boolean) => (this.alwaysShowPane = value);
 
@@ -78,28 +71,20 @@ export default class MenuDemo extends Component {
 
   pick = (name: string) => (this.folder = name);
 
-  didOpen = (event: MenuCustomEvent) =>
-    (this.status = `${event.target.side} menu open`);
+  didOpen = (event: MenuCustomEvent) => (this.status = `${event.target.side} menu open`);
   didClose = () => (this.status = 'closed');
 
-  paneChanged = (event: CustomEvent<{ visible: boolean }>) =>
-    (this.paneVisible = event.detail.visible);
+  paneChanged = (event: CustomEvent<{ visible: boolean }>) => (this.paneVisible = event.detail.visible);
 
   <template>
     <div class="demo-section">
       <h2>IonMenu, IonMenuButton, IonMenuToggle</h2>
-      <IonText color="medium"><p class="demo-note">Use the menu buttons, the
-          buttons that call menuController, or swipe from an edge of the screen.
-          On iOS, once this page can go back, the left edge swipes back instead:
-          a start menu swipes in Material mode, or here when the demo is opened
-          directly.</p></IonText>
+      <IonText color="medium"><p class="demo-note">Use the menu buttons, the buttons that call menuController, or swipe
+          from an edge of the screen. On iOS, once this page can go back, the left edge swipes back instead: a start
+          menu swipes in Material mode, or here when the demo is opened directly.</p></IonText>
     </div>
 
-    <div
-      class="demo-menu-frame"
-      id="menu-frame"
-      {{inView this.setFrameVisible}}
-    >
+    <div class="demo-menu-frame" id="menu-frame" {{inView this.setFrameVisible}}>
       <IonMenu
         side="start"
         type={{this.menuType}}
@@ -116,16 +101,8 @@ export default class MenuDemo extends Component {
           <IonList>
             {{#each FOLDERS as |folder|}}
               <IonMenuToggle @menu={{this.startId}} @autoHide={{false}}>
-                <IonItem
-                  @button={{true}}
-                  @detail={{false}}
-                  @onClick={{fn this.pick folder.name}}
-                >
-                  <IonIcon
-                    slot="start"
-                    @icon={{folder.icon}}
-                    aria-hidden="true"
-                  />
+                <IonItem @button={{true}} @detail={{false}} @onClick={{fn this.pick folder.name}}>
+                  <IonIcon slot="start" @icon={{folder.icon}} aria-hidden="true" />
                   <IonLabel>{{folder.name}}</IonLabel>
                 </IonItem>
               </IonMenuToggle>
@@ -170,29 +147,14 @@ export default class MenuDemo extends Component {
         </IonHeader>
         <IonContent class="ion-padding">
           <IonSegment @value={{this.menuType}} @onUpdate={{this.setType}}>
-            <IonSegmentButton value="overlay"><IonLabel
-              >overlay</IonLabel></IonSegmentButton>
-            <IonSegmentButton value="reveal"><IonLabel
-              >reveal</IonLabel></IonSegmentButton>
-            <IonSegmentButton value="push"><IonLabel
-              >push</IonLabel></IonSegmentButton>
+            <IonSegmentButton value="overlay"><IonLabel>overlay</IonLabel></IonSegmentButton>
+            <IonSegmentButton value="reveal"><IonLabel>reveal</IonLabel></IonSegmentButton>
+            <IonSegmentButton value="push"><IonLabel>push</IonLabel></IonSegmentButton>
           </IonSegment>
           <div class="demo-row demo-menu-actions">
-            <IonButton
-              size="small"
-              id="menu-open-start"
-              @onClick={{this.openStart}}
-            >open(start)</IonButton>
-            <IonButton
-              size="small"
-              id="menu-toggle-end"
-              @onClick={{this.toggleEnd}}
-            >toggle(end)</IonButton>
-            <IonButton
-              size="small"
-              fill="outline"
-              @onClick={{this.closeAny}}
-            >close()</IonButton>
+            <IonButton size="small" id="menu-open-start" @onClick={{this.openStart}}>open(start)</IonButton>
+            <IonButton size="small" id="menu-toggle-end" @onClick={{this.toggleEnd}}>toggle(end)</IonButton>
+            <IonButton size="small" fill="outline" @onClick={{this.closeAny}}>close()</IonButton>
           </div>
           <p class="demo-value" id="menu-status">{{this.status}}</p>
         </IonContent>
@@ -201,28 +163,17 @@ export default class MenuDemo extends Component {
 
     <div class="demo-section">
       <h2>IonSplitPane</h2>
-      <IonText color="medium"><p class="demo-note">The menu is a side pane from
-          768px up (<code>when="md"</code>), a regular menu below.</p></IonText>
+      <IonText color="medium"><p class="demo-note">The menu is a side pane from 768px up (<code>when="md"</code>), a
+          regular menu below.</p></IonText>
     </div>
     <IonItem lines="none">
-      <IonToggle
-        id="pane-always"
-        @checked={{this.alwaysShowPane}}
-        @onUpdate={{this.setAlwaysShowPane}}
-      >Always show the side pane</IonToggle>
+      <IonToggle id="pane-always" @checked={{this.alwaysShowPane}} @onUpdate={{this.setAlwaysShowPane}}>Always show the
+        side pane</IonToggle>
     </IonItem>
 
     <div class="demo-menu-frame demo-menu-frame--short">
-      <IonSplitPane
-        @contentId={{this.paneContentId}}
-        @when={{this.when}}
-        @onIonSplitPaneVisible={{this.paneChanged}}
-      >
-        <IonMenu
-          @menuId={{this.paneMenuId}}
-          @contentId={{this.paneContentId}}
-          @swipeGesture={{false}}
-        >
+      <IonSplitPane @contentId={{this.paneContentId}} @when={{this.when}} @onIonSplitPaneVisible={{this.paneChanged}}>
+        <IonMenu @menuId={{this.paneMenuId}} @contentId={{this.paneContentId}} @swipeGesture={{false}}>
           <IonHeader>
             <IonToolbar><IonTitle>Folders</IonTitle></IonToolbar>
           </IonHeader>
@@ -230,16 +181,8 @@ export default class MenuDemo extends Component {
             <IonList>
               {{#each FOLDERS as |folder|}}
                 <IonMenuToggle @menu={{this.paneMenuId}} @autoHide={{false}}>
-                  <IonItem
-                    @button={{true}}
-                    @detail={{false}}
-                    @onClick={{fn this.pick folder.name}}
-                  >
-                    <IonIcon
-                      slot="start"
-                      @icon={{folder.icon}}
-                      aria-hidden="true"
-                    />
+                  <IonItem @button={{true}} @detail={{false}} @onClick={{fn this.pick folder.name}}>
+                    <IonIcon slot="start" @icon={{folder.icon}} aria-hidden="true" />
                     <IonLabel>{{folder.name}}</IonLabel>
                   </IonItem>
                 </IonMenuToggle>
@@ -252,10 +195,7 @@ export default class MenuDemo extends Component {
           <IonHeader>
             <IonToolbar>
               <IonButtons slot="start">
-                <IonMenuButton
-                  @menu={{this.paneMenuId}}
-                  id="pane-menu-button"
-                />
+                <IonMenuButton @menu={{this.paneMenuId}} id="pane-menu-button" />
               </IonButtons>
               <IonTitle>{{this.folder}}</IonTitle>
             </IonToolbar>

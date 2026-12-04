@@ -29,28 +29,9 @@ import {
   trashOutline,
 } from 'ionicons/icons';
 
-const FRUITS = [
-  'Apple',
-  'Banana',
-  'Cherry',
-  'Grape',
-  'Mango',
-  'Orange',
-  'Peach',
-  'Pear',
-];
+const FRUITS = ['Apple', 'Banana', 'Cherry', 'Grape', 'Mango', 'Orange', 'Peach', 'Pear'];
 
-const COLORS = [
-  'primary',
-  'secondary',
-  'tertiary',
-  'success',
-  'warning',
-  'danger',
-  'dark',
-  'medium',
-  'light',
-];
+const COLORS = ['primary', 'secondary', 'tertiary', 'success', 'warning', 'danger', 'dark', 'medium', 'light'];
 
 export default class ToolbarsDemo extends Component {
   @tracked query = '';
@@ -58,8 +39,7 @@ export default class ToolbarsDemo extends Component {
   @tracked pageOpen = false;
 
   setQuery = (value: string | null | undefined) => (this.query = value ?? '');
-  setFilter = (value: string | number | undefined) =>
-    (this.filter = String(value));
+  setFilter = (value: string | number | undefined) => (this.filter = String(value));
 
   get results(): string[] {
     const query = this.query.trim().toLowerCase();
@@ -67,9 +47,7 @@ export default class ToolbarsDemo extends Component {
   }
 
   get filtered(): string[] {
-    return this.filter === 'all'
-      ? FRUITS
-      : FRUITS.filter((_, i) => i % 2 === 0);
+    return this.filter === 'all' ? FRUITS : FRUITS.filter((_, i) => i % 2 === 0);
   }
 
   openPage = () => (this.pageOpen = true);
@@ -92,18 +70,12 @@ export default class ToolbarsDemo extends Component {
       </IonButtons>
       <IonTitle>Title</IonTitle>
       <IonButtons slot="end">
-        <IonButton aria-label="Profile"><IonIcon
-            slot="icon-only"
-            @icon={{personCircleOutline}}
-          /></IonButton>
+        <IonButton aria-label="Profile"><IonIcon slot="icon-only" @icon={{personCircleOutline}} /></IonButton>
       </IonButtons>
     </IonToolbar>
     <IonToolbar>
       <IonButtons slot="secondary">
-        <IonButton aria-label="Search"><IonIcon
-            slot="icon-only"
-            @icon={{search}}
-          /></IonButton>
+        <IonButton aria-label="Search"><IonIcon slot="icon-only" @icon={{search}} /></IonButton>
       </IonButtons>
       <IonTitle>Slots</IonTitle>
       <IonButtons slot="primary">
@@ -123,10 +95,7 @@ export default class ToolbarsDemo extends Component {
         <IonToolbar color={{color}}>
           <IonTitle>{{color}}</IonTitle>
           <IonButtons slot="end">
-            <IonButton aria-label="Edit"><IonIcon
-                slot="icon-only"
-                @icon={{create}}
-              /></IonButton>
+            <IonButton aria-label="Edit"><IonIcon slot="icon-only" @icon={{create}} /></IonButton>
           </IonButtons>
         </IonToolbar>
       {{/each}}
@@ -136,36 +105,19 @@ export default class ToolbarsDemo extends Component {
       <h2>Searchbar in a toolbar</h2>
     </div>
     <IonToolbar>
-      <IonSearchbar
-        id="toolbar-search"
-        placeholder="Filter fruits"
-        @value={{this.query}}
-        @onUpdate={{this.setQuery}}
-      />
+      <IonSearchbar id="toolbar-search" placeholder="Filter fruits" @value={{this.query}} @onUpdate={{this.setQuery}} />
     </IonToolbar>
     <div class="demo-section">
-      <span
-        class="demo-value"
-        id="toolbar-search-results"
-      >{{this.results.length}}
+      <span class="demo-value" id="toolbar-search-results">{{this.results.length}}
         found:
-        {{#each this.results as |fruit index|}}{{if
-            index
-            ", "
-          }}{{fruit}}{{/each}}</span>
+        {{#each this.results as |fruit index|}}{{if index ", "}}{{fruit}}{{/each}}</span>
 
       <h2>Segment in a toolbar</h2>
     </div>
     <IonToolbar>
-      <IonSegment
-        id="toolbar-segment"
-        @value={{this.filter}}
-        @onUpdate={{this.setFilter}}
-      >
-        <IonSegmentButton value="all"><IonLabel
-          >All</IonLabel></IonSegmentButton>
-        <IonSegmentButton value="favorites"><IonLabel
-          >Favorites</IonLabel></IonSegmentButton>
+      <IonSegment id="toolbar-segment" @value={{this.filter}} @onUpdate={{this.setFilter}}>
+        <IonSegmentButton value="all"><IonLabel>All</IonLabel></IonSegmentButton>
+        <IonSegmentButton value="favorites"><IonLabel>Favorites</IonLabel></IonSegmentButton>
       </IonSegment>
     </IonToolbar>
     <div class="demo-section">
@@ -188,17 +140,11 @@ export default class ToolbarsDemo extends Component {
           <IonFooter>
             <IonToolbar>
               <IonButtons slot="start">
-                <IonButton aria-label="Delete"><IonIcon
-                    slot="icon-only"
-                    @icon={{trashOutline}}
-                  /></IonButton>
+                <IonButton aria-label="Delete"><IonIcon slot="icon-only" @icon={{trashOutline}} /></IonButton>
               </IonButtons>
               <IonTitle size="small">Updated just now</IonTitle>
               <IonButtons slot="end">
-                <IonButton aria-label="Share"><IonIcon
-                    slot="icon-only"
-                    @icon={{shareOutline}}
-                  /></IonButton>
+                <IonButton aria-label="Share"><IonIcon slot="icon-only" @icon={{shareOutline}} /></IonButton>
               </IonButtons>
             </IonToolbar>
           </IonFooter>
@@ -211,21 +157,14 @@ export default class ToolbarsDemo extends Component {
           bars over a
           <code>@fullscreen</code>
           content, with a large title and a searchbar that collapse on iOS.</p></IonText>
-      <IonButton
-        expand="block"
-        id="open-translucent"
-        @onClick={{this.openPage}}
-      >Open the page</IonButton>
+      <IonButton expand="block" id="open-translucent" @onClick={{this.openPage}}>Open the page</IonButton>
     </div>
 
     <IonModal @isOpen={{this.pageOpen}} @onDidDismiss={{this.closePage}}>
       <IonHeader @translucent={{true}}>
         <IonToolbar>
           <IonButtons slot="start">
-            <IonButton
-              id="close-translucent"
-              @onClick={{this.closePage}}
-            >Close</IonButton>
+            <IonButton id="close-translucent" @onClick={{this.closePage}}>Close</IonButton>
           </IonButtons>
           <IonTitle>Library</IonTitle>
         </IonToolbar>

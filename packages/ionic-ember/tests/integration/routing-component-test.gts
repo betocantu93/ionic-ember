@@ -384,3 +384,41 @@ module(
     });
   },
 );
+
+module('routing-component | href shown by the browser', function (hooks) {
+  setupRenderingTest(hooks);
+
+  test('the href is formatted by the router (rootURL, hash) while navigation uses the app URL', async function (this: RenderingTestContext, assert) {
+    const calls: unknown[][] = [];
+    setNavContext(getOwner(this)!, {
+      ...fakeNav(calls),
+      formatHref: (url: string) => `#${url}`,
+    });
+
+    await render(
+      <template>
+        <IonItem id="link" @routerLink="/items/2">Item</IonItem>
+        <IonItem id="route" @route="item" @model="3">Route</IonItem>
+        <IonItem id="plain" @href="https://example.com/x">Plain</IonItem>
+      </template>,
+    );
+    await rerender();
+
+    const href = (id: string) =>
+      this.element.querySelector<HTMLIonItemElement>(`#${id}`)!.href;
+    assert.strictEqual(href('link'), '#/items/2');
+    assert.strictEqual(href('route'), '#/resolved/item/3');
+    assert.strictEqual(
+      href('plain'),
+      'https://example.com/x',
+      '@href is never formatted',
+    );
+
+    await click('#link');
+    assert.deepEqual(
+      calls.map((c) => c[0]),
+      ['/items/2'],
+      'navigation gets the app URL',
+    );
+  });
+});

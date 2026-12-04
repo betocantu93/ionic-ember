@@ -7,9 +7,13 @@
     "demo": "DEMO_BASE=${SITE_BASE:-/}app/ pnpm --filter demo exec vite build --outDir ../site/public/app --emptyOutDir",
     "dev": "vitepress dev",
     "build": "pnpm run demo && vitepress build",
-    "preview": "vitepress preview"
+    "preview": "vitepress preview",
+    "format": "prettier . --cache --write",
+    "lint:format": "prettier . --cache --check"
   },
   "devDependencies": {
+    "prettier": "^3.10.1",
+    "prettier-plugin-ember-template-tag": "^2.1.8",
     "vitepress": "1.6.4",
     "vue": "^3.5.13"
   }

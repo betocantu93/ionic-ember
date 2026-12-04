@@ -6,9 +6,9 @@ import type { Demo } from '../../demos/index.ts';
 const ComponentPage: TOC<{ Args: { model: Demo } }> = <template>
   <IonPage data-demo-page={{@model.name}}>
     <IonHeader><IonToolbar>
-      <IonButtons slot="start"><IonBackButton @defaultHref="/components" /></IonButtons>
-      <IonTitle>{{@model.title}}</IonTitle>
-    </IonToolbar></IonHeader>
+        <IonButtons slot="start"><IonBackButton @defaultHref="/components" /></IonButtons>
+        <IonTitle>{{@model.title}}</IonTitle>
+      </IonToolbar></IonHeader>
     <IonContent>
       <@model.component />
       <div style="height: 32px"></div>

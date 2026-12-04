@@ -37,12 +37,7 @@ export default class CardsDemo extends Component {
   cover = landscape(200);
   ada = initials('AL', 210);
   grace = initials('GH', 330);
-  people = [
-    initials('AL', 210),
-    initials('AT', 150),
-    initials('GH', 330),
-    initials('KJ', 30),
-  ];
+  people = [initials('AL', 210), initials('AT', 150), initials('GH', 330), initials('KJ', 30)];
   thumbs = [landscape(200), landscape(25), landscape(120), landscape(280)];
   filterNames = FILTERS;
 
@@ -67,9 +62,7 @@ export default class CardsDemo extends Component {
 
   isSelected = (name: string) => this.selected.includes(name);
   toggleFilter = (name: string) => {
-    this.selected = this.isSelected(name)
-      ? this.selected.filter((s) => s !== name)
-      : [...this.selected, name];
+    this.selected = this.isSelected(name) ? this.selected.filter((s) => s !== name) : [...this.selected, name];
   };
   removeTag = (tag: string) => (this.tags = this.tags.filter((t) => t !== tag));
   resetTags = () => (this.tags = ['ember', 'ionic', 'glimmer', 'vite']);
@@ -88,16 +81,15 @@ export default class CardsDemo extends Component {
           <IonCardSubtitle>Nuevo León</IonCardSubtitle>
         </IonCardHeader>
         <IonCardContent>
-          A 1,820 m saddle-shaped mountain east of Monterrey. The trail climbs
-          1,200 m in about 4 km.
+          A 1,820 m saddle-shaped mountain east of Monterrey. The trail climbs 1,200 m in about 4 km.
         </IonCardContent>
         <div class="card-actions">
           <IonButton fill="clear" @onClick={{this.toggleLike}} id="like-button">
-            <IonIcon
-              slot="start"
-              @icon={{if this.liked heart heartOutline}}
-              @color={{if this.liked "danger"}}
-            />{{if this.liked "Liked" "Like"}}
+            <IonIcon slot="start" @icon={{if this.liked heart heartOutline}} @color={{if this.liked "danger"}} />{{if
+              this.liked
+              "Liked"
+              "Like"
+            }}
           </IonButton>
           <IonButton fill="clear">Share</IonButton>
         </div>
@@ -127,10 +119,7 @@ export default class CardsDemo extends Component {
             <IonBadge slot="end" color="success">Online</IonBadge>
           </IonItem>
           <IonItem>
-            <IonAvatar slot="start"><img
-                alt=""
-                src={{this.grace}}
-              /></IonAvatar>
+            <IonAvatar slot="start"><img alt="" src={{this.grace}} /></IonAvatar>
             <IonLabel>Grace Hopper<p>Rear admiral</p></IonLabel>
             <IonBadge slot="end" color="medium">Away</IonBadge>
           </IonItem>
@@ -179,11 +168,7 @@ export default class CardsDemo extends Component {
             />
           </IonChip>
         {{else}}
-          <IonButton
-            size="small"
-            fill="outline"
-            @onClick={{this.resetTags}}
-          >Restore tags</IonButton>
+          <IonButton size="small" fill="outline" @onClick={{this.resetTags}}>Restore tags</IonButton>
         {{/each}}
       </div>
       <p class="demo-value" data-value="tags">tags: [{{this.tagsText}}]</p>
@@ -218,30 +203,13 @@ export default class CardsDemo extends Component {
         <button type="button" class="demo-tab" id="tab-home">
           <IonIcon @icon={{home}} aria-hidden="true" /><span>Home</span>
         </button>
-        <button
-          type="button"
-          class="demo-tab"
-          id="tab-chats"
-          {{on "click" this.readChats}}
-        >
+        <button type="button" class="demo-tab" id="tab-chats" {{on "click" this.readChats}}>
           <IonIcon @icon={{chatbubbles}} aria-hidden="true" /><span>Chats</span>
-          {{#if this.chats}}<IonBadge
-              color="danger"
-            >{{this.chats}}</IonBadge>{{/if}}
+          {{#if this.chats}}<IonBadge color="danger">{{this.chats}}</IonBadge>{{/if}}
         </button>
-        <button
-          type="button"
-          class="demo-tab"
-          id="tab-alerts"
-          {{on "click" this.readAlerts}}
-        >
-          <IonIcon @icon={{notifications}} aria-hidden="true" /><span
-          >Alerts</span>
-          {{#if this.alerts}}<IonBadge
-              color="danger"
-              class="dot"
-              aria-label="Unread alerts"
-            />{{/if}}
+        <button type="button" class="demo-tab" id="tab-alerts" {{on "click" this.readAlerts}}>
+          <IonIcon @icon={{notifications}} aria-hidden="true" /><span>Alerts</span>
+          {{#if this.alerts}}<IonBadge color="danger" class="dot" aria-label="Unread alerts" />{{/if}}
         </button>
       </div>
       <p class="demo-value" data-value="badges">inbox:
@@ -263,10 +231,7 @@ export default class CardsDemo extends Component {
         {{#each this.thumbs as |src|}}
           <IonThumbnail><img alt="" src={{src}} /></IonThumbnail>
         {{/each}}
-        <IonThumbnail class="thumb-large"><img
-            alt=""
-            src={{this.cover}}
-          /></IonThumbnail>
+        <IonThumbnail class="thumb-large"><img alt="" src={{this.cover}} /></IonThumbnail>
       </div>
     </div>
   </template>

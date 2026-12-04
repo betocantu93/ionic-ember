@@ -18,16 +18,7 @@ type Value = string | number | null | undefined;
 const text = (value: Value): string => (value ?? '').toString();
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const FRUITS = [
-  'Apple',
-  'Apricot',
-  'Banana',
-  'Blueberry',
-  'Cherry',
-  'Mango',
-  'Orange',
-  'Pear',
-];
+const FRUITS = ['Apple', 'Apricot', 'Banana', 'Blueberry', 'Cherry', 'Mango', 'Orange', 'Pear'];
 
 export default class InputsDemo extends Component {
   @tracked name = '';
@@ -56,8 +47,7 @@ export default class InputsDemo extends Component {
     this.code = text(value);
     if (this.code.length < 4) this.completed = '';
   };
-  complete = (event: CustomEvent<{ value?: Value }>) =>
-    (this.completed = text(event.detail.value));
+  complete = (event: CustomEvent<{ value?: Value }>) => (this.completed = text(event.detail.value));
   setQuery = (value: Value) => (this.query = text(value));
 
   get emailValid(): boolean {
@@ -72,9 +62,7 @@ export default class InputsDemo extends Component {
   /** Core shows `errorText` only while the input has both `ion-touched` and `ion-invalid`. */
   get emailClass(): string {
     if (!this.emailTouched) return '';
-    return this.emailValid
-      ? 'ion-touched ion-valid'
-      : 'ion-touched ion-invalid';
+    return this.emailValid ? 'ion-touched ion-valid' : 'ion-touched ion-invalid';
   }
 
   get passwordMask(): string {
@@ -83,9 +71,7 @@ export default class InputsDemo extends Component {
 
   get fruits(): string[] {
     const q = this.query.trim().toLowerCase();
-    return q
-      ? FRUITS.filter((fruit) => fruit.toLowerCase().includes(q))
-      : FRUITS;
+    return q ? FRUITS.filter((fruit) => fruit.toLowerCase().includes(q)) : FRUITS;
   }
 
   <template>
@@ -94,34 +80,16 @@ export default class InputsDemo extends Component {
     </div>
     <IonList>
       <IonItem>
-        <IonInput
-          label="Start"
-          placeholder="Ada Lovelace"
-          @value={{this.name}}
-          @onUpdate={{this.setName}}
-        />
+        <IonInput label="Start" placeholder="Ada Lovelace" @value={{this.name}} @onUpdate={{this.setName}} />
       </IonItem>
       <IonItem>
-        <IonInput
-          label="Floating"
-          @labelPlacement="floating"
-          @value={{this.city}}
-          @onUpdate={{this.setCity}}
-        />
+        <IonInput label="Floating" @labelPlacement="floating" @value={{this.city}} @onUpdate={{this.setCity}} />
       </IonItem>
       <IonItem>
-        <IonInput
-          label="Stacked"
-          @labelPlacement="stacked"
-          placeholder="Placeholder"
-        />
+        <IonInput label="Stacked" @labelPlacement="stacked" placeholder="Placeholder" />
       </IonItem>
       <IonItem>
-        <IonInput
-          label="Fixed width"
-          @labelPlacement="fixed"
-          placeholder="Aligned values"
-        />
+        <IonInput label="Fixed width" @labelPlacement="fixed" placeholder="Aligned values" />
       </IonItem>
       <IonItem>
         <IonInput placeholder="Your name">
@@ -134,27 +102,11 @@ export default class InputsDemo extends Component {
       <p class="demo-value" data-value="name">name: "{{this.name}}" · city: "{{this.city}}"</p>
 
       <h2>Fill and shape</h2>
-      <IonText color="medium"><p class="demo-note">Material only: iOS draws
-          these as plain inputs.</p></IonText>
+      <IonText color="medium"><p class="demo-note">Material only: iOS draws these as plain inputs.</p></IonText>
       <div class="demo-stack">
-        <IonInput
-          fill="solid"
-          label="Solid"
-          @labelPlacement="floating"
-          @helperText="Helper text"
-        />
-        <IonInput
-          fill="outline"
-          label="Outline"
-          @labelPlacement="floating"
-          placeholder="Placeholder"
-        />
-        <IonInput
-          fill="outline"
-          shape="round"
-          label="Round"
-          @labelPlacement="floating"
-        />
+        <IonInput fill="solid" label="Solid" @labelPlacement="floating" @helperText="Helper text" />
+        <IonInput fill="outline" label="Outline" @labelPlacement="floating" placeholder="Placeholder" />
+        <IonInput fill="outline" shape="round" label="Round" @labelPlacement="floating" />
       </div>
 
       <h2>Helper, error text and counter</h2>
@@ -200,12 +152,7 @@ export default class InputsDemo extends Component {
     </div>
     <IonList>
       <IonItem>
-        <IonInput
-          label="Search"
-          @clearInput={{true}}
-          @value={{this.search}}
-          @onUpdate={{this.setSearch}}
-        />
+        <IonInput label="Search" @clearInput={{true}} @value={{this.search}} @onUpdate={{this.setSearch}} />
       </IonItem>
       <IonItem>
         <IonInput
@@ -229,12 +176,7 @@ export default class InputsDemo extends Component {
         </IonInput>
       </IonItem>
       <IonItem>
-        <IonInput
-          type="tel"
-          label="Phone"
-          placeholder="+1 555 0100"
-          @inputmode="tel"
-        />
+        <IonInput type="tel" label="Phone" placeholder="+1 555 0100" @inputmode="tel" />
       </IonItem>
     </IonList>
     <div class="demo-section">
@@ -263,11 +205,7 @@ export default class InputsDemo extends Component {
       <p class="demo-value demo-pre" data-value="bio">bio: "{{this.bio}}"</p>
 
       <h2>IonInputOtp</h2>
-      <IonInputOtp
-        @value={{this.code}}
-        @onUpdate={{this.setCode}}
-        @onIonComplete={{this.complete}}
-      >
+      <IonInputOtp @value={{this.code}} @onUpdate={{this.setCode}} @onIonComplete={{this.complete}}>
         Didn't get a code? Try 1234.
       </IonInputOtp>
       <p class="demo-value" data-value="code">
@@ -275,14 +213,7 @@ export default class InputsDemo extends Component {
           · complete:
           {{this.completed}}{{/if}}
       </p>
-      <IonInputOtp
-        type="text"
-        @length={{6}}
-        separators="3"
-        fill="solid"
-        shape="soft"
-        size="small"
-      />
+      <IonInputOtp type="text" @length={{6}} separators="3" fill="solid" shape="soft" size="small" />
 
       <h2>IonSearchbar</h2>
     </div>

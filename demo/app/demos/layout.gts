@@ -41,20 +41,10 @@ const LANDSCAPE = `data:image/svg+xml,${encodeURIComponent(
 )}`;
 
 function isCollapsedIndicator(target: EventTarget): boolean {
-  return (
-    target instanceof Element &&
-    target.classList.contains('breadcrumbs-collapsed-indicator')
-  );
+  return target instanceof Element && target.classList.contains('breadcrumbs-collapsed-indicator');
 }
 
-const PATH = [
-  'Home',
-  'Documents',
-  'Projects',
-  'ionic-ember',
-  'docs',
-  'layout.md',
-];
+const PATH = ['Home', 'Documents', 'Projects', 'ionic-ember', 'docs', 'layout.md'];
 
 export default class LayoutDemo extends Component {
   @tracked openSections: string[] = ['grid'];
@@ -114,8 +104,7 @@ export default class LayoutDemo extends Component {
         <IonCol size="4" offset="4">4 · offset 4</IonCol>
       </IonRow>
       <IonRow>
-        <IonCol size="6" offset="3" size-md="3" offset-md="0">6 · offset 3 · md
-          3 · md offset 0</IonCol>
+        <IonCol size="6" offset="3" size-md="3" offset-md="0">6 · offset 3 · md 3 · md offset 0</IonCol>
       </IonRow>
       <IonRow class="ion-align-items-center">
         <IonCol size="4"><div class="demo-tall">tall</div></IonCol>
@@ -154,13 +143,11 @@ export default class LayoutDemo extends Component {
     >
       <IonAccordion @value="grid">
         <IonItem slot="header"><IonLabel>Grid</IonLabel></IonItem>
-        <div class="ion-padding" slot="content">IonGrid, IonRow and IonCol: a
-          flexbox grid of 12 columns.</div>
+        <div class="ion-padding" slot="content">IonGrid, IonRow and IonCol: a flexbox grid of 12 columns.</div>
       </IonAccordion>
       <IonAccordion @value="text">
         <IonItem slot="header"><IonLabel>Text</IonLabel></IonItem>
-        <div class="ion-padding" slot="content">IonText colors whatever it
-          wraps.</div>
+        <div class="ion-padding" slot="content">IonText colors whatever it wraps.</div>
       </IonAccordion>
       <IonAccordion @value="locked" @disabled={{true}}>
         <IonItem slot="header"><IonLabel>Always disabled</IonLabel></IonItem>
@@ -168,25 +155,16 @@ export default class LayoutDemo extends Component {
       </IonAccordion>
     </IonAccordionGroup>
     <IonItem lines="none">
-      <IonToggle
-        id="accordion-readonly"
-        @checked={{this.readonly}}
-        @onUpdate={{this.setReadonly}}
-      >Group readonly</IonToggle>
+      <IonToggle id="accordion-readonly" @checked={{this.readonly}} @onUpdate={{this.setReadonly}}>Group readonly</IonToggle>
     </IonItem>
     <IonItem lines="none">
-      <IonToggle
-        id="accordion-disabled"
-        @checked={{this.disabled}}
-        @onUpdate={{this.setDisabled}}
-      >Group disabled</IonToggle>
+      <IonToggle id="accordion-disabled" @checked={{this.disabled}} @onUpdate={{this.setDisabled}}>Group disabled</IonToggle>
     </IonItem>
 
     <div class="demo-section">
       <h2>IonBreadcrumbs</h2>
       <IonText color="medium"><p class="demo-note">
-          <code>@maxItems=4</code>: tap the ellipsis to expand them all, a crumb
-          to go up.</p></IonText>
+          <code>@maxItems=4</code>: tap the ellipsis to expand them all, a crumb to go up.</p></IonText>
     </div>
     <IonBreadcrumbs
       @maxItems={{this.maxItems}}
@@ -209,47 +187,27 @@ export default class LayoutDemo extends Component {
       <div class="demo-row">
         <span class="demo-value" id="crumb-count">{{this.path.length}}
           crumbs</span>
-        <IonButton
-          @size="small"
-          fill="clear"
-          @onClick={{this.reset}}
-        >Reset</IonButton>
+        <IonButton @size="small" fill="clear" @onClick={{this.reset}}>Reset</IonButton>
       </div>
 
       <h2>IonImg</h2>
-      <IonText color="medium"><p class="demo-note">Deprecated in Ionic 9 (core
-          logs a warning when one renders): a native
+      <IonText color="medium"><p class="demo-note">Deprecated in Ionic 9 (core logs a warning when one renders): a
+          native
           <code>&lt;img loading="lazy"&gt;</code>
           does the same.</p></IonText>
       <div class="demo-img">
-        <img
-          src={{LANDSCAPE}}
-          alt="Green hills under a yellow sun"
-          loading="lazy"
-        />
+        <img src={{LANDSCAPE}} alt="Green hills under a yellow sun" loading="lazy" />
       </div>
     </div>
     <IonItem lines="none">
-      <IonToggle
-        id="show-ion-img"
-        @checked={{this.showIonImg}}
-        @onUpdate={{this.setShowIonImg}}
-      >Render the IonImg</IonToggle>
+      <IonToggle id="show-ion-img" @checked={{this.showIonImg}} @onUpdate={{this.setShowIonImg}}>Render the IonImg</IonToggle>
     </IonItem>
     <div class="demo-section">
       {{#if this.showIonImg}}
         <div class="demo-img">
-          <IonImg
-            @src={{LANDSCAPE}}
-            @alt="Green hills under a yellow sun"
-            @onIonImgDidLoad={{this.imageDidLoad}}
-          />
+          <IonImg @src={{LANDSCAPE}} @alt="Green hills under a yellow sun" @onIonImgDidLoad={{this.imageDidLoad}} />
         </div>
-        <span class="demo-value" id="img-status">{{if
-            this.imageLoaded
-            "ionImgDidLoad fired"
-            "loading…"
-          }}</span>
+        <span class="demo-value" id="img-status">{{if this.imageLoaded "ionImgDidLoad fired" "loading…"}}</span>
       {{/if}}
 
       <h2>IonIcon</h2>
@@ -268,22 +226,10 @@ export default class LayoutDemo extends Component {
         <IonIcon @icon={{star}} @color="medium" aria-hidden="true" />
       </div>
       <div class="demo-row">
-        <IonIcon
-          @icon={{documentTextOutline}}
-          @size="small"
-          aria-hidden="true"
-        />
+        <IonIcon @icon={{documentTextOutline}} @size="small" aria-hidden="true" />
         <IonIcon @icon={{documentTextOutline}} aria-hidden="true" />
-        <IonIcon
-          @icon={{documentTextOutline}}
-          @size="large"
-          aria-hidden="true"
-        />
-        <IonIcon
-          @icon={{documentTextOutline}}
-          style="font-size: 64px"
-          aria-hidden="true"
-        />
+        <IonIcon @icon={{documentTextOutline}} @size="large" aria-hidden="true" />
+        <IonIcon @icon={{documentTextOutline}} style="font-size: 64px" aria-hidden="true" />
         <span class="demo-value">small · default · large · 64px</span>
       </div>
     </div>

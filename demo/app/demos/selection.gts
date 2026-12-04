@@ -60,17 +60,14 @@ export default class SelectionDemo extends Component {
   setAll = (checked: boolean) => (this.toppings = checked ? [...TOPPINGS] : []);
   setTopping = (name: string, checked: boolean) => {
     const rest = this.toppings.filter((t) => t !== name);
-    this.toppings = checked
-      ? TOPPINGS.filter((t) => t === name || rest.includes(t))
-      : rest;
+    this.toppings = checked ? TOPPINGS.filter((t) => t === name || rest.includes(t)) : rest;
   };
   has = (name: string) => this.toppings.includes(name);
 
   setPlan = (value: string) => (this.plan = value);
   setWifi = (checked: boolean) => (this.wifi = checked);
   setAirplane = (checked: boolean) => (this.airplane = checked);
-  setBrightness = (value: number | Price) =>
-    (this.brightness = value as number);
+  setBrightness = (value: number | Price) => (this.brightness = value as number);
   setRating = (value: number | Price) => (this.rating = value as number);
   setPrice = (value: number | Price) => (this.price = value as Price);
   dollars = (value: number) => `$${value}`;
@@ -89,27 +86,16 @@ export default class SelectionDemo extends Component {
     <div class="demo-section"><h2>IonCheckbox</h2></div>
     <IonList>
       <IonItem>
-        <IonCheckbox
-          @checked={{this.allToppings}}
-          @indeterminate={{this.someToppings}}
-          @onUpdate={{this.setAll}}
-        >All toppings</IonCheckbox>
+        <IonCheckbox @checked={{this.allToppings}} @indeterminate={{this.someToppings}} @onUpdate={{this.setAll}}>All
+          toppings</IonCheckbox>
       </IonItem>
       {{#each this.toppingOptions as |topping|}}
         <IonItem>
-          <IonCheckbox
-            @checked={{this.has topping}}
-            @onUpdate={{fn this.setTopping topping}}
-          >{{topping}}</IonCheckbox>
+          <IonCheckbox @checked={{this.has topping}} @onUpdate={{fn this.setTopping topping}}>{{topping}}</IonCheckbox>
         </IonItem>
       {{/each}}
       <IonItem>
-        <IonCheckbox
-          @labelPlacement="end"
-          @justify="start"
-          @disabled={{true}}
-          @checked={{true}}
-        >
+        <IonCheckbox @labelPlacement="end" @justify="start" @disabled={{true}} @checked={{true}}>
           Disabled, label at the end
         </IonCheckbox>
       </IonItem>
@@ -133,10 +119,7 @@ export default class SelectionDemo extends Component {
 
     <div class="demo-section"><h2>IonToggle</h2></div>
     <IonList>
-      <IonItem><IonToggle
-          @checked={{this.wifi}}
-          @onUpdate={{this.setWifi}}
-        >Wi-Fi</IonToggle></IonItem>
+      <IonItem><IonToggle @checked={{this.wifi}} @onUpdate={{this.setWifi}}>Wi-Fi</IonToggle></IonItem>
       <IonItem>
         <IonToggle
           color="success"
@@ -210,12 +193,7 @@ export default class SelectionDemo extends Component {
     <div class="demo-section"><h2>IonSelect</h2></div>
     <IonList>
       <IonItem>
-        <IonSelect
-          id="select-alert"
-          label="Alert"
-          @value={{this.fruit}}
-          @onUpdate={{this.setFruit}}
-        >
+        <IonSelect id="select-alert" label="Alert" @value={{this.fruit}} @onUpdate={{this.setFruit}}>
           <IonSelectOption @value="apple">Apple</IonSelectOption>
           <IonSelectOption @value="mango">Mango</IonSelectOption>
           <IonSelectOption @value="pear">Pear</IonSelectOption>
@@ -284,43 +262,27 @@ export default class SelectionDemo extends Component {
     </IonList>
     <div class="demo-section">
       <p class="demo-value" data-value="select">
-        fruit: "{{this.fruit}}" · size: "{{this.size}}" · color: "{{this.color}}"
-        · country: "{{this.country}}" · extras: [{{this.extrasText}}]
+        fruit: "{{this.fruit}}" · size: "{{this.size}}" · color: "{{this.color}}" · country: "{{this.country}}" ·
+        extras: [{{this.extrasText}}]
       </p>
 
       <h2>IonSegment</h2>
-      <IonSegment
-        id="segment-view-mode"
-        @value={{this.view}}
-        @onUpdate={{this.setView}}
-      >
-        <IonSegmentButton @value="list"><IonIcon
-            @icon={{list}}
-            aria-hidden="true"
-          /><IonLabel>List</IonLabel></IonSegmentButton>
-        <IonSegmentButton @value="grid"><IonIcon
-            @icon={{grid}}
-            aria-hidden="true"
-          /><IonLabel>Grid</IonLabel></IonSegmentButton>
+      <IonSegment id="segment-view-mode" @value={{this.view}} @onUpdate={{this.setView}}>
+        <IonSegmentButton @value="list"><IonIcon @icon={{list}} aria-hidden="true" /><IonLabel
+          >List</IonLabel></IonSegmentButton>
+        <IonSegmentButton @value="grid"><IonIcon @icon={{grid}} aria-hidden="true" /><IonLabel
+          >Grid</IonLabel></IonSegmentButton>
       </IonSegment>
       <p class="demo-value" data-value="segment">view: "{{this.view}}"</p>
 
       <h2>IonSegmentView</h2>
-      <IonSegment
-        id="segment-tabs"
-        @value={{this.tab}}
-        @onUpdate={{this.setTab}}
-      >
-        <IonSegmentButton @value="photos" @contentId="seg-photos"><IonLabel
-          >Photos</IonLabel></IonSegmentButton>
-        <IonSegmentButton @value="albums" @contentId="seg-albums"><IonLabel
-          >Albums</IonLabel></IonSegmentButton>
-        <IonSegmentButton @value="shared" @contentId="seg-shared"><IonLabel
-          >Shared</IonLabel></IonSegmentButton>
+      <IonSegment id="segment-tabs" @value={{this.tab}} @onUpdate={{this.setTab}}>
+        <IonSegmentButton @value="photos" @contentId="seg-photos"><IonLabel>Photos</IonLabel></IonSegmentButton>
+        <IonSegmentButton @value="albums" @contentId="seg-albums"><IonLabel>Albums</IonLabel></IonSegmentButton>
+        <IonSegmentButton @value="shared" @contentId="seg-shared"><IonLabel>Shared</IonLabel></IonSegmentButton>
       </IonSegment>
       <IonSegmentView class="segment-view-box">
-        <IonSegmentContent id="seg-photos">1,204 photos. Swipe sideways or tap a
-          segment.</IonSegmentContent>
+        <IonSegmentContent id="seg-photos">1,204 photos. Swipe sideways or tap a segment.</IonSegmentContent>
         <IonSegmentContent id="seg-albums">12 albums.</IonSegmentContent>
         <IonSegmentContent id="seg-shared">3 shared albums.</IonSegmentContent>
       </IonSegmentView>

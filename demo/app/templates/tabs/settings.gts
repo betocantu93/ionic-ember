@@ -2,8 +2,20 @@ import Component from '@glimmer/component';
 import type { SegmentChangeEventDetail } from '@ionic/core/components';
 import { tracked } from '@glimmer/tracking';
 import {
-  IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonListHeader, IonItem, IonLabel, IonSegment,
-  IonSegmentButton, IonToggle, IonNote, getConfig,
+  IonPage,
+  IonHeader,
+  IonToolbar,
+  IonTitle,
+  IonContent,
+  IonList,
+  IonListHeader,
+  IonItem,
+  IonLabel,
+  IonSegment,
+  IonSegmentButton,
+  IonToggle,
+  IonNote,
+  getConfig,
 } from 'ionic-ember';
 
 /** Mode is read once at startup, so changing it saves the choice and reloads; the palette switches in place. */
@@ -52,8 +64,8 @@ export default class SettingsPage extends Component {
           <IonListHeader><IonLabel>About</IonLabel></IonListHeader>
           <IonItem>
             <IonLabel class="ion-text-wrap">
-              <p>ionic-ember: Ionic Framework 9 for Ember. Every screen of this app is a Glimmer component; pages
-                live in Ember's router (hash location).</p>
+              <p>ionic-ember: Ionic Framework 9 for Ember. Every screen of this app is a Glimmer component; pages live
+                in Ember's router (hash location).</p>
             </IonLabel>
           </IonItem>
           <IonItem><IonLabel>Ionic core</IonLabel><IonNote slot="end">9.0.15</IonNote></IonItem>

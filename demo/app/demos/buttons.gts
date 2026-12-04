@@ -1,7 +1,15 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import {
-  IonButton, IonButtons, IonIcon, IonFab, IonFabButton, IonFabList, IonRippleEffect, IonToolbar, IonTitle,
+  IonButton,
+  IonButtons,
+  IonIcon,
+  IonFab,
+  IonFabButton,
+  IonFabList,
+  IonRippleEffect,
+  IonToolbar,
+  IonTitle,
 } from 'ionic-ember';
 import { add, heart, share, logoGithub, chevronUp, star } from 'ionicons/icons';
 
@@ -73,7 +81,8 @@ export default class ButtonsDemo extends Component {
     <div class="demo-section">
       <h2>IonRippleEffect</h2>
       <div class="ion-activatable ripple-box">
-        Any element with <code>ion-activatable</code>
+        Any element with
+        <code>ion-activatable</code>
         <IonRippleEffect />
       </div>
 

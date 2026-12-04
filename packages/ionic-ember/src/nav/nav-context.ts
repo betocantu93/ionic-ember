@@ -38,6 +38,11 @@ export interface NavContextState {
    * rendered in, as React Router's `<Link>` does. Without it, relative links are left to the browser.
    */
   resolveRelative?(to: string, from: Element): string;
+  /**
+   * Ember addition: app URL → the `href` the browser should show (Ember's location `formatURL`: the `rootURL`, and
+   * `#` on the hash location), so opening a link in a new tab lands on the same page. Without it, the app URL.
+   */
+  formatHref?(url: string): string;
   /** Called by `IonPage` once its element is in the DOM. `null` when no routed outlet manages pages. */
   registerIonPage(page: HTMLElement): PageRegistration | null;
   /** Whether `page` is a page managed by a routed outlet (decides `ion-page-invisible` before first paint). */

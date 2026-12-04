@@ -81,13 +81,13 @@ upstream file builds from a template string keeps its `${...}` placeholder. Noth
 | A | adapt | 43 |
 | A | done | 285 |
 | E | done | 42 |
-| Q | adapt | 19 |
-| Q | port | 113 |
+| Q | adapt | 27 |
+| Q | done | 105 |
 | — | adapt | 2 |
 | — | n/a | 26 |
 | — | not possible | 3 |
 
-Totals by status: done: 327, adapt: 64, port: 113, n/a: 26, not possible: 3. Total cases: 533.
+Totals by status: done: 432, adapt: 72, port: 0, n/a: 26, not possible: 3. Total cases: 533.
 
 ## Part 1 — `@ionic/react` and `@ionic/react-router`
 
@@ -95,7 +95,7 @@ Totals by status: done: 327, adapt: 64, port: 113, n/a: 26, not possible: 3. Tot
 
 Target: `packages/ionic-ember/tests/integration/bind-props-test.gts` · default tier Q · default status port
 
-Run against generated `IonInput`/`IonCheckbox`; props arrive as `@args`.
+Run against `IonBackButton` and generated `IonInput` (ion-checkbox doesn't reflect `disabled`); props arrive as `@args`.
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |

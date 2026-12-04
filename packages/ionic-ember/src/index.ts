@@ -8,6 +8,7 @@ export {
 export * from './core-reexports.ts';
 export type { NativeArgs } from './types.ts';
 export { createDebugLogger } from './utils/debug.ts';
+export { generateId } from './utils/generate-id.ts';
 export type { DebugLogger } from './utils/debug.ts';
 
 // Element binding

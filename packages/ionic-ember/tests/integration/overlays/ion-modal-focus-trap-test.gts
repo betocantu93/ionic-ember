@@ -5,6 +5,7 @@ import { click, render, settled, waitUntil } from '@ember/test-helpers';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
+import IonPage from '#src/components/ion-page.gts';
 import IonButton from '#src/components/routing/ion-button.gts';
 import { IonContent } from '#src/components/generated/index.ts';
 import IonModal from '#src/components/overlays/ion-modal.gts';
@@ -25,53 +26,57 @@ class ModalFocusTrap extends Component {
   increment = () => this.count++;
 
   <template>
-    <div class="ion-padding">
-      <IonButton
-        id="open-non-trapped-modal"
-        {{on "click" this.openNonTrapped}}
-      >Open Non-Trapped Sheet Modal</IonButton>
-      <IonButton
-        id="open-trapped-modal"
-        @color="primary"
-        {{on "click" this.openTrapped}}
-      >Open Focus-Trapped Sheet Modal</IonButton>
-      <IonButton id="background-action" {{on "click" this.increment}}>Background
-        Action</IonButton>
-      <div>Background action count:
-        <span id="background-action-count">{{this.count}}</span></div>
+    <IonPage>
+      <IonContent class="ion-padding">
+        <IonButton
+          id="open-non-trapped-modal"
+          {{on "click" this.openNonTrapped}}
+        >Open Non-Trapped Sheet Modal</IonButton>
+        <IonButton
+          id="open-trapped-modal"
+          @color="primary"
+          {{on "click" this.openTrapped}}
+        >Open Focus-Trapped Sheet Modal</IonButton>
+        <IonButton
+          id="background-action"
+          {{on "click" this.increment}}
+        >Background Action</IonButton>
+        <div>Background action count:
+          <span id="background-action-count">{{this.count}}</span></div>
 
-      <IonModal
-        id="non-trapped"
-        @isOpen={{this.showNonTrapped}}
-        @onDidDismiss={{this.closeNonTrapped}}
-        @breakpoints={{BREAKPOINTS}}
-        @initialBreakpoint={{0.25}}
-        @backdropDismiss={{false}}
-        @focusTrap={{false}}
-        @handleBehavior="cycle"
-      >
-        <IonContent class="ion-padding">
-          <p>Non-trapped modal content</p>
-          <IonButton {{on "click" this.closeNonTrapped}}>Close</IonButton>
-        </IonContent>
-      </IonModal>
+        <IonModal
+          id="non-trapped"
+          @isOpen={{this.showNonTrapped}}
+          @onDidDismiss={{this.closeNonTrapped}}
+          @breakpoints={{BREAKPOINTS}}
+          @initialBreakpoint={{0.25}}
+          @backdropDismiss={{false}}
+          @focusTrap={{false}}
+          @handleBehavior="cycle"
+        >
+          <IonContent class="ion-padding">
+            <p>Non-trapped modal content</p>
+            <IonButton {{on "click" this.closeNonTrapped}}>Close</IonButton>
+          </IonContent>
+        </IonModal>
 
-      <IonModal
-        id="trapped"
-        @isOpen={{this.showTrapped}}
-        @onDidDismiss={{this.closeTrapped}}
-        @breakpoints={{BREAKPOINTS}}
-        @initialBreakpoint={{0.5}}
-        @backdropDismiss={{false}}
-        @focusTrap={{true}}
-        @handleBehavior="cycle"
-      >
-        <IonContent class="ion-padding">
-          <p>Focus-trapped modal content</p>
-          <IonButton {{on "click" this.closeTrapped}}>Close</IonButton>
-        </IonContent>
-      </IonModal>
-    </div>
+        <IonModal
+          id="trapped"
+          @isOpen={{this.showTrapped}}
+          @onDidDismiss={{this.closeTrapped}}
+          @breakpoints={{BREAKPOINTS}}
+          @initialBreakpoint={{0.5}}
+          @backdropDismiss={{false}}
+          @focusTrap={{true}}
+          @handleBehavior="cycle"
+        >
+          <IonContent class="ion-padding">
+            <p>Focus-trapped modal content</p>
+            <IonButton {{on "click" this.closeTrapped}}>Close</IonButton>
+          </IonContent>
+        </IonModal>
+      </IonContent>
+    </IonPage>
   </template>
 }
 

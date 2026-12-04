@@ -324,7 +324,7 @@ module('ion-modal | IonModal: conditional rendering', function (hooks) {
       0,
       'unrendered after dismiss',
     );
-    assert.dom('#renderModalBtn').exists();
+    assert.dom('#renderModalBtn').isVisible();
   });
 
   test('should display an inline modal within a modal', async function (this: RenderingTestContext, assert) {
@@ -343,11 +343,7 @@ module('ion-modal | IonModal: conditional rendering', function (hooks) {
     realClick(button.shadowRoot!.querySelector('#date-button'));
     await presented;
     assert.true(isVisible(inner), 'nested modal visible');
-    assert.dom('ion-datetime', inner).exists();
-    assert.notStrictEqual(
-      getComputedStyle(inner.querySelector('ion-datetime')!).display,
-      'none',
-    );
+    assert.dom('ion-datetime', inner).isVisible();
   });
 });
 

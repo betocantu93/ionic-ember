@@ -123,10 +123,7 @@ for (const tag of ['ion-modal', 'ion-popover'] as const) {
         await presented;
         const button = el.querySelector('ion-button')!;
         assert.true(isVisible(el), 'modal shown again');
-        assert.ok(
-          button.getBoundingClientRect().height > 0,
-          'its button is laid out (visible)',
-        );
+        assert.dom(button).isVisible('its button is visible');
         assert.strictEqual(
           el.querySelectorAll('.ion-delegate-host').length,
           1,

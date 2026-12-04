@@ -90,6 +90,7 @@ module('use-ion-alert', function (hooks) {
     await render(<template><AlertHookPage /></template>);
     const alert = await open(this.element, 'Show Alert with params');
     assert.dom(alert).includesText('Hello!');
+    assert.ok(findByText(alert, 'Ok', 'button'));
     realClick(findByText(alert, 'Ok', 'button'));
     await waitForOverlay(alert, 'didDismiss');
     await waitUntil(() => overlays('ion-alert').length === 0);

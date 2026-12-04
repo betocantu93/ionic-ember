@@ -6,6 +6,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
 import { modifier } from 'ember-modifier';
+import IonPage from '#src/components/ion-page.gts';
 import IonButton from '#src/components/routing/ion-button.gts';
 import {
   IonButtons,
@@ -44,43 +45,47 @@ class ModalTeleport extends Component {
   };
 
   <template>
-    <div class="ion-padding">
-      <div id="example" {{tall}}></div>
-      <IonButton
-        id="teleport-background-action"
-        {{on "click" this.increment}}
-      >Background Action</IonButton>
-      <div>Background action count:
-        <span id="teleport-background-action-count">{{this.count}}</span></div>
-      <IonButton id="open-teleport-modal" {{on "click" this.open}}>Open
-        Teleported Modal</IonButton>
+    <IonPage>
+      <IonContent class="ion-padding">
+        <div id="example" {{tall}}></div>
+        <IonButton
+          id="teleport-background-action"
+          {{on "click" this.increment}}
+        >Background Action</IonButton>
+        <div>Background action count:
+          <span
+            id="teleport-background-action-count"
+          >{{this.count}}</span></div>
+        <IonButton id="open-teleport-modal" {{on "click" this.open}}>Open
+          Teleported Modal</IonButton>
 
-      {{#if this.isOpen}}
-        <IonModal
-          @isOpen={{true}}
-          @onDidDismiss={{this.close}}
-          @onWillPresent={{this.moveIntoPage}}
-          @breakpoints={{BREAKPOINTS}}
-          @initialBreakpoint={{0.5}}
-          @showBackdrop={{false}}
-        >
-          <IonHeader>
-            <IonToolbar>
-              <IonTitle>Modal</IonTitle>
-              <IonButtons slot="end">
-                <IonButton
-                  id="close-teleport-modal"
-                  {{on "click" this.close}}
-                >Close</IonButton>
-              </IonButtons>
-            </IonToolbar>
-          </IonHeader>
-          <IonContent class="ion-padding">
-            <p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
-          </IonContent>
-        </IonModal>
-      {{/if}}
-    </div>
+        {{#if this.isOpen}}
+          <IonModal
+            @isOpen={{true}}
+            @onDidDismiss={{this.close}}
+            @onWillPresent={{this.moveIntoPage}}
+            @breakpoints={{BREAKPOINTS}}
+            @initialBreakpoint={{0.5}}
+            @showBackdrop={{false}}
+          >
+            <IonHeader>
+              <IonToolbar>
+                <IonTitle>Modal</IonTitle>
+                <IonButtons slot="end">
+                  <IonButton
+                    id="close-teleport-modal"
+                    {{on "click" this.close}}
+                  >Close</IonButton>
+                </IonButtons>
+              </IonToolbar>
+            </IonHeader>
+            <IonContent class="ion-padding">
+              <p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
+            </IonContent>
+          </IonModal>
+        {{/if}}
+      </IonContent>
+    </IonPage>
   </template>
 }
 

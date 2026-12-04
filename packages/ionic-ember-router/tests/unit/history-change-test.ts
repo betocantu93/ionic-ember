@@ -22,7 +22,7 @@ import {
   type RouteInfo,
   type RouteParams,
 } from '#src/core/route-info.ts';
-import { MemoryHistoryAdapter } from '#src/history/memory.ts';
+import { MemoryHistoryAdapter } from '../helpers/memory-history.ts';
 
 class Driver {
   state: HistoryState = createHistoryState();

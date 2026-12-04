@@ -69,5 +69,4 @@ export type {
   HistoryNavigation,
   ReadHint,
 } from './history/adapter.ts';
-export { BrowserHistoryAdapter, POSITION_KEY } from './history/browser.ts';
-export { MemoryHistoryAdapter, type MemoryNavigate } from './history/memory.ts';
+export { EmberHistoryAdapter } from './history/ember.ts';

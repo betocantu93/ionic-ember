@@ -58,8 +58,14 @@ import {
   type RouterOutletLike,
 } from '../core/transition.ts';
 import type { HistoryAdapter } from '../history/adapter.ts';
-import { BrowserHistoryAdapter } from '../history/browser.ts';
-import { MemoryHistoryAdapter } from '../history/memory.ts';
+import { EmberHistoryAdapter } from '../history/ember.ts';
+import {
+  installHistoryAwareNavigation,
+  type IndexedLocation,
+} from '../upstream/history-aware-navigation.ts';
+
+// EXPERIMENT: stands for an Ember that ships docs/rfcs/02.
+installHistoryAwareNavigation();
 import {
   isReplace,
   locationType,
@@ -212,13 +218,13 @@ export default class IonRouterService extends Service implements IonRouterApi {
   }
 
   #defaultHistory(owner: Owner): HistoryAdapter {
-    const main = owner.lookup('router:main');
-    if (locationType(main) === 'none' || typeof window === 'undefined') {
-      return new MemoryHistoryAdapter((url) => {
-        void this.emberRouter.transitionTo(url);
-      });
-    }
-    return new BrowserHistoryAdapter(window.history);
+    const main = owner.lookup('router:main') as unknown as {
+      location: IndexedLocation;
+    };
+    return new EmberHistoryAdapter(
+      () => main.location,
+      locationType(main) === 'none' || typeof window === 'undefined',
+    );
   }
 
   // -------------------------------------------------------------------------------------------------------------
@@ -469,7 +475,7 @@ export default class IonRouterService extends Service implements IonRouterApi {
       next(() => {
         if (this.isDestroying || count !== this.#transitionCount) return;
         this.#staged = undefined;
-        (this.history as Partial<MemoryHistoryAdapter>).discardPending?.();
+        this.history.discardPending?.(transition);
         this.#cancelSwipe();
         this.#takeBackProvisional();
       });
@@ -483,7 +489,7 @@ export default class IonRouterService extends Service implements IonRouterApi {
       // Ember reports an abort as a transition back to the current route, whose count supersedes the aborted
       // one's in `#routeWillChange`'s catch: undo the preview here.
       if (!this.#pending) {
-        (this.history as Partial<MemoryHistoryAdapter>).discardPending?.();
+        this.history.discardPending?.(transition);
         if (this.#swipe?.preview) this.#cancelSwipe();
         this.#takeBackProvisional();
       }
@@ -500,6 +506,7 @@ export default class IonRouterService extends Service implements IonRouterApi {
     this.#staged = undefined;
 
     const nav = this.history.read({
+      transition,
       url: pathname + search,
       replace: isReplace(transition) || staged?.routeAction === 'replace',
     });
@@ -560,7 +567,7 @@ export default class IonRouterService extends Service implements IonRouterApi {
     const to = transition.to as EmberRouteInfoLike | null | undefined;
     if (!to) return;
     const staged = this.#staged;
-    const delta = this.history.pendingTraversal?.();
+    const delta = this.history.pendingTraversal?.(transition);
     if (
       delta === undefined &&
       (staged?.routeAction === 'replace' || isReplace(transition))
@@ -729,8 +736,8 @@ export default class IonRouterService extends Service implements IonRouterApi {
   #cancelPending(): boolean {
     const pending = this.#pending;
     if (!this.#provisional || !pending) return false;
-    const delta = this.history.pendingTraversal?.();
-    if (delta !== undefined && this.history.canUseBrowserHistory) {
+    const delta = this.history.pendingTraversal?.(pending);
+    if (delta !== undefined) {
       this.#takeBackProvisional();
       this.history.go(-delta);
     } else {

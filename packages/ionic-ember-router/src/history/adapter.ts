@@ -25,6 +25,8 @@ export interface ReadHint {
   url: string;
   /** The transition replaced the current entry (staged by our API, else `transition.urlMethod === 'replace'`). */
   replace: boolean;
+  /** The completed transition (EmberHistoryAdapter reads `transition.navigation`). */
+  transition?: unknown;
 }
 
 export interface HistoryAdapter {
@@ -35,7 +37,9 @@ export interface HistoryAdapter {
   /** Whether this adapter is backed by `window.history`. */
   readonly canUseBrowserHistory: boolean;
   /** While a traversal's transition runs (before `read`): how many entries it moves. */
-  pendingTraversal?(): number | undefined;
+  pendingTraversal?(transition?: unknown): number | undefined;
+  /** Forget (or undo) a traversal whose transition was aborted. */
+  discardPending?(transition?: unknown): void;
 }
 
 /** Vue's history listener: a forward traversal is a push. */

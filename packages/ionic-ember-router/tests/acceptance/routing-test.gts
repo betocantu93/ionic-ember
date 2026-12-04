@@ -19,7 +19,7 @@ import {
   ionMenuNav,
   ionRouterService,
 } from '#src/test-support.ts';
-import type { MemoryHistoryAdapter } from '#src/history/memory.ts';
+import type { EmberHistoryAdapter } from '#src/history/ember.ts';
 import { setupApp } from '../helpers/react-app/index.gts';
 import { routing } from '../helpers/react-app/routing.gts';
 
@@ -492,7 +492,7 @@ function findButton(text: string): Element {
 
 /** `history.pushState(state, '', location.href)`: an entry with the URL we are on, outside the router. */
 function pushSameUrlEntry(context: TestContext): void {
-  (ionRouterService(context).history as MemoryHistoryAdapter).pushState(
+  (ionRouterService(context).history as EmberHistoryAdapter).pushState(
     currentURL(),
   );
 }

@@ -27,8 +27,7 @@ module('core imports', function () {
       'core/history-change.ts',
       'core/transition.ts',
       'history/adapter.ts',
-      'history/browser.ts',
-      'history/memory.ts',
+      'history/ember.ts',
     ]) {
       assert.true(names.includes(expected), expected);
     }

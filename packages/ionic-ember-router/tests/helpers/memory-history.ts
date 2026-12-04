@@ -8,7 +8,7 @@ import {
   type HistoryAdapter,
   type HistoryNavigation,
   type ReadHint,
-} from './adapter.ts';
+} from '#src/history/adapter.ts';
 
 export type MemoryNavigate = (
   url: string,

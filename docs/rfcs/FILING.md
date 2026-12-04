@@ -15,8 +15,7 @@ other discussions". Read the whole thread before posting there; the comment belo
 
 | # | Where | What | Requirements | Depends on |
 | --- | --- | --- | --- | --- |
-| 1 | ember-strict-application-resolver#19 | comment + offer the test-app fix | R13 | — |
-| 1b | ember-strict-application-resolver | PR: move the test apps off the AMD bundles | R13 | yes to 1 |
+| 1 | ember-strict-application-resolver | **done**: PR [#20](https://github.com/ember-cli/ember-strict-application-resolver/pull/20) fixes CI on Ember 7; comment on #19 | R13 | — |
 | 2 | emberjs/rfcs#1230 | comment: decorating the classic manager | R9, R15 | — |
 | 3 | emberjs/rfcs#1183 | comment: `transition.rendered`, as router-rework input | R6 | — |
 | 4 | emberjs/rfcs#1200 | comment: the router as a context provider | R10 | read the thread |
@@ -29,49 +28,41 @@ other discussions". Read the whole thread before posting there; the comment belo
 Not filed: the error-substate events (documentation only; ask in `#dev-rfc` or discuss.emberjs.com if 5 goes well),
 and R5, R8, R11, R12 (see [README](README.md#not-asked-for)).
 
-## 1. ember-strict-application-resolver#19
+## 1. ember-strict-application-resolver#19 (done)
 
-<https://github.com/ember-cli/ember-strict-application-resolver/pull/19>. The cause and the workaround are already in
-#18; what blocks the PR is its CI (test apps on the deprecated AMD bundles, maintainer's comment 2026-07-15). So the
-useful post is the repro plus an offer to unblock.
-
-> A repro for this, in case it helps: one app, four resolvers, a Playwright test
-> (https://github.com/betocantu93/ionic-ember/tree/main/repros/substates-strict-resolver). Loading and error
-> substates are missing with this addon and present with ember-resolver, with this addon plus
-> `moduleBasedResolver = true`, and with ember-source's built-in `StrictResolver` (the default since 7.2, which sets
-> the flag: emberjs/ember.js#21322). Same on 7.4.2, 7.5.0-beta.4 and canary.
->
-> If moving the test apps off the AMD bundles is what blocks this, I can open a PR for that. Is anyone on it already?
->
-> Separately: since ember-source now ships its own strict resolver, would a README note pointing apps on 7.2+ to
-> `Application` with `modules` be welcome?
+#19's CI failure was not the PR: `babel-plugin-ember-template-compilation` v2 loads the compiler from a path
+ember-source 7 no longer ships, so every Ember 7 scenario failed, `main` included.
+[#20](https://github.com/ember-cli/ember-strict-application-resolver/pull/20) bumps it to v4: every try scenario
+passes (3.28 to 7.6.0-alpha.3), and #19 rebased on it passes too. #19 got a comment linking #20 and the repro.
 
 ## 2. emberjs/rfcs#1230
 
 <https://github.com/emberjs/rfcs/pull/1230>. Ready for review since 2026-09-09, no comments, review requested from
-ef4. It is about matching the RFC to the implementation, which is what this feedback comes from.
+ef4. The amendment adds `getRouteWrapper` and a `classicInterop` capability that it says no other manager should
+implement; a manager that wraps the classic one has to. Every claim below checked on 7.5.0-beta.4 and 7.6.0-alpha.3.
 
-> Feedback from building against the implementation (7.5.0-beta.4): a route manager that wraps the classic one to
-> learn, per level, what it renders (invokable, context, controller, owner) without changing classic behavior. We
-> expect "decorate, don't replace" to be the common case for addons: instrumentation, transitions, dev tools, auth
-> wrappers. It works today only through private imports. What gets in the way:
+> Feedback from building against the implementation (7.5.0-beta.4, checked again on 7.6.0-alpha.3), on one case the amendment could settle: **a manager that wraps the classic one**.
 >
-> 1. `getRouteManager` is not exported from `@ember/routing` (which exports `setRouteManager` and
->    `routeCapabilities`); a decorator imports it from `@ember/-internals/routing/route-managers/registry`.
-> 2. The router asserts the bucket is a `ClassicRouteBucket` (`query-params.js`, and `substates.js` and
->    `triggerErrorEvent` test it), so a decorator must hand back the classic bucket unwrapped and cannot keep its own
->    per-route state on it.
-> 3. `ClassicRouteManager#createRoute` records itself on the route (`associateRouteManagement`), and `Route#refresh`
->    and the query-param actions dispatch through that record, bypassing the decorator.
-> 4. The classic methods read private fields, so they need the classic instance as receiver; an ES `Proxy` does not
->    work.
-> 5. A route with no template gets an implicit `<@outlet />` from `getInvokable`; telling it from a real template
->    takes a `template:` lookup.
+> The amendment says `classicInterop` "is not intended to be implemented by any other future Route Manager". But a manager that decorates classic routes (to observe or extend them without changing their behavior) has to: it forwards every classic method to `ClassicRouteManager`, so it ends up implementing the whole classic surface. We expect this to be the common shape for addons: per-route performance marks, a dev-tools panel listing what each level renders, an auth wrapper that swaps the invokable, transitions. Ours records, per level, the invokable, context, controller and owner for a native-style stack navigator (ionic-ember).
 >
-> Would the amendment consider: exporting `getRouteManager`; passing the outer manager to `createRoute` so it is the
-> one recorded on the route; classic code finding its bucket through the route's management record instead of
-> `instanceof`; and an optional `hasTemplate(bucket)`? Details and the decorator we built:
-> https://github.com/betocantu93/ionic-ember/blob/main/docs/rfcs/03-route-manager-feedback.md
+> `getRouteWrapper` already helps here: the wrapper gets `@Component`, `@context`, `@bucket` and `@outlet`, and we use it. What still gets in the way, all through private imports today:
+>
+> 1. **`getRouteManager` is not public.** `@ember/routing` exports `setRouteManager` and `routeCapabilities`, but a decorator also needs the manager it wraps, so it imports `getRouteManager` from `@ember/-internals/routing/route-managers/registry`.
+> 2. **The bucket has to stay the classic one.** `query-params.js` asserts `bucket instanceof ClassicRouteBucket`, and `substates.js` and `triggerErrorEvent` test it. So a decorator cannot give the router its own bucket (with its own per-route state); it hands back the classic bucket and keeps its state in a side `WeakMap`.
+> 3. **The classic manager records itself on the route.** `ClassicRouteManager#createRoute` calls `associateRouteManagement(route, this, bucket)`, and `Route#refresh`, `queryParamsDidChange` and `finalizeQueryParamChange` dispatch through that record, so they skip the decorator.
+> 4. **It needs the classic instance as receiver.** `createRoute` reads `#owner`, so forwarding through an ES `Proxy` fails; each method has to be forwarded by hand.
+> 5. **No way to tell an implicit outlet from a template.** A route without a template gets an `<@outlet />` invokable from `getInvokable` (`OutletTemplate`); telling them apart takes a `template:` lookup.
+>
+> Would the amendment consider these?
+>
+> - Export `getRouteManager` from `@ember/routing`, or state that wrapping is done another way.
+> - Let classic code find the route's bucket through the management record instead of `instanceof ClassicRouteBucket`, so a wrapper can own its bucket.
+> - Pass the outer manager to `createRoute` (or record the manager the router called) so `associateRouteManagement` points at the decorator.
+> - Say whether decorating the classic manager is a supported pattern, and if so, that a decorator may implement `classicInterop` by forwarding.
+>
+> Item 5 is minor; an optional `hasTemplate(bucket)` would do.
+>
+> Our decorator and the details: https://github.com/betocantu93/ionic-ember/blob/main/docs/rfcs/03-route-manager-feedback.md
 
 ## 3. emberjs/rfcs#1183
 

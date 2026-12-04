@@ -5,6 +5,8 @@
 
 > Community project, not affiliated with or endorsed by Ionic. Status: pre-release (0.0.0), not published to npm.
 
+**Docs and live demo: <https://betocantu93.github.io/ionic-ember/>** (built from [`site/`](site) and [`demo/`](demo)).
+
 | Package | What it is | React / Vue counterpart |
 | --- | --- | --- |
 | [`ionic-ember`](packages/ionic-ember) | 72 components, overlays (inline and `use*`), `IonNav`, tabs, lifecycle, `setupIonicEmber`, standalone mode | `@ionic/react`, `@ionic/vue` |
@@ -131,12 +133,31 @@ pnpm --filter standalone-harness test
 pnpm --filter e2e test
 ```
 
+Docs site and demo app (the demo is an Ember app on the hash location; the site embeds it in a phone frame):
+
+```bash
+pnpm build && pnpm --filter site build
+```
+
+```bash
+cd demo && pnpm start
+```
+
+```bash
+cd site && pnpm demo && pnpm dev
+```
+
+```bash
+pnpm --filter demo test
+```
+
 `pnpm generate` regenerates the component wrappers from `@ionic/docs` (`scripts/generate-proxies.mjs`). The router
 package builds after `ionic-ember` (it imports its declarations).
 
 Test suites: QUnit rendering and unit tests (`packages/ionic-ember/tests`), QUnit acceptance tests on Ember's `none`
 location (`packages/ionic-ember-router/tests`), Playwright against the router demo app with real history, iOS
-animations and swipe gestures (`e2e/`), and Playwright against the standalone page (`standalone-harness/`).
+animations and swipe gestures (`e2e/`), Playwright against the standalone page (`standalone-harness/`), and smoke
+tests of the docs demo on a phone and a desktop viewport (`demo/tests`).
 
 ## License
 

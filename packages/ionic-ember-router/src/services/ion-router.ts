@@ -316,6 +316,7 @@ export default class IonRouterService extends Service implements IonRouterApi {
         service.#run(planResetTab(service.state, tab, originalHref)),
       resolveHref: (target) => service.#hrefFor(target),
       resolveRelative: (to, from) => service.#resolveRelative(to, from),
+      formatHref: (url) => service.#formatHref(url),
       registerIonPage: (page) => service.registerIonPage(page),
       isInOutlet: (page) => markerFor(page) !== undefined,
       router: service,
@@ -344,6 +345,18 @@ export default class IonRouterService extends Service implements IonRouterApi {
       pathnames.map((p) => this.#toAppUrl(p)),
       this.routeInfo.pathname,
     );
+  }
+
+  /** App URL → what the browser shows: Ember's location adds the `rootURL`, or `#` on the hash location. */
+  #formatHref(url: string): string {
+    const location = this.emberRouter.location as unknown;
+    if (
+      location &&
+      typeof location === 'object' &&
+      typeof (location as { formatURL?: unknown }).formatURL === 'function'
+    )
+      return (location as { formatURL(url: string): string }).formatURL(url);
+    return url;
   }
 
   #toAppUrl(url: string): string {

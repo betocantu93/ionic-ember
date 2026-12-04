@@ -1,0 +1,347 @@
+.demo-section {
+  padding: 0 16px;
+}
+
+.demo-section > h2 {
+  margin: 24px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ion-color-medium);
+}
+
+.demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.demo-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  color: var(--ion-color-medium);
+}
+
+/* iOS settings look: inset lists on a grouped background. */
+ion-content.grouped {
+  --background: var(--ion-background-color-step-50, #f2f2f7);
+}
+
+.ripple-box {
+  position: relative;
+  overflow: hidden;
+  padding: 24px;
+  border-radius: 12px;
+  background: var(--ion-background-color-step-100, #e6e6e6);
+  text-align: center;
+  user-select: none;
+}
+
+.fab-box {
+  position: relative;
+  height: 200px;
+  border-radius: 12px;
+  background: var(--ion-background-color-step-50, #f2f2f7);
+}
+
+/* Overlays tab */
+.overlays-intro p {
+  margin: 4px 4px 12px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.overlay-log-last {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 16px;
+  min-height: 44px;
+  justify-content: center;
+  font-size: 14px;
+  overflow: hidden;
+}
+
+.overlay-log-last .demo-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.color-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ion-color-base);
+}
+
+.popover-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 96px;
+  margin: 10px 0 4px;
+  border: 1px dashed var(--ion-color-medium);
+  border-radius: 10px;
+  color: var(--ion-color-medium);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Layout, progress, scrolling, toolbars, menu and nav demos. */
+.demo-note {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.demo-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.demo-grid ion-col {
+  padding: 10px 4px;
+  border: 1px solid var(--ion-background-color, #fff);
+  border-radius: 6px;
+  background: rgba(var(--ion-color-primary-rgb, 0, 84, 233), 0.2);
+  font-size: 13px;
+  text-align: center;
+}
+
+.demo-grid ion-col:nth-child(even) {
+  background: rgba(var(--ion-color-tertiary-rgb, 99, 73, 255), 0.24);
+}
+
+.demo-grid .demo-tall {
+  padding: 24px 0;
+}
+
+.demo-img {
+  max-width: 320px;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.demo-img img {
+  display: block;
+  width: 100%;
+}
+
+.demo-icons ion-icon {
+  font-size: 28px;
+}
+
+.demo-spinners {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 16px 8px;
+  margin-bottom: 16px;
+}
+
+.demo-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.demo-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+  font-weight: 600;
+}
+
+.demo-scroll-box-wrap {
+  position: relative;
+  height: 180px;
+  margin: 0 16px 8px;
+  overflow: hidden;
+  border: 1px solid var(--ion-color-step-150, #d7d8da);
+  border-radius: 12px;
+}
+
+.demo-scroll-stripes p {
+  margin: 0;
+  padding: 10px 16px;
+}
+
+.demo-scroll-stripes p:nth-child(odd) {
+  background: var(--ion-background-color-step-50, #f2f2f7);
+}
+
+.demo-screen {
+  position: relative;
+  height: 300px;
+  overflow: hidden;
+  border: 1px solid var(--ion-color-step-150, #d7d8da);
+  border-radius: 12px;
+}
+
+.demo-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ion-color-base);
+}
+
+/* A menu covers its positioned parent: the frame is a small app screen, full width so its edges are the screen's. */
+.demo-menu-frame {
+  position: relative;
+  height: 420px;
+  overflow: hidden;
+  border-top: 1px solid var(--ion-color-step-150, #d7d8da);
+  border-bottom: 1px solid var(--ion-color-step-150, #d7d8da);
+}
+
+.demo-menu-frame--short {
+  height: 320px;
+}
+
+.demo-menu-actions {
+  margin-top: 16px;
+}
+
+.demo-log-entry {
+  --min-height: 28px;
+}
+
+/* Text inputs, selection, date, lists and cards demos. */
+.demo-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.demo-note {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+
+.demo-pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.segment-view-box {
+  margin-top: 8px;
+  border-radius: 12px;
+  background: var(--ion-background-color-step-50, #f2f2f7);
+}
+
+.segment-view-box ion-segment-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  padding: 16px;
+  text-align: center;
+}
+
+.demo-datetime {
+  margin: 0 auto;
+  border-radius: 12px;
+}
+
+/* Inset lists sit on the grouped background, as in iOS settings. */
+.demo-grouped {
+  padding: 1px 0;
+  background: var(--ion-background-color-step-50, #f2f2f7);
+}
+
+.message-time {
+  align-self: flex-start;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+ion-label h2.unread {
+  font-weight: 700;
+}
+
+ion-label h2.unread::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 0 6px 1px 0;
+  border-radius: 50%;
+  background: var(--ion-color-primary);
+}
+
+.demo-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  align-items: start;
+}
+
+.card-cover {
+  display: block;
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+}
+
+.card-actions {
+  display: flex;
+  padding: 0 8px 8px;
+}
+
+.thumb-large {
+  --size: 96px;
+  --border-radius: 12px;
+}
+
+/* A badge on a tab-like icon. */
+.demo-tabs {
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 0;
+  border-radius: 12px;
+  background: var(--ion-background-color-step-50, #f2f2f7);
+}
+
+.demo-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 64px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: var(--ion-color-step-600, var(--ion-text-color-step-400, #666));
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.demo-tab ion-icon {
+  font-size: 26px;
+}
+
+.demo-tab ion-badge {
+  position: absolute;
+  top: 0;
+  left: calc(50% + 6px);
+  min-width: 18px;
+  font-size: 11px;
+}
+
+.demo-tab ion-badge.dot {
+  top: 4px;
+  left: calc(50% + 8px);
+  width: 10px;
+  min-width: 10px;
+  height: 10px;
+  padding: 0;
+  border-radius: 50%;
+}

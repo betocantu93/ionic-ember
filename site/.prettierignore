@@ -1,0 +1,4 @@
+public/
+.vitepress/cache/
+.vitepress/dist/
+*.md

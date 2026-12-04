@@ -80,8 +80,14 @@ export default class RoutingComponent<
     return undefined;
   }
 
+  /** `@href` as given; a router target as the browser's URL for it (navigation itself uses the app URL). */
   get href(): string | undefined {
-    return (this.args as HrefArgs).href ?? this.navTarget;
+    const a = this.args as HrefArgs;
+    if (a.href !== undefined) return a.href;
+    const target = this.navTarget;
+    if (target === undefined) return undefined;
+    const format = getNavContext(this).formatHref;
+    return format ? format(target) : target;
   }
 
   @action

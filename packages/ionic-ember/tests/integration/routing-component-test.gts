@@ -7,6 +7,8 @@ import { on } from '@ember/modifier';
 import { getOwner } from '@ember/owner';
 import IonButton from '#src/components/routing/ion-button.gts';
 import IonItem from '#src/components/routing/ion-item.gts';
+import IonBreadcrumb from '#src/components/routing/ion-breadcrumb.gts';
+import { IonBreadcrumbs } from '#src/index.ts';
 import {
   defaultNavContext,
   setNavContext,
@@ -323,5 +325,100 @@ module('Integration | routing components | routerLink', function (hooks) {
     await click(el);
     assert.strictEqual(calls.length, 0);
     assert.strictEqual(el.href, undefined);
+  });
+});
+
+module(
+  'routing-component | IonBreadcrumb collapsed indicator',
+  function (hooks) {
+    setupRenderingTest(hooks);
+
+    test('a click on the collapsed indicator expands the trail without following the hidden link', async function (this: RenderingTestContext, assert) {
+      const calls: unknown[][] = [];
+      setNavContext(getOwner(this)!, fakeNav(calls));
+      const expanded: string[] = [];
+      const onCollapsedClick = () => expanded.push('collapsed');
+
+      await render(
+        <template>
+          <IonBreadcrumbs
+            @maxItems={{3}}
+            @onIonCollapsedClick={{onCollapsedClick}}
+          >
+            <IonBreadcrumb @routerLink="/a">A</IonBreadcrumb>
+            <IonBreadcrumb @routerLink="/b">B</IonBreadcrumb>
+            <IonBreadcrumb @routerLink="/c">C</IonBreadcrumb>
+            <IonBreadcrumb @routerLink="/d">D</IonBreadcrumb>
+            <IonBreadcrumb>E</IonBreadcrumb>
+          </IonBreadcrumbs>
+        </template>,
+      );
+      const crumbs = Array.from(
+        this.element.querySelectorAll<HTMLIonBreadcrumbElement>(
+          'ion-breadcrumb',
+        ),
+      );
+      for (const el of crumbs) await hydrated(el);
+      await ionReady(this.element.querySelector('ion-breadcrumbs')!);
+
+      const indicator = crumbs
+        .map((el) =>
+          el.shadowRoot?.querySelector<HTMLElement>(
+            '[part="collapsed-indicator"]',
+          ),
+        )
+        .find(Boolean);
+      assert.ok(indicator, 'one breadcrumb shows the collapsed indicator');
+      indicator!.click();
+      await rerender();
+
+      assert.deepEqual(calls, [], 'no navigation');
+      assert.deepEqual(expanded, ['collapsed'], 'ionCollapsedClick fired');
+
+      await click(crumbs[3]!);
+      assert.deepEqual(
+        calls.map((c) => c[0]),
+        ['/d'],
+        'a click on a breadcrumb itself still navigates',
+      );
+    });
+  },
+);
+
+module('routing-component | href shown by the browser', function (hooks) {
+  setupRenderingTest(hooks);
+
+  test('the href is formatted by the router (rootURL, hash) while navigation uses the app URL', async function (this: RenderingTestContext, assert) {
+    const calls: unknown[][] = [];
+    setNavContext(getOwner(this)!, {
+      ...fakeNav(calls),
+      formatHref: (url: string) => `#${url}`,
+    });
+
+    await render(
+      <template>
+        <IonItem id="link" @routerLink="/items/2">Item</IonItem>
+        <IonItem id="route" @route="item" @model="3">Route</IonItem>
+        <IonItem id="plain" @href="https://example.com/x">Plain</IonItem>
+      </template>,
+    );
+    await rerender();
+
+    const href = (id: string) =>
+      this.element.querySelector<HTMLIonItemElement>(`#${id}`)!.href;
+    assert.strictEqual(href('link'), '#/items/2');
+    assert.strictEqual(href('route'), '#/resolved/item/3');
+    assert.strictEqual(
+      href('plain'),
+      'https://example.com/x',
+      '@href is never formatted',
+    );
+
+    await click('#link');
+    assert.deepEqual(
+      calls.map((c) => c[0]),
+      ['/items/2'],
+      'navigation gets the app URL',
+    );
   });
 });

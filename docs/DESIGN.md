@@ -450,7 +450,9 @@ interface HrefArgs {
 
 Behavior (from `IONIC/packages/react/src/components/createRoutingComponent.tsx`):
 
-- `href` = `@href` ?? `@routerLink` ?? (`@route` given → `navContext.resolveHref({route, models, query})`).
+- `href` = `@href` ?? `@routerLink` ?? (`@route` given → `navContext.resolveHref({route, models, query})`). A router
+  target is shown through `navContext.formatHref` (Ember's location `formatURL`: `rootURL`, `#` on the hash
+  location); navigation uses the unformatted app URL.
 - Click handler runs after the caller's `{{on "click"}}` handlers; if `event.defaultPrevented`, or a modifier key is
   down (`metaKey`, `ctrlKey`, `shiftKey`), it does nothing. Otherwise `preventDefault()` and
   `navContext.navigate(href, @routerDirection, undefined, @routerAnimation, @routerOptions)`.

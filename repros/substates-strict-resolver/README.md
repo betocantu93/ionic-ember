@@ -80,9 +80,19 @@ The application route records the router service's events. With substates enable
 The events in the previous section match a stated design: `routeDidChange` is only for final destinations
 ([emberjs/ember.js#19449](https://github.com/emberjs/ember.js/issues/19449)).
 
+## Also: `transition.promise` and the DOM
+
+`tests/transition-promise.spec.js` is not about substates. It backs a comment on
+[emberjs/rfcs#1183](https://github.com/emberjs/rfcs/pull/1183) (`Transition.waitFor`), whose example ends a view
+transition's update callback on `await transition.promise`, as "the new page is in place". It is not: when the
+promise settles, and at `routeDidChange`, the destination's element is not in the DOM yet, with an async model or
+none. It is there by the next animation frame.
+
 ## Versions
 
-Same result, all 8 tests passing (2026-12-04), on:
+
+Same result, all 8 substates tests passing (2026-12-04), on the versions below. The 2 `transition.promise` tests
+pass on 7.4.2 and 7.5.0-beta.4; they were not run on canary.
 
 | ember-source | From |
 | --- | --- |

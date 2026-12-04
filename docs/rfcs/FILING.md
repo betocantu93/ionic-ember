@@ -41,42 +41,61 @@ passes (3.28 to 7.6.0-alpha.3), and #19 rebased on it passes too. #19 got a comm
 ef4. The amendment adds `getRouteWrapper` and a `classicInterop` capability that it says no other manager should
 implement; a manager that wraps the classic one has to. Every claim below checked on 7.5.0-beta.4 and 7.6.0-alpha.3.
 
-> Feedback from building against the implementation (7.5.0-beta.4, checked again on 7.6.0-alpha.3), on one case the amendment could settle: **a manager that wraps the classic one**.
+The question first, a sketch of the decorator, and three blockers each with its ask. The Proxy receiver and the
+implicit-outlet points stay in [03](03-route-manager-feedback.md) in case they ask.
+
+> Question on the amendment: **is wrapping the classic route manager a supported pattern?**
 >
-> The amendment says `classicInterop` "is not intended to be implemented by any other future Route Manager". But a manager that decorates classic routes (to observe or extend them without changing their behavior) has to: it forwards every classic method to `ClassicRouteManager`, so it ends up implementing the whole classic surface. We expect this to be the common shape for addons: per-route performance marks, a dev-tools panel listing what each level renders, an auth wrapper that swaps the invokable, transitions. Ours records, per level, the invokable, context, controller and owner for a native-style stack navigator (ionic-ember).
+> The text says `classicInterop` "is not intended to be implemented by any other future Route Manager". A manager that decorates classic routes has to implement it anyway, by forwarding:
 >
-> `getRouteWrapper` already helps here: the wrapper gets `@Component`, `@context`, `@bucket` and `@outlet`, and we use it. What still gets in the way, all through private imports today:
+>     class ObservingManager {
+>       capabilities = routeCapabilities('1.0', { classicInterop: true });
+>       classic = getRouteManager(Route)(owner); // private today
 >
-> 1. **`getRouteManager` is not public.** `@ember/routing` exports `setRouteManager` and `routeCapabilities`, but a decorator also needs the manager it wraps, so it imports `getRouteManager` from `@ember/-internals/routing/route-managers/registry`.
-> 2. **The bucket has to stay the classic one.** `query-params.js` asserts `bucket instanceof ClassicRouteBucket`, and `substates.js` and `triggerErrorEvent` test it. So a decorator cannot give the router its own bucket (with its own per-route state); it hands back the classic bucket and keeps its state in a side `WeakMap`.
-> 3. **The classic manager records itself on the route.** `ClassicRouteManager#createRoute` calls `associateRouteManagement(route, this, bucket)`, and `Route#refresh`, `queryParamsDidChange` and `finalizeQueryParamChange` dispatch through that record, so they skip the decorator.
-> 4. **It needs the classic instance as receiver.** `createRoute` reads `#owner`, so forwarding through an ES `Proxy` fails; each method has to be forwarded by hand.
-> 5. **No way to tell an implicit outlet from a template.** A route without a template gets an `<@outlet />` invokable from `getInvokable` (`OutletTemplate`); telling them apart takes a `template:` lookup.
+>       createRoute(factory, args) {
+>         const bucket = this.classic.createRoute(factory, args);
+>         // record what this level renders...
+>         return bucket; // has to be the classic bucket, unchanged
+>       }
+>       willEnter(bucket, state) {
+>         return this.classic.willEnter(bucket, state);
+>       }
+>       // ...and every other classic method
+>     }
 >
-> Would the amendment consider these?
+> We built one (it records what each route level renders, for a native-style stack navigator), and we expect addons to want the same shape for performance marks, dev tools or auth wrappers. On 7.6.0-alpha.3, three things get in the way:
 >
-> - Export `getRouteManager` from `@ember/routing`, or state that wrapping is done another way.
-> - Let classic code find the route's bucket through the management record instead of `instanceof ClassicRouteBucket`, so a wrapper can own its bucket.
-> - Pass the outer manager to `createRoute` (or record the manager the router called) so `associateRouteManagement` points at the decorator.
-> - Say whether decorating the classic manager is a supported pattern, and if so, that a decorator may implement `classicInterop` by forwarding.
+> 1. **`getRouteManager` is private.** A decorator imports it from `@ember/-internals/routing/route-managers/registry`. Ask: export it from `@ember/routing`, next to `setRouteManager`.
+> 2. **The bucket can't be the decorator's own.** `query-params.js` asserts `bucket instanceof ClassicRouteBucket`, and `substates.js` and `triggerErrorEvent` check it too. Ask: find the classic bucket through the route's management record instead of `instanceof`.
+> 3. **Some calls skip the decorator.** `ClassicRouteManager#createRoute` calls `associateRouteManagement(route, this, bucket)`, so `Route#refresh` and the query-param hooks dispatch to the classic manager directly. Ask: record the manager the router called, not the classic one.
 >
-> Item 5 is minor; an optional `hasTemplate(bucket)` would do.
+> If decorating is not meant to be supported, saying so in the amendment would help too.
 >
-> Our decorator and the details: https://github.com/betocantu93/ionic-ember/blob/main/docs/rfcs/03-route-manager-feedback.md
+> Details of what we built: https://github.com/betocantu93/ionic-ember/blob/main/docs/rfcs/03-route-manager-feedback.md
 
 ## 3. emberjs/rfcs#1183
 
 <https://github.com/emberjs/rfcs/pull/1183>. S-Exploring; the RFC meeting wants the use case solved as part of the
-router rework, and the case for shipping `waitFor` now has been made. So: add the other half, briefly.
+router rework (2026-06-29), and the case for shipping `waitFor` now has been made, so this brings data instead of
+arguments. Its example treats `await transition.promise` as "the new page is in place"; the substates repro's
+`tests/transition-promise.spec.js` shows it is not, on 7.4.2 and 7.5.0-beta.4.
 
-> One more use case for the rework, the other half of this one: integrations also need to know when the
-> destination's DOM is in place. A `transition.rendered` promise (resolves after the render that follows
-> `routeDidChange`) covers focus management, scroll restoration and `document.startViewTransition` with a snapshot
-> taken in `routeWillChange`. For integrations that must hold the old view during an animation, an optional,
-> awaited hook after the new level renders and before the old one is released, with an `AbortSignal` for a newer
-> navigation. We hit both building a native-style stack navigator on Ember
-> (https://github.com/betocantu93/ionic-ember/blob/main/docs/rfcs/03-route-manager-feedback.md#2-view-aware-transitions-r6-comment-on-rfc-1183).
-> Where is the router rework being discussed? Happy to bring these there.
+> A data point for the router rework, on this RFC's example: **`transition.promise` resolves before the destination is rendered.**
+>
+> The example ends the view transition's update callback with `await transition.promise`, as the signal that the new page is in place. Measured on 7.4.2 and 7.5.0-beta.4, for a route with an async model and for one with none: when `transition.promise` settles, and also at `routeDidChange`, the destination's element is not in the DOM yet. It is there by the next animation frame.
+>
+> Repro (Playwright, two tests): https://github.com/betocantu93/ionic-ember/blob/main/repros/substates-strict-resolver/tests/transition-promise.spec.js
+>
+> So whatever the rework settles on for pausing before the change, integrations also need the other half: a signal that the destination's DOM is in place. For example:
+>
+>     interface Transition {
+>       /** Resolves after the render that follows routeDidChange. */
+>       readonly rendered: Promise<void>;
+>     }
+>
+> That would cover the update callback here, plus focus management and scroll restoration after navigation. We hit both halves building a native-style stack navigator on Ember (ionic-ember), where the old page stays rendered while the new one animates in.
+>
+> Where is the router rework being discussed? Happy to bring this there.
 
 ## 4. emberjs/rfcs#1200
 

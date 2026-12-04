@@ -318,13 +318,13 @@ Target: `packages/ionic-ember/tests/integration/ion-nav-test.gts` · default tie
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should render the root page | Q | port |  |
-| 2 | should have a ref defined | Q | port |  |
-| 3 | should push a page | Q | port |  |
-| 4 | should pop a page | Q | port |  |
-| 5 | should pass params to the page | Q | port |  |
-| 6 | should pass componentProps to sub pages | Q | port |  |
-| 7 | should unmount pages when popping to root | Q | port |  |
+| 1 | should render the root page | Q | done |  |
+| 2 | should have a ref defined | Q | done |  |
+| 3 | should push a page | Q | done |  |
+| 4 | should pop a page | Q | done |  |
+| 5 | should pass params to the page | Q | done |  |
+| 6 | should pass componentProps to sub pages | Q | done |  |
+| 7 | should unmount pages when popping to root | Q | done |  |
 
 ### `react/test/base/tests/e2e/specs/navigation/IonNavModal.cy.ts`
 
@@ -332,9 +332,9 @@ Target: `packages/ionic-ember/tests/integration/ion-nav-modal-test.gts` · defau
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should fire click handlers inside a modal that lives in IonNav | Q | port |  |
-| 2 | should fire input change handlers inside a modal that lives in IonNav | Q | port |  |
-| 3 | should dismiss the modal via a click handler inside it | Q | port |  |
+| 1 | should fire click handlers inside a modal that lives in IonNav | Q | done |  |
+| 2 | should fire input change handlers inside a modal that lives in IonNav | Q | done |  |
+| 3 | should dismiss the modal via a click handler inside it | Q | done |  |
 
 ### `react/test/base/tests/e2e/specs/overlay-hooks/useIonModal.cy.ts`
 
@@ -342,12 +342,12 @@ Target: `packages/ionic-ember/tests/integration/overlays/use-ion-modal-test.gts`
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | display modal using component param | Q | port |  |
+| 1 | display modal using component param | Q | done |  |
 | 2 | display modal using element param | — | n/a | No element values in Glimmer; covered by "component param" with args. |
-| 3 | display modal and call dismiss to close it | Q | port |  |
-| 4 | display modal and dismiss with data and role | Q | port |  |
+| 3 | display modal and call dismiss to close it | Q | done |  |
+| 4 | display modal and dismiss with data and role | Q | done |  |
 | 5 | display modal with context | Q | adapt | Skipped in React. Ember: content component injects a service from the caller's owner.; skipped upstream |
-| 6 | should render nested modal when modals are added and removed at the same time | Q | port |  |
+| 6 | should render nested modal when modals are added and removed at the same time | Q | done |  |
 
 ### `react/test/base/tests/e2e/specs/overlay-hooks/useIonPopover.cy.ts`
 
@@ -355,9 +355,9 @@ Target: `packages/ionic-ember/tests/integration/overlays/use-ion-popover-test.gt
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | display popover using component param | Q | port |  |
+| 1 | display popover using component param | Q | done |  |
 | 2 | display popover using element param | — | n/a | No element values in Glimmer. |
-| 3 | display popover and call dismiss to close it | Q | port |  |
+| 3 | display popover and call dismiss to close it | Q | done |  |
 
 ### `react/test/base/tests/e2e/specs/overlay-hooks/useIonAlert.cy.ts`
 
@@ -365,9 +365,9 @@ Target: `packages/ionic-ember/tests/integration/overlays/use-ion-alert-test.gts`
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | display alert using options | Q | port |  |
-| 2 | display alert using params | Q | port |  |
-| 3 | display alert and call dismiss to close it | Q | port |  |
+| 1 | display alert using options | Q | done |  |
+| 2 | display alert using params | Q | done |  |
+| 3 | display alert and call dismiss to close it | Q | done |  |
 
 ### `react/test/base/tests/e2e/specs/overlay-hooks/useIonToast.cy.ts`
 
@@ -375,9 +375,9 @@ Target: `packages/ionic-ember/tests/integration/overlays/use-ion-toast-test.gts`
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | display toast using options | Q | port |  |
-| 2 | display toast using params | Q | port |  |
-| 3 | display toast and call dismiss to close it | Q | port |  |
+| 1 | display toast using options | Q | done |  |
+| 2 | display toast using params | Q | done |  |
+| 3 | display toast and call dismiss to close it | Q | done |  |
 
 ### `react/test/base/tests/e2e/specs/overlay-hooks/useIonActionSheet.cy.ts`
 
@@ -385,9 +385,9 @@ Target: `packages/ionic-ember/tests/integration/overlays/use-ion-action-sheet-te
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | display action sheet using options | Q | port |  |
-| 2 | display action sheet using params | Q | port |  |
-| 3 | display action and call dismiss to close it | Q | port |  |
+| 1 | display action sheet using options | Q | done |  |
+| 2 | display action sheet using params | Q | done |  |
+| 3 | display action and call dismiss to close it | Q | done |  |
 
 ### `react/test/base/tests/e2e/specs/overlay-hooks/useIonLoading.cy.ts`
 
@@ -395,9 +395,9 @@ Target: `packages/ionic-ember/tests/integration/overlays/use-ion-loading-test.gt
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | display loading using options | Q | port |  |
-| 2 | display loading using params | Q | port |  |
-| 3 | display loading and call dismiss to close it | Q | port |  |
+| 1 | display loading using options | Q | done |  |
+| 2 | display loading using params | Q | done |  |
+| 3 | display loading and call dismiss to close it | Q | done |  |
 
 ### `react/test/base/tests/e2e/specs/tabs/tabs.cy.ts`
 
@@ -409,12 +409,12 @@ Target: `packages/ionic-ember/tests/integration/ion-tabs-test.gts` · default ti
 | 2 | Similar Route Prefixes › should select the correct tab when navigating via tab buttons | A | done | routed: lives in packages/ionic-ember-router/tests/acceptance/tabs-basic-test.gts |
 | 3 | Similar Route Prefixes › should select the correct tab when directly navigating to home3 | A | done | routed: lives in packages/ionic-ember-router/tests/acceptance/tabs-basic-test.gts |
 | 4 | Similar Route Prefixes › With IonRouterOutlet › should handle onClick handlers on IonTabButton | A | done | routed: lives in packages/ionic-ember-router/tests/acceptance/tabs-basic-test.gts |
-| 5 | Similar Route Prefixes › Without IonRouterOutlet › should show correct tab when clicking the tab button | Q | port | skipped upstream |
-| 6 | Similar Route Prefixes › Without IonRouterOutlet › should not change the URL when clicking the tab button | Q | port |  |
-| 7 | Similar Route Prefixes › Without IonRouterOutlet › should fire tab change events once on tab click | Q | port |  |
-| 8 | Similar Route Prefixes › Without IonRouterOutlet › should select a tab with selectTab from IonTabsContext | Q | port |  |
-| 9 | Similar Route Prefixes › Without IonRouterOutlet › should return false from selectTab for a tab that does not exist | Q | port |  |
-| 10 | Similar Route Prefixes › Without IonRouterOutlet › should update activeTab on IonTabsContext when the selected tab changes | Q | port |  |
+| 5 | Similar Route Prefixes › Without IonRouterOutlet › should show correct tab when clicking the tab button | Q | done | skipped upstream; passes here |
+| 6 | Similar Route Prefixes › Without IonRouterOutlet › should not change the URL when clicking the tab button | Q | done |  |
+| 7 | Similar Route Prefixes › Without IonRouterOutlet › should fire tab change events once on tab click | Q | done |  |
+| 8 | Similar Route Prefixes › Without IonRouterOutlet › should select a tab with selectTab from IonTabsContext | Q | done |  |
+| 9 | Similar Route Prefixes › Without IonRouterOutlet › should return false from selectTab for a tab that does not exist | Q | done |  |
+| 10 | Similar Route Prefixes › Without IonRouterOutlet › should update activeTab on IonTabsContext when the selected tab changes | Q | done |  |
 | 11 | Similar Route Prefixes › Function Children Without IonRouterOutlet › should render the tabs returned by the function | Q | adapt | Function children → block form `<IonTabs as |tabs|>`. |
 
 ### `react/test/base/tests/e2e/specs/overlay-components/IonModalSheetChildRoute.cy.ts`
@@ -433,8 +433,8 @@ Target: `packages/ionic-ember/tests/integration/overlays/ion-action-sheet-test.g
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | display action sheet | Q | port |  |
-| 2 | display action and call dismiss to close it | Q | port |  |
+| 1 | display action sheet | Q | done |  |
+| 2 | display action and call dismiss to close it | Q | adapt | Upstream reads `onDidDismiss count: 0` while the sheet animates out; with animations off the test waits for `didDismiss` and asserts the settled counts (willPresent 1, didDismiss 1). |
 
 ### `react/test/base/tests/e2e/specs/overlay-components/IonModalFocusTrap.cy.ts`
 
@@ -442,8 +442,8 @@ Target: `packages/ionic-ember/tests/integration/overlays/ion-modal-focus-trap-te
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should allow interacting with background when focusTrap=false | Q | port |  |
-| 2 | should prevent interacting with background when focusTrap=true | Q | port |  |
+| 1 | should allow interacting with background when focusTrap=false | Q | done |  |
+| 2 | should prevent interacting with background when focusTrap=true | Q | done |  |
 
 ### `react/test/base/tests/e2e/specs/overlay-components/IonModal.cy.ts`
 
@@ -451,13 +451,13 @@ Target: `packages/ionic-ember/tests/integration/overlays/ion-modal-test.gts` · 
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | display modal | Q | port |  |
-| 2 | display modal and call dismiss to close it | Q | port |  |
+| 1 | display modal | Q | done |  |
+| 2 | display modal and call dismiss to close it | Q | done |  |
 | 3 | display modal with context | Q | adapt | React context → service from the owner is reachable in block content. |
-| 4 | IonModal: conditional rendering › should push a new IonCard when dismissed | Q | port |  |
-| 5 | IonModal: conditional rendering › should be conditionally rendered | Q | port |  |
-| 6 | IonModal: conditional rendering › should display an inline modal within a modal | Q | port |  |
-| 7 | IonModal: multiple children › should render a root .ion-page when passed multiple children | Q | port |  |
+| 4 | IonModal: conditional rendering › should push a new IonCard when dismissed | Q | done |  |
+| 5 | IonModal: conditional rendering › should be conditionally rendered | Q | done |  |
+| 6 | IonModal: conditional rendering › should display an inline modal within a modal | Q | done |  |
+| 7 | IonModal: multiple children › should render a root .ion-page when passed multiple children | Q | done |  |
 
 ### `react/test/base/tests/e2e/specs/overlay-components/IonAlert.cy.ts`
 
@@ -465,8 +465,8 @@ Target: `packages/ionic-ember/tests/integration/overlays/ion-alert-test.gts` · 
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | display alert | Q | port |  |
-| 2 | display alert and call dismiss to close it | Q | port |  |
+| 1 | display alert | Q | done |  |
+| 2 | display alert and call dismiss to close it | Q | done |  |
 
 ### `react/test/base/tests/e2e/specs/overlay-components/IonLoading.cy.ts`
 
@@ -474,8 +474,8 @@ Target: `packages/ionic-ember/tests/integration/overlays/ion-loading-test.gts` �
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | display loading | Q | port |  |
-| 2 | display loading and call dismiss to close it | Q | port |  |
+| 1 | display loading | Q | done |  |
+| 2 | display loading and call dismiss to close it | Q | done |  |
 
 ### `react/test/base/tests/e2e/specs/overlay-components/IonModalTeleport.cy.ts`
 
@@ -483,8 +483,8 @@ Target: `packages/ionic-ember/tests/integration/overlays/ion-modal-teleport-test
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | should render and remain interactive when appended into a page container | Q | port |  |
-| 2 | should allow background interaction when showBackdrop=false | Q | port |  |
+| 1 | should render and remain interactive when appended into a page container | Q | done |  |
+| 2 | should allow background interaction when showBackdrop=false | Q | done |  |
 
 ### `react/test/base/tests/e2e/specs/overlay-components/KeepContentsMounted.cy.ts`
 
@@ -492,13 +492,13 @@ Target: `packages/ionic-ember/tests/integration/overlays/keep-contents-mounted-t
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | modal › should not mount component if false | Q | port |  |
-| 2 | modal › should mount component if true | Q | port |  |
-| 3 | modal › should keep component mounted after dismissing if true | Q | port |  |
-| 4 | modal › should display contents consistently on re-open | Q | port |  |
-| 5 | popover › should not mount component if false | Q | port |  |
-| 6 | popover › should mount component if true | Q | port |  |
-| 7 | popover › should keep component mounted after dismissing if true | Q | port |  |
+| 1 | modal › should not mount component if false | Q | done |  |
+| 2 | modal › should mount component if true | Q | done |  |
+| 3 | modal › should keep component mounted after dismissing if true | Q | done |  |
+| 4 | modal › should display contents consistently on re-open | Q | done |  |
+| 5 | popover › should not mount component if false | Q | done |  |
+| 6 | popover › should mount component if true | Q | done |  |
+| 7 | popover › should keep component mounted after dismissing if true | Q | done |  |
 
 ### `react/test/base/tests/e2e/specs/overlay-components/IonPopover.cy.ts`
 
@@ -506,10 +506,10 @@ Target: `packages/ionic-ember/tests/integration/overlays/ion-popover-test.gts` �
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | display popover | Q | port |  |
-| 2 | display popover and call dismiss to close it | Q | port |  |
-| 3 | display popover and remove containing element | Q | port |  |
-| 4 | IonPopover: nested › display nested popover | Q | port |  |
+| 1 | display popover | Q | done |  |
+| 2 | display popover and call dismiss to close it | Q | done |  |
+| 3 | display popover and remove containing element | Q | done |  |
+| 4 | IonPopover: nested › display nested popover | Q | done |  |
 
 ### `react/test/base/tests/e2e/specs/overlay-components/IonToast.cy.ts`
 
@@ -517,8 +517,8 @@ Target: `packages/ionic-ember/tests/integration/overlays/ion-toast-test.gts` · 
 
 | # | Source test | Tier | Status | Note |
 | --- | --- | --- | --- | --- |
-| 1 | display toast | Q | port |  |
-| 2 | display toast and call dismiss to close it | Q | port |  |
+| 1 | display toast | Q | done |  |
+| 2 | display toast and call dismiss to close it | Q | done |  |
 
 ### `react-router/test/base/src/App.test.tsx`
 

@@ -139,19 +139,26 @@ gets the `dynamicScope` capability, like the outlet provider. In 7.6.0-alpha.3,
 calling `dynamicScope.set('outletState', definition.scopeOutletRef)` in `create`, and `{{outlet}}` in a component
 asserting under a non-classic level. So the ask is one more `set` in that `create`.
 
-> I read the whole thread. This is a use case for after it lands, not a change request: **the router as one of the first providers.**
+> A use case for after this lands, not a change request for this RFC: **the router providing a context per route level.** I read the whole thread first.
 >
-> A component often needs to know which route level it is rendered in: a back button that needs its level's parent, breadcrumbs, a per-level error boundary, the level's params without prop drilling. Since 7.5 route templates get `@outlet`, and `{{outlet}}` inside a component asserts under a non-classic level, so there is no public way to find the level from further down. Building a native-style stack navigator on Ember (ionic-ember), we fall back to walking the DOM, which breaks once content renders elsewhere. A context follows the render tree instead, `{{#in-element}}` included.
+> **The problem.** At `/products/5/reviews`, a back button rendered inside the `products.show` page needs to know which route level it belongs to. Today it can't find out:
 >
-> With the implementation in emberjs/ember.js#21789 it looks almost free: `Provide` there uses the same `dynamicScope` capability as the outlet provider, and in 7.6.0-alpha.3 each outlet level's provider (`OutletArgProvider`) already calls `dynamicScope.set('outletState', ...)` in its `create`. Setting a context there too would give:
+> - `router.currentRoute` is the deepest active route, the same for every component. It doesn't say which level a component is rendered in.
+> - The route template could pass its level down by hand, but that means prop drilling through every component in between.
+>
+> It gets worse when several pages are rendered at once. In a native-style stack navigator (we're building one: ionic-ember), the previous page stays mounted under the current one, a leaving page is still on screen while it animates out, and each tab keeps its own stack. `currentRoute` is wrong for all of them. Today we walk the DOM instead, which breaks once content renders elsewhere, like a modal.
+>
+> **The idea.** Each outlet provides a context with its own level's route info:
 >
 > ```gts
-> import { RouteLevel } from '@ember/routing'; // a Context<RouteInfo> the router provides around each level
+> import { RouteLevel } from '@ember/routing'; // a Context<RouteInfo>
 >
 > <template>{{RouteLevel.value.name}} {{RouteLevel.value.params.id}}</template>
 > ```
 >
-> Does that fit the design? If so, would it be a small RFC on top of this one, or part of the router rework?
+> **Why it looks cheap.** In emberjs/ember.js#21789, `Provide` is built on Glimmer's dynamic scope. Each outlet level already stores its `outletState` there (`OutletArgProvider` in 7.6.0-alpha.3), so the router would set one more value in the same place.
+>
+> **Question:** does that fit the design? If so, should it be a small RFC on top of this one, or part of the router rework?
 
 ## 5. Discord `#dev-rfc`
 

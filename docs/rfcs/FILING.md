@@ -162,14 +162,25 @@ asserting under a non-classic level. So the ask is one more `set` in that `creat
 
 ## 5. Discord `#dev-rfc`
 
-> Draft RFC for feedback before a PR: history-aware navigation. Transitions say how they move through history
-> (push, replace, traverse by N, initial), the router service gets `back`/`forward`/`go`/`canGoBack`, locations get
-> `go(delta)` and entry state, and transitions can carry metadata that survives redirects.
-> https://github.com/betocantu93/ionic-ember/blob/main/docs/rfcs/02-history-aware-navigation.md
+One message, under Discord's 2000 characters. Links in `<>` so Discord does not unfurl them. It asks the router-rework
+question for both drafts, so 7 can follow whatever the answer is.
+
+> Hi! Looking for feedback, and maybe a champion, on a draft RFC before opening a PR: **history-aware navigation**.
 >
-> There is a working prototype (a runtime patch of 7.4/7.5) under a real app's test suites; it found that
-> push-vs-replace has to follow router.js's `_updateURL` rules, and that an aborted back leaves the URL behind. Two
-> questions: is anyone willing to champion it, and should it go to the router rework instead of a standalone RFC?
+> Today a transition doesn't know how it moved through history. The browser's back button looks the same as `transitionTo`, and the router service can't go back. The draft adds:
+> - `transition.navigation`: `{ type, delta, index }`, where type is push, replace, traverse, reload or initial
+> - `router.back()`, `forward()`, `go(n)` and `canGoBack`
+> - `go(delta)` and entry state on `Location`, so it also works with `location: 'none'`
+> - `meta` on a transition that survives redirects (`<LinkTo @meta>` too)
+>
+> What it's for: slide direction for page animations and View Transitions, restoring scroll and focus on back, back buttons that know whether there is a back.
+>
+> Draft: <https://github.com/betocantu93/ionic-ember/blob/main/docs/rfcs/02-history-aware-navigation.md>
+> Prototype: a runtime patch of 7.4 and 7.5 with the first three parts, passing ionic-ember's router, e2e and demo suites: <https://github.com/betocantu93/ionic-ember/tree/exp/upstream-history-api>
+>
+> Two questions:
+> 1. Would anyone be willing to champion it?
+> 2. emberjs/rfcs#1183 mentions a router rework. Where is it being discussed, and should this go there instead of a standalone RFC? Same question for a second draft: keeping route instances alive (stack navigation, tabs that keep their state).
 
 ## 6. RFC PR: history-aware navigation
 

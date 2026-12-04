@@ -4,6 +4,7 @@ packages:
   - e2e
   - demo
   - site
+  - repros/*
 
 allowBuilds:
   esbuild: false

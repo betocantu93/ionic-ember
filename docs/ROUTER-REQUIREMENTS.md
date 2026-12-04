@@ -3,8 +3,8 @@
 Audience: Ember framework and router maintainers; implementers of `ionic-ember-router`.
 Date: 2026-12-03. Read against `ember-source@7.4.2` (stable) and `ember-source@7.5.0-beta.4` (Route Manager,
 RFC 1169). File references: `EMBER74/` and `EMBER75/` are `dist/dev/packages/` of those packages; `IONIC/` is
-`ionic-framework` at 9.0.15. Except R9 and R15, which the Route Manager spike ran (ROUTE-MANAGER-SPIKE.md), nothing
-here was run; every other claim about Ember comes from reading the shipped source, and the places where that reading
+`ionic-framework` at 9.0.15. Except R9 and R15, which the Route Manager spike ran (ROUTE-MANAGER-SPIKE.md), and R13,
+which a repro ran, nothing here was run; every other claim about Ember comes from reading the shipped source, and the places where that reading
 is uncertain are marked.
 
 ## Summary
@@ -26,7 +26,7 @@ under each requirement. The API sketches below are what would let an integration
 | R1 | Keyed route instances | no | no | own `ViewItem`s; shared route/controller |
 | R2 | Multi-child, keep-alive outlets | no | no | outlet renders route templates itself |
 | R3 | History position and navigation type | no | no | position written into `history.state` |
-| R4 | Per-navigation metadata that survives redirects | partial (`transition.data`, unverified) | same | staged params + claim logic |
+| R4 | Per-navigation metadata that survives redirects | partial (`transition.data`, kept by `retry()` only) | same | staged params + claim logic |
 | R5 | Preview and cancellable transitions (swipe back) | no | no | animate first, navigate after; reverse on abort |
 | R6 | Transition phases that can await the view | no | no (`didEnter`/`exit` are sync) | independent of Ember's phases |
 | R7 | Suspend/resume distinct from enter/exit | no | no | DOM lifecycle events only; Ember still deactivates |
@@ -35,7 +35,7 @@ under each requirement. The API sketches below are what would let an integration
 | R10 | Outlet context for components | dynamic scope (private) | `@outlet` arg only | DOM lookup |
 | R11 | Parallel history stacks (tabs) | no | no | `LocationHistory.tabHistory` |
 | R12 | Runtime route definitions | no | no | not supported |
-| R13 | Substate transitions observable | no event | no event | watches `currentRouteName` |
+| R13 | Substates enabled for every resolver, and observable | `routeWillChange` only; needs a module-based resolver | same | watches `currentRouteName` |
 | R14 | Location API: `go(delta)`, state | no | no | uses `window.history` directly |
 | R15 | Decorating the classic manager (bucket, association, template presence) | n/a | no | delegate bound to a private classic instance (A) |
 
@@ -176,8 +176,8 @@ this; Ember's location classes would need to carry it into the transition.
 that finally lands, including after `Route#redirect` or an aborted-and-retried transition.
 
 **Ember today.** `transitionTo`/`replaceWith` accept models and `{ queryParams }` only. `Transition#data` is a public
-bag, but it is set after the transition object exists, and whether it is copied to the transition that a redirect
-creates was not verified here. `<LinkTo>` has no way to pass anything.
+bag, set after the transition object exists; its doc comment says it is copied to transitions created by `retry()`,
+and a redirect starts a transition from a new intent with empty `data` (read from source, not run). `<LinkTo>` has no way to pass anything.
 
 **React / Vue.** A staged "incoming route params" object in the Ionic layer, matched to the next location change.
 Vue's version has explicit ownership rules for guard redirects and failures (`stageRouteParams`,
@@ -363,18 +363,27 @@ has to allow several retained subtrees (one per tab) under one parent.
 **Ember today.** `Router.map` is evaluated once. **Not planned**; Vue has `router.addRoute`, and Ionic Vue does not
 depend on it. No sketch.
 
-## R13. Substate transitions are not observable
+## R13. Substates: enabled for every resolver, and observable
 
 **Need.** Show the loading template as a view, then replace it with the real page without a stack entry.
 
-**Ember today.** `intermediateTransitionTo` updates `currentRouteName` (`updatePaths`) but fires no
-`routeWillChange`/`routeDidChange` (`EMBER74/@ember/routing/router.js:589`).
+**Ember today.** Run in [`repros/substates-strict-resolver`](../repros/substates-strict-resolver/) (7.4.2):
+
+- Substate routes exist only with a module-based resolver: `_buildDSL` passes
+  `enableLoadingSubstates: this._hasModuleBasedResolver()`. With `ember-strict-application-resolver` there are no
+  `foo_loading` / `foo_error` routes, so the templates never render (same gate in 7.5.0-beta.4's source).
+- Entering a substate fires `routeWillChange` with `transition.isIntermediate === true`, after the substate's
+  `setupContexts` (router_js `getTransitionByIntent`), and no `routeDidChange`. `currentRouteName` is the substate.
+- Landing on an error substate fires `routeDidChange` with `to` = the route that failed, while `currentRouteName`
+  is `foo_error` (`transitionDidError`).
 
 **Workaround.** One run loop after `routeWillChange`, read `currentRouteName`; when Ember entered no substate
-(substate routes exist only with a module-based resolver), look the loading template up by Ember's names. The
-template is rendered as a provisional view of the outlet (DESIGN 9.7.1).
+(strict resolver), look the loading template up by Ember's names. The template is rendered as a provisional view of
+the outlet (DESIGN 9.7.1). The `isIntermediate` `routeWillChange` could replace the run-loop wait; not changed yet.
 
-**Sketch.** Fire `routeDidChange` with `transition.isIntermediate === true`, or a dedicated `routeSubstateDidChange`.
+**Sketch.** Drop the resolver gate. Document `routeWillChange` + `isIntermediate` as "substate entered", or fire
+`routeDidChange` for it too; on the error path, say which substate landed. Draft:
+[rfcs/01](rfcs/01-substates-resolver-issue.md).
 
 ## R14. Location API
 
@@ -453,3 +462,5 @@ decorator may wrap the bucket.
 R3 (history info) and R4 (meta) are small, additive and useful to every animation library. R9 (composition) is one
 export; R15 makes that export usable for decorators. R1 + R2 + R7 are one design problem ("retained route instances") and are the ones that would let a stack
 router be a route manager rather than a parallel renderer. R5 and R6 build on them.
+
+Drafts written from this order: [rfcs/README.md](rfcs/README.md).

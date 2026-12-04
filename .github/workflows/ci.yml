@@ -100,4 +100,5 @@ jobs:
       - run: pnpm --filter site build
       - run: pnpm --filter demo exec playwright install --with-deps chromium
       - run: pnpm --filter demo test
+      - run: pnpm --filter repro-substates-strict-resolver test
         env: { CI: true }

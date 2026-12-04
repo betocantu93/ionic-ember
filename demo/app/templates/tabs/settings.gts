@@ -1,4 +1,5 @@
 import Component from '@glimmer/component';
+import type { SegmentChangeEventDetail } from '@ionic/core/components';
 import { tracked } from '@glimmer/tracking';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonListHeader, IonItem, IonLabel, IonSegment,
@@ -9,12 +10,12 @@ import {
 export default class SettingsPage extends Component {
   @tracked dark = document.documentElement.classList.contains('ion-palette-dark');
 
-  get mode() {
-    return getConfig()?.get('mode') ?? 'ios';
+  get mode(): string {
+    return getConfig()?.get('mode') === 'md' ? 'md' : 'ios';
   }
 
-  setMode = (event: CustomEvent<{ value?: string }>) => {
-    const mode = event.detail.value;
+  setMode = (event: CustomEvent<SegmentChangeEventDetail>) => {
+    const mode = String(event.detail.value ?? '');
     if (!mode || mode === this.mode) return;
     localStorage.setItem('demo:ionic:mode', mode);
     const url = new URL(window.location.href);

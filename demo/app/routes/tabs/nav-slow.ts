@@ -1,4 +1,4 @@
-import Route from '@ember/routing/route';
+import Route from "@ember/routing/route";
 
 /** Waits like a network request would. `templates/tabs/nav-slow-loading.gts` shows meanwhile. */
 export default class NavSlowRoute extends Route {

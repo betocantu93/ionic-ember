@@ -71,5 +71,16 @@ The application route records the router service's events. With substates enable
    predate modules; that is a reading of the code, not a check of its history.
 2. Or have `ember-strict-application-resolver` set `moduleBasedResolver = true` (one line), and document the flag.
 
-Versions: ember-source 7.4.2, ember-resolver 13.2.0, ember-strict-application-resolver 0.1.1, @embroider/vite 1.8,
-Vite 8, Chromium (Playwright 1.63). The same gate is in 7.5.0-beta.4's source; the repro was not run against it.
+## Versions
+
+Same result, all 6 tests passing (2026-12-04), on:
+
+| ember-source | From |
+| --- | --- |
+| 7.4.2 | npm `latest` |
+| 7.5.0-beta.4 | npm `beta` |
+| 7.6.0-alpha.1.canary+34efea21 | canary build of 2026-12-03, `https://s3.amazonaws.com/builds.emberjs.com/canary/shas/34efea2167aaf9d1bdfa12fbe4e1f98b7c8234c6.tgz` |
+
+With ember-resolver 13.2.0, ember-strict-application-resolver 0.1.1, @embroider/vite 1.8, Vite 8, Chromium
+(Playwright 1.63). To try another version, set `devDependencies["ember-source"]` to it (a version, or the tarball
+in `https://s3.amazonaws.com/builds.emberjs.com/canary.json` → `assetPath`), then `pnpm install` and `pnpm test`.

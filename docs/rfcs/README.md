@@ -27,6 +27,6 @@ landed or been refused.
 
 ## Before filing
 
-- Run the repro on the latest Ember beta and canary, not only 7.4.2.
+- Re-run the repro on the canary of the day you file (last run: 7.4.2, 7.5.0-beta.4, canary 34efea21, 2026-12-04).
 - Search the issue tracker and the RFCs repo for each topic; link any prior discussion.
 - Read the current text of RFC 1169 again; the comments in 3 refer to 7.5.0-beta.4's implementation.

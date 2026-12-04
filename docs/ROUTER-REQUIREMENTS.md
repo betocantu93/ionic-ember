@@ -371,7 +371,8 @@ depend on it. No sketch.
 
 - Substate routes exist only with a module-based resolver: `_buildDSL` passes
   `enableLoadingSubstates: this._hasModuleBasedResolver()`. With `ember-strict-application-resolver` there are no
-  `foo_loading` / `foo_error` routes, so the templates never render (same gate in 7.5.0-beta.4's source).
+  `foo_loading` / `foo_error` routes, so the templates never render. Same result run on 7.5.0-beta.4 and canary
+  (2026-12-03 build).
 - Entering a substate fires `routeWillChange` with `transition.isIntermediate === true`, after the substate's
   `setupContexts` (router_js `getTransitionByIntent`), and no `routeDidChange`. `currentRouteName` is the substate.
 - Landing on an error substate fires `routeDidChange` with `to` = the route that failed, while `currentRouteName`

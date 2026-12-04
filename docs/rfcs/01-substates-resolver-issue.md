@@ -28,12 +28,12 @@ exists (`routeHasBeenDefined`), and every resolver can answer that.
 `ember-strict-application-resolver` can set `moduleBasedResolver = true` today, and the gate can go in a minor with a
 note.
 
-**Versions.** ember-source 7.4.2, ember-strict-application-resolver 0.1.1, ember-resolver 13.2.0, @embroider/vite 1.8,
-Vite 8.
+**Versions.** Same result on ember-source 7.4.2, 7.5.0-beta.4 and canary `7.6.0-alpha.1.canary+34efea21` (build of
+2026-12-03), with ember-strict-application-resolver 0.1.1, ember-resolver 13.2.0, @embroider/vite 1.8, Vite 8.
 
 ## Second part, optional: what the router service shows of a substate
 
-Recorded by the same test, with substates enabled:
+Recorded by the same test, with substates enabled (same on all three versions):
 
 1. Entering `slow_loading` fires `routeWillChange` with `transition.isIntermediate === true`, after the substate's
    `setupContexts` (router_js `getTransitionByIntent`). No `routeDidChange` follows for it.

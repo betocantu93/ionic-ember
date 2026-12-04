@@ -7,6 +7,8 @@ import { on } from '@ember/modifier';
 import { getOwner } from '@ember/owner';
 import IonButton from '#src/components/routing/ion-button.gts';
 import IonItem from '#src/components/routing/ion-item.gts';
+import IonBreadcrumb from '#src/components/routing/ion-breadcrumb.gts';
+import { IonBreadcrumbs } from '#src/index.ts';
 import {
   defaultNavContext,
   setNavContext,
@@ -325,3 +327,60 @@ module('Integration | routing components | routerLink', function (hooks) {
     assert.strictEqual(el.href, undefined);
   });
 });
+
+module(
+  'routing-component | IonBreadcrumb collapsed indicator',
+  function (hooks) {
+    setupRenderingTest(hooks);
+
+    test('a click on the collapsed indicator expands the trail without following the hidden link', async function (this: RenderingTestContext, assert) {
+      const calls: unknown[][] = [];
+      setNavContext(getOwner(this)!, fakeNav(calls));
+      const expanded: string[] = [];
+      const onCollapsedClick = () => expanded.push('collapsed');
+
+      await render(
+        <template>
+          <IonBreadcrumbs
+            @maxItems={{3}}
+            @onIonCollapsedClick={{onCollapsedClick}}
+          >
+            <IonBreadcrumb @routerLink="/a">A</IonBreadcrumb>
+            <IonBreadcrumb @routerLink="/b">B</IonBreadcrumb>
+            <IonBreadcrumb @routerLink="/c">C</IonBreadcrumb>
+            <IonBreadcrumb @routerLink="/d">D</IonBreadcrumb>
+            <IonBreadcrumb>E</IonBreadcrumb>
+          </IonBreadcrumbs>
+        </template>,
+      );
+      const crumbs = Array.from(
+        this.element.querySelectorAll<HTMLIonBreadcrumbElement>(
+          'ion-breadcrumb',
+        ),
+      );
+      for (const el of crumbs) await hydrated(el);
+      await ionReady(this.element.querySelector('ion-breadcrumbs')!);
+
+      const indicator = crumbs
+        .map((el) =>
+          el.shadowRoot?.querySelector<HTMLElement>(
+            '[part="collapsed-indicator"]',
+          ),
+        )
+        .find(Boolean);
+      assert.ok(indicator, 'one breadcrumb shows the collapsed indicator');
+      indicator!.click();
+      await rerender();
+
+      assert.deepEqual(calls, [], 'no navigation');
+      assert.deepEqual(expanded, ['collapsed'], 'ionCollapsedClick fired');
+
+      await click(crumbs[3]!);
+      assert.deepEqual(
+        calls.map((c) => c[0]),
+        ['/d'],
+        'a click on a breadcrumb itself still navigates',
+      );
+    });
+  },
+);

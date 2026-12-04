@@ -103,10 +103,9 @@ With more breadcrumbs than `@maxItems`, the middle ones collapse into an ellipsi
 `@itemsAfterCollapse` say how many stay on each side, 1 by default). Clicking it fires `ionCollapsedClick`: set
 `@maxItems` to `undefined` to show them all, or open a popover that lists them.
 
-The ellipsis is a button rendered inside the first collapsed breadcrumb, so its click also reaches that breadcrumb:
-with `@routerLink` (or `@route`) on it, clicking the ellipsis also navigates to that hidden breadcrumb's page. Until
-that is fixed, give collapsible breadcrumbs a click handler instead of a link, and skip the ellipsis's clicks, as the
-demo does:
+The ellipsis is a button rendered inside the first collapsed breadcrumb, so its click also reaches that breadcrumb.
+`@routerLink` and `@route` ignore it (the hidden breadcrumb does not navigate), but a click handler of your own sees
+it: skip the ellipsis's clicks, as the demo does:
 
 ```gts
 import Component from '@glimmer/component';

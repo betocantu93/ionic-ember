@@ -126,24 +126,32 @@ with an async model, on 7.4.2 and 7.5.0-beta.4.
 
 ## 4. emberjs/rfcs#1200
 
-<https://github.com/emberjs/rfcs/pull/1200>. Read the whole thread first, and check the current API (`<ctx.Provide>`
-and `ctx.value` at the last sync; the snippet below assumes it).
+<https://github.com/emberjs/rfcs/pull/1200>. Thread read whole on 2026-12-04: S-Proposed, open, 21 comments and 18
+review comments, last activity 2026-11-09 (NullVoxPopuli weighing `@theme.consume theme` as later decorator sugar).
+The API is `createContext()` returning `<ctx.Provide @value>` and a `ctx.value` getter, read only during render
+(`consume` became `value` in July); the module (`@ember/helper` or `@ember/context`) is still open. Already settled in
+the thread, so not repeated here: `{{#in-element}}` keeps context, no string keys, no decorators in this RFC, reads in
+event handlers capture during render. Nobody has raised the router or route levels.
 
-> A use case for after this lands, not a request for this RFC: the router as a first provider. A component often
-> needs to know which route level it is rendered in (a back button that needs its level's parent, breadcrumbs, a
-> per-level error boundary, reading the level's params without prop drilling). In 7.5 route templates get `@outlet`
-> and `{{outlet}}` inside a component asserts under a non-classic level, so there is no public way today. With this
-> RFC, Ember could provide one context per outlet level:
+The implementation moved to Glimmer's dynamic scope in draft emberjs/ember.js#21789 (on top of #21786): `Provide`
+gets the `dynamicScope` capability, like the outlet provider. In 7.6.0-alpha.3,
+`@ember/-internals/routing/route-managers/root-outlet.js` has `OutletArgProvider` per level with `dynamicScope: true`,
+calling `dynamicScope.set('outletState', definition.scopeOutletRef)` in `create`, and `{{outlet}}` in a component
+asserting under a non-classic level. So the ask is one more `set` in that `create`.
+
+> I read the whole thread. This is a use case for after it lands, not a change request: **the router as one of the first providers.**
+>
+> A component often needs to know which route level it is rendered in: a back button that needs its level's parent, breadcrumbs, a per-level error boundary, the level's params without prop drilling. Since 7.5 route templates get `@outlet`, and `{{outlet}}` inside a component asserts under a non-classic level, so there is no public way to find the level from further down. Building a native-style stack navigator on Ember (ionic-ember), we fall back to walking the DOM, which breaks once content renders elsewhere. A context follows the render tree instead, `{{#in-element}}` included.
+>
+> With the implementation in emberjs/ember.js#21789 it looks almost free: `Provide` there uses the same `dynamicScope` capability as the outlet provider, and in 7.6.0-alpha.3 each outlet level's provider (`OutletArgProvider`) already calls `dynamicScope.set('outletState', ...)` in its `create`. Setting a context there too would give:
 >
 > ```gts
-> import { RouteLevel } from '@ember/routing'; // a context the router provides around each level
+> import { RouteLevel } from '@ember/routing'; // a Context<RouteInfo> the router provides around each level
 >
 > <template>{{RouteLevel.value.name}} {{RouteLevel.value.params.id}}</template>
 > ```
 >
-> We work around it by walking the DOM, which breaks as soon as content is moved elsewhere (a modal presented in a
-> portal). A context follows the render tree instead. Does that fit the design, for example the router providing
-> from inside `{{outlet}}`?
+> Does that fit the design? If so, would it be a small RFC on top of this one, or part of the router rework?
 
 ## 5. Discord `#dev-rfc`
 

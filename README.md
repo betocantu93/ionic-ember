@@ -77,13 +77,24 @@ Glimmer components rendered with your app's owner, so they can inject services.
 island, a micro-frontend. No resolver, no router; a minimal owner holds services shared between mounts.
 
 ```ts
-import { mountIonic, createIonicOwner } from 'ionic-ember/standalone';
-import { setupIonicEmber } from 'ionic-ember';
 import '@ionic/core/css/ionic.bundle.css';
+import { setupIonicEmber } from 'ionic-ember';
+import { mountIonic, createIonicOwner } from 'ionic-ember/standalone';
+import App from './app.gts'; // your root component: a Glimmer component with `@service session`
+import Session from './session.ts'; // your service: a plain class with @tracked state
 
 setupIonicEmber({ mode: 'ios' });
+
+// `@service` looks services up here: App, its modals and its IonNav pages share one Session.
 const owner = createIonicOwner({ services: { session: Session } });
-const app = mountIonic(App, { into: document.querySelector('#app')!, owner, args: { get user() { return state.user } } });
+
+const app = mountIonic(App, {
+  into: document.querySelector('#app')!,
+  owner,
+  args: { title: 'Hello' }, // App's @title; use getters over @tracked state for values that change
+});
+
+// later, when the island goes away
 app.destroy();
 ```
 

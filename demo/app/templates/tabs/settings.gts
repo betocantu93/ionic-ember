@@ -15,8 +15,10 @@ import {
   IonSegmentButton,
   IonToggle,
   IonNote,
+  IonIcon,
   getConfig,
 } from 'ionic-ember';
+import { logoGithub, bookOutline } from 'ionicons/icons';
 
 /** Mode is read once at startup, so changing it saves the choice and reloads; the palette switches in place. */
 export default class SettingsPage extends Component {
@@ -67,6 +69,14 @@ export default class SettingsPage extends Component {
               <p>ionic-ember: Ionic Framework 9 for Ember. Every screen of this app is a Glimmer component; pages live
                 in Ember's router (hash location).</p>
             </IonLabel>
+          </IonItem>
+          <IonItem @href="https://github.com/betocantu93/ionic-ember" @target="_blank" @rel="noopener" @detail={{true}}>
+            <IonIcon slot="start" @icon={{logoGithub}} aria-hidden="true" />
+            <IonLabel>Source on GitHub</IonLabel>
+          </IonItem>
+          <IonItem @href="https://betocantu93.github.io/ionic-ember/" @target="_blank" @rel="noopener" @detail={{true}}>
+            <IonIcon slot="start" @icon={{bookOutline}} aria-hidden="true" />
+            <IonLabel>Documentation</IonLabel>
           </IonItem>
           <IonItem><IonLabel>Ionic core</IonLabel><IonNote slot="end">9.0.15</IonNote></IonItem>
           <IonItem><IonLabel>Mode</IonLabel><IonNote slot="end">{{this.mode}}</IonNote></IonItem>

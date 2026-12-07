@@ -21,7 +21,6 @@ so put your state back in `@onDidDismiss`, which gets `{ data, role }` in `event
 ```gts
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { on } from '@ember/modifier';
 import { IonAlert, IonButton } from 'ionic-ember';
 import type { AlertButton, OverlayEventDetail } from '@ionic/core/components';
 
@@ -274,8 +273,6 @@ Modal and popover contents are rendered with your app's owner, so they are ordin
 // trip-details.gts
 import Component from '@glimmer/component';
 import { service } from '@ember/service';
-import { on } from '@ember/modifier';
-import { fn } from '@ember/helper';
 import type { IonRouterService } from 'ionic-ember-router';
 import { IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem } from 'ionic-ember';
 

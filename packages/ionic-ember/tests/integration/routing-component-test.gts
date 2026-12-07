@@ -3,7 +3,6 @@ import type { RenderingTestContext } from '@ember/test-helpers';
 import { setupRenderingTest } from 'ember-qunit';
 import { click, render, rerender, triggerEvent } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
-import { on } from '@ember/modifier';
 import { getOwner } from '@ember/owner';
 import IonButton from '#src/components/routing/ion-button.gts';
 import IonItem from '#src/components/routing/ion-item.gts';

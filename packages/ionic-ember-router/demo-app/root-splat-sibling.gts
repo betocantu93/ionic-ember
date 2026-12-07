@@ -12,7 +12,6 @@ import EmberApp from '@ember/application';
 import EmberRouter from '@ember/routing/router';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { on } from '@ember/modifier';
 import type { TOC } from '@ember/component/template-only';
 import {
   IonApp,

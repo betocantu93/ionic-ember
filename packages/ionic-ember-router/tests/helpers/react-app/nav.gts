@@ -1,7 +1,6 @@
 /** React Router's `useNavigate()` for the ported pages: Ember router calls, no Ionic params staged. */
 import Component from '@glimmer/component';
 import { service } from '@ember/service';
-import { on } from '@ember/modifier';
 import type RouterService from '@ember/routing/router-service';
 import { IonButton } from 'ionic-ember';
 import type IonRouterService from '#src/services/ion-router.ts';

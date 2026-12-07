@@ -4,7 +4,6 @@ import { setupRenderingTest } from 'ember-qunit';
 import { click, render, settled, typeIn, waitUntil } from '@ember/test-helpers';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { on } from '@ember/modifier';
 import IonNav from '#src/components/ion-nav.gts';
 import IonPage from '#src/components/ion-page.gts';
 import IonButton from '#src/components/routing/ion-button.gts';

@@ -5,8 +5,6 @@ import { click, render, settled, waitUntil } from '@ember/test-helpers';
 import Component from '@glimmer/component';
 import Service, { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
-import { on } from '@ember/modifier';
-import { fn } from '@ember/helper';
 import IonPage from '#src/components/ion-page.gts';
 import IonButton from '#src/components/routing/ion-button.gts';
 import {
@@ -264,7 +262,7 @@ module('use-ion-modal', function (hooks) {
     await render(
       <template>
         {{#if toggle.show}}<ModalHookPage />{{/if}}
-        <button id="hide" type="button" {{on "click" (fn hide)}}>hide</button>
+        <button id="hide" type="button" {{on "click" hide}}>hide</button>
       </template>,
     );
     const modal = await openModal(

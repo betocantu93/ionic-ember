@@ -1,6 +1,5 @@
 import Component from '@glimmer/component';
 import { service } from '@ember/service';
-import { on } from '@ember/modifier';
 import { IonHeader, IonToolbar, IonTitle, IonContent, IonButton } from 'ionic-ember';
 import type Session from './session.ts';
 

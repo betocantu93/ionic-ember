@@ -1,6 +1,5 @@
 import type { Components } from '@ionic/core/components';
 import { defineCustomElement } from '@ionic/core/components/ion-breadcrumb.js';
-import { on } from '@ember/modifier';
 import { action } from '@ember/object';
 import ionBind from '../../modifiers/ion-bind.ts';
 import type { HrefArgs } from '../../nav/types.ts';

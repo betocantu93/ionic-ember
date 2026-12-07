@@ -4,7 +4,6 @@ import { setupRenderingTest } from 'ember-qunit';
 import { click, render, typeIn, waitUntil } from '@ember/test-helpers';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { on } from '@ember/modifier';
 import type {
   CheckboxChangeEventDetail,
   DatetimeChangeEventDetail,

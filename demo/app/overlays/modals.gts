@@ -1,8 +1,6 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { service } from '@ember/service';
-import { on } from '@ember/modifier';
-import { fn } from '@ember/helper';
 import { getOwner } from '@ember/owner';
 import type { OverlayEventDetail } from '@ionic/core/components';
 import {

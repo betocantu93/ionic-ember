@@ -1,7 +1,6 @@
 /** `react-router/test/base/src/pages/overlays` and `pages/modal-aria-hidden`. */
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { on } from '@ember/modifier';
 import {
   IonPage,
   IonContent,

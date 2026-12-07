@@ -1,5 +1,4 @@
 import type { TOC } from '@ember/component/template-only';
-import { hash, fn } from '@ember/helper';
 import {
   IonHeader,
   IonToolbar,

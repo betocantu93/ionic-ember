@@ -110,8 +110,6 @@ it: skip the ellipsis's clicks, as the demo does:
 ```gts
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { on } from '@ember/modifier';
-import { fn } from '@ember/helper';
 import { IonBreadcrumbs, IonBreadcrumb } from 'ionic-ember';
 
 const fromEllipsis = (event: Event) =>

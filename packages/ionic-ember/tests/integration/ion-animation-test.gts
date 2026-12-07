@@ -3,7 +3,6 @@ import type { RenderingTestContext } from '@ember/test-helpers';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, settled, waitUntil } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
-import { hash } from '@ember/helper';
 import type { Animation } from '@ionic/core/components';
 import ionAnimation from '#src/modifiers/ion-animation.ts';
 

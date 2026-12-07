@@ -3,7 +3,6 @@ import type { RenderingTestContext } from '@ember/test-helpers';
 import { setupRenderingTest } from 'ember-qunit';
 import { click, render, waitUntil } from '@ember/test-helpers';
 import Component from '@glimmer/component';
-import { on } from '@ember/modifier';
 import IonPage from '#src/components/ion-page.gts';
 import IonButton from '#src/components/routing/ion-button.gts';
 import IonItem from '#src/components/routing/ion-item.gts';

@@ -6,7 +6,6 @@ import Component from '@glimmer/component';
 import Controller from '@ember/controller';
 import { tracked } from '@glimmer/tracking';
 import { service } from '@ember/service';
-import { on } from '@ember/modifier';
 import type RouterService from '@ember/routing/router-service';
 import {
   IonPage,

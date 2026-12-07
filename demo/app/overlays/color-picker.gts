@@ -1,6 +1,4 @@
 import Component from '@glimmer/component';
-import { on } from '@ember/modifier';
-import { fn } from '@ember/helper';
 import {
   IonHeader,
   IonToolbar,
@@ -19,8 +17,6 @@ import { checkmark } from 'ionicons/icons';
 export interface ColorPickerSignature {
   Args: { colors: string[]; current: string };
 }
-
-const eq = (a: unknown, b: unknown) => a === b;
 
 /**
  * Contents of the `modalController.create({ component, componentProps })` example. It closes the top modal through

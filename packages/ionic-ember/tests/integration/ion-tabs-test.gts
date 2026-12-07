@@ -11,7 +11,6 @@ import {
 } from '@ember/test-helpers';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { on } from '@ember/modifier';
 import { getOwner } from '@ember/owner';
 import IonTabs, {
   type IonTabsContextState,

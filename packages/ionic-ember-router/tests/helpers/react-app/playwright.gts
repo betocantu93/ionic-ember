@@ -6,7 +6,6 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { service } from '@ember/service';
-import { on } from '@ember/modifier';
 import { schedule } from '@ember/runloop';
 import { modifier } from 'ember-modifier';
 import type { TOC } from '@ember/component/template-only';

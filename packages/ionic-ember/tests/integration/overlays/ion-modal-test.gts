@@ -5,7 +5,6 @@ import { click, render, settled, waitUntil } from '@ember/test-helpers';
 import Component from '@glimmer/component';
 import Service, { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
-import { on } from '@ember/modifier';
 import IonPage from '#src/components/ion-page.gts';
 import IonButton from '#src/components/routing/ion-button.gts';
 import IonCard from '#src/components/routing/ion-card.gts';

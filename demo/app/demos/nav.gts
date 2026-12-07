@@ -1,6 +1,5 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { hash } from '@ember/helper';
 import { IonButton, IonModal, IonNav, IonList, IonItem, IonLabel, IonText } from 'ionic-ember';
 import NavRoot from './nav/root.gts';
 import { NavLog } from './nav/log.ts';

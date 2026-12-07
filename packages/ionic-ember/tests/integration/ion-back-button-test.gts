@@ -2,7 +2,6 @@ import { module, test } from 'qunit';
 import type { RenderingTestContext } from '@ember/test-helpers';
 import { setupRenderingTest } from 'ember-qunit';
 import { click, render, settled, waitUntil } from '@ember/test-helpers';
-import { hash } from '@ember/helper';
 import type { TOC } from '@ember/component/template-only';
 import { modifier } from 'ember-modifier';
 import { getOwner } from '@ember/owner';

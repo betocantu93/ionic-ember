@@ -12,7 +12,6 @@ with your app's owner, so they can inject services.
 ```gts
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { hash } from '@ember/helper';
 import { IonButton, IonModal, IonNav } from 'ionic-ember';
 import Planets from './planets.gts';
 
@@ -42,7 +41,6 @@ Pushes (or pops, or sets as root, with `@routerDirection` `forward`, `back` or `
 ```gts
 // planets.gts
 import type { TOC } from '@ember/component/template-only';
-import { hash } from '@ember/helper';
 import { IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonList, IonItem, IonLabel, IonNavLink } from 'ionic-ember';
 import Planet from './planet.gts';
 import { PLANETS } from './data.ts';

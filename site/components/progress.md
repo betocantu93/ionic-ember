@@ -77,5 +77,5 @@ shimmer.
 </IonList>
 ```
 
-`array` comes from `@ember/helper`. Give skeletons the size of what replaces them (`width`, `height`,
-`border-radius` in CSS), so the list does not jump when the content arrives.
+`array` needs no import: it is a template keyword since Ember 7.1. Give skeletons the size of what replaces them
+(`width`, `height`, `border-radius` in CSS), so the list does not jump when the content arrives.

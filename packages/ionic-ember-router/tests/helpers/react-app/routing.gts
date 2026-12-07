@@ -6,7 +6,6 @@ import Controller from '@ember/controller';
 import Component from '@glimmer/component';
 import Route from '@ember/routing/route';
 import { LinkTo } from '@ember/routing';
-import { on } from '@ember/modifier';
 import type { TOC } from '@ember/component/template-only';
 import {
   IonPage,

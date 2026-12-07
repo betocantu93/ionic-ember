@@ -9,7 +9,6 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { service } from '@ember/service';
-import { on } from '@ember/modifier';
 import type { TestContext } from '@ember/test-helpers';
 import type { TOC } from '@ember/component/template-only';
 import type Owner from '@ember/owner';

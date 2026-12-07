@@ -1,7 +1,6 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { service } from '@ember/service';
-import { on } from '@ember/modifier';
 import type { OverlayEventDetail, ToastButton } from '@ionic/core/components';
 import {
   IonList,

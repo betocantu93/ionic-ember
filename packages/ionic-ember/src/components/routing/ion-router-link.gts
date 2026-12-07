@@ -1,6 +1,5 @@
 import type { Components } from '@ionic/core/components';
 import { defineCustomElement } from '@ionic/core/components/ion-router-link.js';
-import { on } from '@ember/modifier';
 import ionBind from '../../modifiers/ion-bind.ts';
 import type { HrefArgs } from '../../nav/types.ts';
 import type { NativeArgs } from '../../types.ts';

@@ -10,6 +10,9 @@ ionic-ember is two packages:
 Requirements: Ember 7.4+ with Embroider and Vite, route templates as components (`.gts`/`.gjs`), `@ionic/core` 9,
 `ionicons` 8.
 
+The examples use Ember's template keywords without importing them: `on`, `fn`, `hash`, `array`, `eq`, `not` and the
+rest of the built-ins added in Ember 7.1.
+
 ## Install
 
 ::: warning Not on npm yet

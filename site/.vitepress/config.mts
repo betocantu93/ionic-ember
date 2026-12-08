@@ -16,8 +16,17 @@ const components = [
 ] as const;
 
 // GitHub Pages serves the site from /<repo>/; the workflow sets SITE_BASE.
+const base = process.env.SITE_BASE ?? '/';
+
 export default defineConfig({
-  base: process.env.SITE_BASE ?? '/',
+  base,
+  head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }],
+    ['meta', { name: 'theme-color', content: '#3880ff' }],
+    ['meta', { property: 'og:title', content: 'ionic-ember' }],
+    ['meta', { property: 'og:description', content: 'Ionic Framework for Ember: components, overlays and native-feeling stack navigation on the Ember router.' }],
+    ['meta', { property: 'og:image', content: `https://betocantu93.github.io${base}hero.webp` }],
+  ],
   title: 'ionic-ember',
   description:
     'Ionic Framework for Ember: components, overlays and native-feeling stack navigation on the Ember router.',
@@ -32,6 +41,7 @@ export default defineConfig({
     },
   },
   themeConfig: {
+    logo: '/favicon.svg',
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
       { text: 'Components', link: '/components/buttons' },

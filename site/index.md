@@ -5,6 +5,9 @@ hero:
   name: ionic-ember
   text: Ionic Framework for Ember
   tagline: Ionic 9's components, overlays and native-feeling page stacks, on Ember's router and Glimmer components.
+  image:
+    src: /hero.webp
+    alt: The ionic-ember demo app on three phones, in Material dark mode and iOS mode
   actions:
     - theme: brand
       text: Get started
